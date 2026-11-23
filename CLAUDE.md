@@ -12,6 +12,7 @@ Repositorio de la aplicación **CondominIA**: producto, specs y código. El segu
 - Un hueco encontrado en el código se corrige **primero en la spec**: se sube la versión, se añade el escenario y después se cambia el código.
 - Cada escenario de la spec tiene un test con su mismo nombre ("Escenario N: …").
 - Para crear una spec nueva, parte de `.claude/skills/revisar-spec/plantilla-spec.md`.
+- El trabajo que no es una historia (refactor, bug ya cubierto, spike, configuración) puede ir sin spec si cumple `docs/sdd/cuando-no-usar-sdd.md`. Ante la duda, spec.
 
 ## Código
 - TypeScript estricto. Verificación: `npm run check` (tsc + node:test).
