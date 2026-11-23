@@ -13,7 +13,11 @@ export const messages = {
   subdivisionNotFound: () => "La privada no existe",
   emptyLabel: () => "Hay una vivienda sin identificador",
   labelTooLong: (label: string) => `La vivienda ${label} supera los ${MAX_LABEL_LENGTH} caracteres`,
-  invalidCharacters: (visible: string) => `La vivienda ${visible} tiene caracteres no permitidos`,
+  invalidCharacters: (visible: string) =>
+    visible === ""
+      ? "Hay una vivienda con caracteres no permitidos"
+      : `La vivienda ${visible} tiene caracteres no permitidos`,
+  invalidFormat: (shown: string) => `La vivienda ${shown} no tiene un formato válido`,
   duplicateInBatch: (label: string) => `La vivienda ${label} está repetida en el lote`,
   unitAlreadyExists: (label: string) => `La vivienda ${label} ya existe`,
 };

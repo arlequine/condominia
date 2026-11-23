@@ -2,7 +2,14 @@
 import { canManageSubdivision } from "./authorization.ts";
 import { MAX_BATCH_SIZE, MAX_LABEL_LENGTH } from "./limits.ts";
 import { messages } from "./messages.ts";
-import { hasForbiddenCharacters, normalizeLabel, textLength, visibleText } from "./normalize.ts";
+import {
+  displayText,
+  hasOnlyAllowedCharacters,
+  normalizeLabel,
+  startsWithLetterOrDigit,
+  textLength,
+  visibleText,
+} from "./normalize.ts";
 import type { UnitDeps } from "./ports.ts";
 import { err, ok } from "./types.ts";
 import type { Actor, LabelPair, Result, SubdivisionId, Unit } from "./types.ts";
@@ -20,14 +27,15 @@ export interface UnitBatchCreated {
 
 export type RejectionReason =
   | "EMPTY"
-  | "TOO_LONG"
   | "INVALID_CHARACTERS"
+  | "INVALID_FORMAT"
+  | "TOO_LONG"
   | "DUPLICATE_IN_BATCH"
   | "ALREADY_EXISTS";
 
 export interface UnitProblem {
   reason: RejectionReason;
-  label: string; // as typed, for display
+  label: string; // shown form (R-09)
   message: string;
 }
 
@@ -38,7 +46,7 @@ export type CreateUnitBatchError =
   | { type: "SUBDIVISION_NOT_FOUND"; message: string }
   | { type: "BATCH_REJECTED"; problems: UnitProblem[] };
 
-/** Per-label checks (R-04, R-05, R-06). Pure. At most one problem per label, in batch order. */
+/** Per-label checks (R-04, R-05, R-06, R-09). Pure. Returns shown and normalized forms. At most one problem per label, in batch order. */
 export function validateBatch(
   labels: string[],
   existing: Set<string>,
@@ -47,8 +55,9 @@ export function validateBatch(
   const pairs: LabelPair[] = [];
   const seen = new Set<string>();
 
-  for (const label of labels) {
-    const normalizedLabel = normalizeLabel(label);
+  for (const raw of labels) {
+    const label = displayText(raw);
+    const normalizedLabel = normalizeLabel(raw);
     const problem = findProblem(label, normalizedLabel, seen, existing);
     if (problem !== null) {
       problems.push(problem);
@@ -70,11 +79,15 @@ function findProblem(
   if (normalized === "") {
     return { reason: "EMPTY", label, message: messages.emptyLabel() };
   }
+  // Characters before length, so no message ever echoes a character that is not allowed (§5.7).
+  if (!hasOnlyAllowedCharacters(normalized)) {
+    return { reason: "INVALID_CHARACTERS", label, message: messages.invalidCharacters(visibleText(normalized)) };
+  }
+  if (!startsWithLetterOrDigit(normalized)) {
+    return { reason: "INVALID_FORMAT", label, message: messages.invalidFormat(label) };
+  }
   if (textLength(normalized) > MAX_LABEL_LENGTH) {
     return { reason: "TOO_LONG", label, message: messages.labelTooLong(normalized) };
-  }
-  if (hasForbiddenCharacters(normalized)) {
-    return { reason: "INVALID_CHARACTERS", label, message: messages.invalidCharacters(visibleText(normalized)) };
   }
   if (seen.has(normalized)) {
     return { reason: "DUPLICATE_IN_BATCH", label, message: messages.duplicateInBatch(normalized) };

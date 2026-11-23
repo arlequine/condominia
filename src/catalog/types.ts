@@ -28,14 +28,14 @@ export interface Actor {
 export interface Subdivision {
   id: SubdivisionId;
   sectionId: SectionId;
-  name: string; // as typed (R-09)
+  name: string; // shown form: NFC, trimmed (R-09)
   normalizedName: string; // for comparison (R-08)
 }
 
 export interface Unit {
   id: UnitId;
   subdivisionId: SubdivisionId;
-  label: string; // as typed (R-09)
+  label: string; // shown form: NFC, trimmed (R-09)
   normalizedLabel: string; // for comparison (R-02, R-03)
 }
 

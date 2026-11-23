@@ -2,7 +2,7 @@
 import { canManageSection } from "./authorization.ts";
 import { MAX_NAME_LENGTH } from "./limits.ts";
 import { messages } from "./messages.ts";
-import { hasForbiddenCharacters, normalizeName, textLength } from "./normalize.ts";
+import { displayText, hasOnlyAllowedCharacters, normalizeName, textLength } from "./normalize.ts";
 import type { SubdivisionDeps } from "./ports.ts";
 import { err, ok } from "./types.ts";
 import type { Actor, Result, SectionId, Subdivision } from "./types.ts";
@@ -35,11 +35,11 @@ export async function createSubdivision(
   if (normalizedName === "") {
     return err({ type: "EMPTY_NAME", message: messages.emptyName() });
   }
+  if (!hasOnlyAllowedCharacters(normalizedName)) {
+    return err({ type: "INVALID_NAME", message: messages.invalidName() });
+  }
   if (textLength(normalizedName) > MAX_NAME_LENGTH) {
     return err({ type: "NAME_TOO_LONG", message: messages.nameTooLong() });
-  }
-  if (hasForbiddenCharacters(normalizedName)) {
-    return err({ type: "INVALID_NAME", message: messages.invalidName() });
   }
 
   // 3. Existence and scope look the same from outside (R-13, R-15).
@@ -58,7 +58,7 @@ export async function createSubdivision(
   const subdivision: Subdivision = {
     id: deps.ids.newSubdivisionId(),
     sectionId: cmd.sectionId,
-    name: cmd.name,
+    name: displayText(cmd.name), // R-09
     normalizedName,
   };
   const saved = await deps.repo.save(subdivision, {
@@ -73,7 +73,7 @@ export async function createSubdivision(
   if (!saved.ok) {
     // Lost a race: report it exactly like a regular duplicate (R-12).
     const winner = await deps.repo.findByNormalizedName(cmd.sectionId, normalizedName);
-    const shownName = winner?.name ?? cmd.name;
+    const shownName = winner?.name ?? subdivision.name;
     return err({ type: "ALREADY_EXISTS", message: messages.subdivisionAlreadyExists(shownName) });
   }
   return ok(subdivision);
