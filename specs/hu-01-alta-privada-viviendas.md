@@ -6,7 +6,7 @@
 | Fecha | 2026-11-23 |
 | Historia | [HU-01](../docs/backlog/historias.md) · Ticket T-01 |
 | Implementa | RF-01 (parcial: privada y viviendas), RNF-04 (auditoría del alta), RNF-05 (aislamiento del alta) |
-| Estado | En revisión. El código implementa la v0.2 |
+| Estado | Implementada (2026-11-23) |
 | Código | [`src/catalog/`](../src/catalog/) · verificación: `npm run check` (v0.3: 48 escenarios, un test cada uno) |
 
 ## 1. Contexto
@@ -447,7 +447,7 @@ interface UnitProblem {
 }
 
 /** R-04 a: letras latinas, dígitos 0-9, espacio, "-" y "/". Se evalúa sobre la forma normalizada. */
-const ALLOWED_CHARACTER: RegExp; // /[\p{Script=Latin}&&\p{L}]|[0-9 \-\/]/v
+const ALLOWED_CHARACTER: RegExp; // /(?=\p{Script=Latin})\p{L}|[0-9 \-\/]/u
 function hasOnlyAllowedCharacters(normalized: string): boolean;
 /** §5.5: la forma normalizada sin los caracteres no permitidos. */
 function visibleText(normalized: string): string;
@@ -576,6 +576,8 @@ interface UnitDeps        { repo: UnitRepository;        ids: IdGenerator; clock
 
 | Versión | Fecha | Cambio |
 |---|---|---|
+| 0.3 | 2026-11-23 | Implementada en `src/catalog/` con sus 48 escenarios en verde. La expresión de §5.4 usa el flag `u` con un lookahead en lugar del flag `v`, que el target de TypeScript no admite; el comportamiento es el mismo |
+| 0.3 | 2026-11-23 | `revisar-spec`: nota C por una contradicción entre R-09 y el escenario 16, que se corrige. Queda en nota B. El estudiante acepta las tres extensiones de sus decisiones: (1) la lista blanca también se aplica al nombre de la privada; (2) el recorte y NFC también se aplican al identificador; (3) `"-14"` escrito así también se rechaza |
 | 0.3 | 2026-11-23 | Hallazgos de la revisión de código. **Caracteres:** lista blanca en lugar de excluir Cc y Cf, porque hay invisibles que Unicode clasifica como letras (U+3164) y homoglifos (R-04 a, R-08). **P-09 resuelta:** un identificador normalizado que no empieza por letra o dígito se rechaza con el nuevo motivo `INVALID_FORMAT` (R-04 b). **Longitud:** se mide sobre la forma normalizada, después de las mayúsculas (R-04 c). **Forma mostrada:** el identificador y el nombre de la privada se guardan en NFC y recortados (R-09). Orden de validación: los caracteres se comprueban antes que la longitud, para que ningún mensaje repita un invisible (§5.7). **Huecos de los tests:** escenarios 30 a 48 (`INVALID_NAME`, carácter de control, espacios Unicode, NFC explícito, concurrencia de la privada, guardia sin permiso y límites exactos de 20 y 80 caracteres), la concurrencia se fuerza con un repositorio falso y se comprueba "no se crea ninguna…" en cada test. Se añade P-10 y P-03 pasa a la v0.4 |
 | 0.2 | 2026-11-23 | Implementada en `src/catalog/` con sus 29 escenarios en verde. Se añaden P-08 (rol de plataforma) y P-09 (ceros y espacios) |
 | 0.2 | 2026-11-23 | Resultado de `revisar-spec` (nota C): actor y ámbitos (R-14), aislamiento sin revelar existencia (R-15), auditoría atómica (R-16), longitudes y caracteres (R-04, R-08), NFC y acentos (R-02, R-08), columna de origen, sección de seguridad, escenarios 14 a 29 y contrato ampliado (§5.2, §5.5, `Clock`) |
