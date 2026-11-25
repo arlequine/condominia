@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "site-inspector": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["tools/site-inspector/main.ts"],
+      "env": {
+        "SITE_INSPECTOR_ROOT": "${SITE_INSPECTOR_ROOT:-../arlequin-dev/dist}"
+      }
+    }
+  }
+}

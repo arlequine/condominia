@@ -1,4 +1,10 @@
 {
+  "permissions": {
+    "allow": [
+      "mcp__site-inspector__list_public_assets",
+      "mcp__site-inspector__read_sitemap"
+    ]
+  },
   "hooks": {
     "PreToolUse": [
       {
