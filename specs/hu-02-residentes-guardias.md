@@ -6,7 +6,7 @@
 | Fecha | 2026-11-24 |
 | Historia | [HU-02](../docs/backlog/historias.md) · Ticket T-02 |
 | Implementa | RF-01 (parcial: residentes y guardias), RNF-04 (auditoría de las cuentas), RNF-05 (aislamiento y minimización) |
-| Estado | Borrador revisado (nota B), pendiente de aprobación |
+| Estado | Aprobada (nota B, 2026-11-24) |
 | Código | `src/accounts/` (por crear) · verificación: `npm run check` |
 
 ## 1. Contexto
@@ -453,4 +453,4 @@ interface AccountDeps {
 | Versión | Fecha | Cambio |
 |---|---|---|
 | 0.1 | 2026-11-24 | Primera versión. Decisiones del estudiante: alcance de invitar, activar y desactivar; el correo como único dato de contacto; el guardia asignado a una sección; varios residentes por vivienda y cada cuenta en una sola vivienda |
-| 0.1 | 2026-11-24 | `revisar-spec`: el id de la cuenta pasa a ser `UserId` (antes `AccountId` no encajaba con `actorId`); "bitácora" se reserva para la de caseta; se añade la precisión de los tests de rechazo, el escenario 40 (R-05 e) y P-08 (código en claro en la cola). Nota B si el estudiante acepta los supuestos S-03 y S-04 y la verificación diferida de los escenarios 1 (2.ª parte) y 2 |
+| 0.1 | 2026-11-24 | `revisar-spec`: el id de la cuenta pasa a ser `UserId` (antes `AccountId` no encajaba con `actorId`); "bitácora" se reserva para la de caseta; se añade la precisión de los tests de rechazo, el escenario 40 (R-05 e) y P-08 (código en claro en la cola). Nota B. El estudiante aprueba la spec y acepta los supuestos S-03 y S-04 y la verificación diferida de los escenarios 1 (2.ª parte) y 2 |
