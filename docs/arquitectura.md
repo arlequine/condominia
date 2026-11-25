@@ -76,5 +76,6 @@ flowchart TB
 | Dónde | Qué | ADR |
 |---|---|---|
 | `npm run check` | `tsc`, la suite completa y los umbrales de cobertura | [0001](adr/0001-vitest.md) |
-| `npm run mutation` | Puntuación de mutantes; falla por debajo del 85 % | [0002](adr/0002-mutation-testing.md) |
+| `npm run mutation` | Puntuación de mutantes; falla por debajo del 85 %. Clasificación: [`calidad/mutantes-s4.md`](calidad/mutantes-s4.md) | [0002](adr/0002-mutation-testing.md) |
+| Revisión adversarial | Informe arbitrado de la S4: [`calidad/revision-adversarial-s4.md`](calidad/revision-adversarial-s4.md) | — |
 | `.claude/hooks/` | Commit solo en verde; test antes que código; no debilitar tests | [0004](adr/0004-guardarrailes-tdd.md) |
