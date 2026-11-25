@@ -67,6 +67,12 @@ async function world<R extends InMemoryCatalog = InMemoryCatalog>(repo: R = new 
   return { repo, clock, deps, losRobles, subdivision, addUnits };
 }
 
+/** The reason codes are part of the contract (§5.4), not only the messages. */
+function rejectedReasons(error: CreateUnitBatchError): string[] {
+  assert.equal(error.type, "BATCH_REJECTED");
+  return error.type === "BATCH_REJECTED" ? error.problems.map((p) => p.reason) : [];
+}
+
 function rejectedMessages(error: CreateUnitBatchError): string[] {
   assert.equal(error.type, "BATCH_REJECTED");
   return error.type === "BATCH_REJECTED" ? error.problems.map((p) => p.message) : [];
@@ -85,6 +91,7 @@ describe("HU-01 · alta de viviendas", () => {
     await addUnits(["14"]);
     const result = await addUnits(["14"]);
     assert.ok(!result.ok);
+    assert.deepEqual(rejectedReasons(result.error), ["ALREADY_EXISTS"]);
     assert.deepEqual(rejectedMessages(result.error), ["La vivienda 14 ya existe"]);
     assert.equal(repo.unitsOf(losRobles.id).length, 1);
   });
@@ -111,6 +118,7 @@ describe("HU-01 · alta de viviendas", () => {
     const { repo, losRobles, addUnits } = await world();
     const result = await addUnits(["7", "8", "7"]);
     assert.ok(!result.ok);
+    assert.deepEqual(rejectedReasons(result.error), ["DUPLICATE_IN_BATCH"]);
     assert.deepEqual(rejectedMessages(result.error), ["La vivienda 7 está repetida en el lote"]);
     assert.equal(repo.unitsOf(losRobles.id).length, 0);
   });
@@ -166,6 +174,7 @@ describe("HU-01 · alta de viviendas", () => {
     const { repo, losRobles, addUnits } = await world();
     const result = await addUnits(["1", "  ", "3"]);
     assert.ok(!result.ok);
+    assert.deepEqual(rejectedReasons(result.error), ["EMPTY"]);
     assert.deepEqual(rejectedMessages(result.error), ["Hay una vivienda sin identificador"]);
     assert.equal(repo.unitsOf(losRobles.id).length, 0);
   });
@@ -183,6 +192,7 @@ describe("HU-01 · alta de viviendas", () => {
     assert.equal(failures.length, 1);
     const failure = failures[0];
     assert.ok(failure && !failure.ok);
+    assert.deepEqual(rejectedReasons(failure.error), ["ALREADY_EXISTS"]);
     assert.deepEqual(rejectedMessages(failure.error), ["La vivienda 14 ya existe"]);
   });
 
@@ -219,6 +229,7 @@ describe("HU-01 · alta de viviendas", () => {
     const { repo, losRobles, addUnits } = await world();
     const result = await addUnits(["1234567890123456789012"]);
     assert.ok(!result.ok);
+    assert.deepEqual(rejectedReasons(result.error), ["TOO_LONG"]);
     assert.deepEqual(rejectedMessages(result.error), [
       "La vivienda 1234567890123456789012 supera los 20 caracteres",
     ]);
@@ -229,6 +240,7 @@ describe("HU-01 · alta de viviendas", () => {
     const { repo, losRobles, addUnits } = await world();
     const result = await addUnits(["1​4"]);
     assert.ok(!result.ok);
+    assert.deepEqual(rejectedReasons(result.error), ["INVALID_CHARACTERS"]);
     assert.deepEqual(rejectedMessages(result.error), ["La vivienda 14 tiene caracteres no permitidos"]);
     assert.equal(repo.unitsOf(losRobles.id).length, 0);
   });
@@ -306,6 +318,7 @@ describe("HU-01 · alta de viviendas", () => {
     const { repo, losRobles, addUnits } = await world();
     const result = await addUnits(["0-14", "-15"]);
     assert.ok(!result.ok);
+    assert.deepEqual(rejectedReasons(result.error), ["INVALID_FORMAT", "INVALID_FORMAT"]);
     assert.deepEqual(rejectedMessages(result.error), [
       "La vivienda 0-14 no tiene un formato válido",
       "La vivienda -15 no tiene un formato válido",
