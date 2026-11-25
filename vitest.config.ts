@@ -6,7 +6,7 @@ export default defineConfig({
     coverage: {
       provider: "v8",
       include: ["src/**/*.ts"],
-      exclude: ["src/**/*.test.ts", "src/**/types.ts", "src/**/ports.ts"],
+      exclude: ["src/**/*.test.ts", "src/**/*.contract.ts", "src/**/types.ts", "src/**/ports.ts"],
       reporter: ["text", "html"],
       reportsDirectory: "reports/coverage",
       // Coverage is a floor, not proof: mutation testing (npm run mutation) is what shows the tests check anything.
