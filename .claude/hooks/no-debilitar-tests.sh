@@ -14,6 +14,8 @@
 #   - En Edit compara solo el fragmento reemplazado (old_string → new_string).
 #   - Mover aserciones a una función auxiliar baja la cuenta: es un falso
 #     positivo, y por eso pregunta en vez de bloquear.
+#   - Solo ve Edit y Write: borrar aserciones con Bash (`sed -i`) no pasa por
+#     aquí. Stryker y specs.test.ts lo notan después; este hook, no.
 
 set -uo pipefail
 

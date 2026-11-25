@@ -25,6 +25,7 @@ limpio=$(nuevo_repo limpio)
 con_test=$(nuevo_repo con-test);      echo '// más' >>"$con_test/src/m/code.test.ts"
 con_spec=$(nuevo_repo con-spec);      echo 'más' >>"$con_spec/specs/hu-01.md"
 con_contrato=$(nuevo_repo con-contrato); echo 'x' >"$con_contrato/src/m/repo.contract.ts"
+en_raiz=$(nuevo_repo en-raiz);      echo 'x' >"$en_raiz/src/raiz.test.ts"
 con_otro=$(nuevo_repo con-otro);      echo '# notas' >"$con_otro/README.md"
 
 fallos=0
@@ -50,6 +51,7 @@ p2 "$con_test"     src/m/code.ts          allow
 p2 "$con_spec"     src/m/code.ts          allow
 p2 "$con_contrato" src/m/code.ts          allow
 p2 "$con_otro"     src/m/code.ts          ask
+p2 "$en_raiz"      src/m/code.ts          allow
 p2 "$limpio"       src/m/code.test.ts     allow
 p2 "$limpio"       src/m/repo.contract.ts allow
 p2 "$limpio"       README.md              allow

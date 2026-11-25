@@ -13,6 +13,8 @@
 #     el hook ve que hay un test modificado, no que ese test pida este cambio.
 #   - Tras un commit, el árbol queda limpio: el siguiente cambio de código
 #     vuelve a preguntar hasta que se toque un test.
+#   - Solo ve Edit y Write: un cambio hecho con Bash (`sed -i`, `>`, `tee`) no
+#     pasa por aquí. El hook de commit (exigir-verde.sh) sigue exigiendo verde.
 
 set -uo pipefail
 
@@ -29,7 +31,7 @@ relativo=${archivo#"$repo"/}
 [[ "$relativo" == *.test.ts || "$relativo" == *.contract.ts ]] && exit 0
 
 # ¿Hay algún test, contrato o spec modificado o nuevo en el árbol de trabajo?
-if git -C "$repo" status --porcelain --untracked-files=all -- 'src/**/*.test.ts' 'src/**/*.contract.ts' 'specs/*.md' \
+if git -C "$repo" status --porcelain --untracked-files=all -- ':(glob)src/**/*.test.ts' ':(glob)src/**/*.contract.ts' ':(glob)specs/*.md' \
   | grep -q .; then
   exit 0
 fi
