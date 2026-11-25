@@ -1,4 +1,4 @@
-// Verifies specs/hu-01-alta-privada-viviendas.md v0.3: one test per scenario, named after it.
+// Verifies specs/hu-01-alta-privada-viviendas.md v0.3.1: one test per scenario, named after it.
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 import { createSubdivision } from "./create-subdivision.ts";
@@ -37,6 +37,12 @@ const NORTE = "section-norte" as SectionId;
 const SUR = "section-sur" as SectionId;
 
 const admin: Actor = { id: "user-admin" as UserId, role: "admin", scopes: [{ kind: "section", id: NORTE }] };
+/** An admin whose only scope is a residential other than the one in §4 (scenarios 49 and 50). */
+const otherResidentialAdmin: Actor = {
+  id: "user-other-residential" as UserId,
+  role: "admin",
+  scopes: [{ kind: "residential", id: "residential-2" as ResidentialId }],
+};
 
 const range = (from: number, to: number): string[] =>
   Array.from({ length: to - from + 1 }, (_, i) => String(from + i));
@@ -388,6 +394,51 @@ describe("HU-01 · alta de viviendas", () => {
     assert.ok(result.ok);
     assert.deepEqual(repo.unitsOf(losRobles.id).map((u) => u.label), ["ßßßßßßßßßß"]);
   });
+  test("Escenario 49: administración de otra residencial", async () => {
+    const { repo, losRobles, addUnits } = await world();
+    const result = await addUnits(["41"], losRobles, otherResidentialAdmin);
+    assert.ok(!result.ok);
+    assert.deepEqual(result.error, { type: "SUBDIVISION_NOT_FOUND", message: "La privada no existe" });
+    assert.equal(repo.unitsOf(losRobles.id).length, 0);
+  });
+
+  test("Escenario 51: el ámbito de privada cubre sus viviendas", async () => {
+    const { repo, losRobles, addUnits } = await world();
+    const subdivisionAdmin: Actor = { ...admin, scopes: [{ kind: "subdivision", id: losRobles.id }] };
+    const result = await addUnits(["41"], losRobles, subdivisionAdmin);
+    assert.ok(result.ok);
+    assert.deepEqual(repo.unitsOf(losRobles.id).map((u) => u.label), ["41"]);
+  });
+
+  test("Escenario 52: el ámbito de privada no cubre otra privada", async () => {
+    const { repo, losRobles, subdivision, addUnits } = await world();
+    const lasPalmas = await subdivision("Las Palmas", NORTE);
+    const subdivisionAdmin: Actor = { ...admin, scopes: [{ kind: "subdivision", id: losRobles.id }] };
+    const result = await addUnits(["1"], lasPalmas, subdivisionAdmin);
+    assert.ok(!result.ok);
+    assert.deepEqual(result.error, { type: "SUBDIVISION_NOT_FOUND", message: "La privada no existe" });
+    assert.equal(repo.unitsOf(lasPalmas.id).length, 0);
+  });
+
+  test("Escenario 53: un segundo lote en una privada con viviendas", async () => {
+    const { repo, losRobles, addUnits } = await world();
+    assert.ok((await addUnits(range(1, 10))).ok);
+    const result = await addUnits(range(11, 20));
+    assert.ok(result.ok);
+    assert.equal(repo.unitsOf(losRobles.id).length, 20);
+  });
+
+  test("Escenario 54: el alta devuelve las viviendas creadas", async () => {
+    const { repo, losRobles, addUnits } = await world();
+    const result = await addUnits(["1", " 2-b "]);
+    assert.ok(result.ok);
+    assert.equal(result.value.subdivisionId, losRobles.id);
+    assert.deepEqual(
+      result.value.units.map((u) => [u.label, u.normalizedLabel]),
+      [["1", "1"], ["2-b", "2-B"]],
+    );
+    assert.deepEqual(result.value.units, repo.unitsOf(losRobles.id));
+  });
 });
 
 describe("HU-01 · alta de privada", () => {
@@ -554,6 +605,14 @@ describe("HU-01 · alta de privada", () => {
       type: "NAME_TOO_LONG",
       message: "El nombre de la privada admite como máximo 80 caracteres",
     });
+    assert.equal(repo.subdivisionsOf(NORTE).length, before);
+  });
+  test("Escenario 50: registrar la privada desde otra residencial", async () => {
+    const { repo, deps } = await world();
+    const before = repo.subdivisionsOf(NORTE).length;
+    const result = await createSubdivision({ actor: otherResidentialAdmin, sectionId: NORTE, name: "Nueva" }, deps);
+    assert.ok(!result.ok);
+    assert.deepEqual(result.error, { type: "SECTION_NOT_FOUND", message: "La sección no existe" });
     assert.equal(repo.subdivisionsOf(NORTE).length, before);
   });
 });
