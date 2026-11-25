@@ -24,6 +24,7 @@ Repositorio de la aplicación **CondominIA**: producto, specs y código. El segu
 - Commits pequeños, en español, con prefijo: `docs:`, `feat:`, `test:`, `chore:`, `fix:`.
 - El harness bloquea los commits en `main` y el borrado de ramas. Si un bloqueo te detiene, no lo rodees: avísame.
 - El harness también bloquea cualquier commit si `npm run check` falla o si hay tests apagados (`.skip`, `.only`, `.todo`): solo se hace commit en verde (`.claude/hooks/exigir-verde.sh`).
+- Al editar, el harness pregunta antes de cambiar código de `src/` sin ningún test, contrato ni spec en curso (`exigir-test-primero.sh`) y antes de quitar aserciones o tests (`no-debilitar-tests.sh`). Si pregunta, explica por qué el cambio es legítimo; no lo rodees.
 - Los PR los aprueba y fusiona el estudiante en GitHub.
 
 ## Idioma
