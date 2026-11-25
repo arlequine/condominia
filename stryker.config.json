@@ -1,9 +1,6 @@
 {
   "$schema": "./node_modules/@stryker-mutator/core/schema/stryker-schema.json",
-  "testRunner": "command",
-  "commandRunner": {
-    "command": "npm test"
-  },
+  "testRunner": "vitest",
   "mutate": [
     "src/**/*.ts",
     "!src/**/*.test.ts",
@@ -15,7 +12,16 @@
     "html",
     "json"
   ],
-  "coverageAnalysis": "off",
+  "coverageAnalysis": "perTest",
   "concurrency": 6,
-  "tsconfigFile": "tsconfig.stryker-skip.json"
+  "tsconfigFile": "tsconfig.stryker-skip.json",
+  "vitest": {
+    "configFile": "vitest.config.ts"
+  },
+  "thresholds": {
+    "high": 95,
+    "low": 85,
+    "break": 85
+  },
+  "$comment": "tsconfigFile points to a missing file on purpose: Stryker cannot rewrite tsconfig with TypeScript 7."
 }
