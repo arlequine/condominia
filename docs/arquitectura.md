@@ -28,7 +28,7 @@ flowchart LR
     ir --> pa
   end
 
-  ir -. "S7: reutiliza canManage*" .-> auth
+  ir -. "escenarios 8 y 11: reutilizará canManage*" .-> auth
 
   subgraph adapters["Adaptadores"]
     direction TB
