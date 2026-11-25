@@ -6,8 +6,9 @@ const EDGE_UNICODE_SPACES = /^\p{Zs}+|\p{Zs}+$/gu;
 /** R-04 a: Latin letters, digits 0-9, space, "-" and "/". Evaluated on the normalized form. */
 // A Latin letter is a letter (\p{L}) whose script is Latin; the lookahead intersects both.
 export const ALLOWED_CHARACTER = /(?=\p{Script=Latin})\p{L}|[0-9 \-\/]/u;
-const ONLY_ALLOWED = /^(?:(?=\p{Script=Latin})\p{L}|[0-9 \-\/])*$/u;
-const NOT_ALLOWED_ALL = /(?!(?=\p{Script=Latin})\p{L})[^0-9 \-\/]/gu;
+// Both are derived from ALLOWED_CHARACTER, so the allow list is written once (§5.4).
+const ONLY_ALLOWED = new RegExp(`^(?:${ALLOWED_CHARACTER.source})*$`, "u");
+const NOT_ALLOWED_ALL = new RegExp(`(?!${ALLOWED_CHARACTER.source})[\\s\\S]`, "gu");
 const STARTS_WITH_LETTER_OR_DIGIT = /^[\p{L}0-9]/u;
 
 /** R-09: the shown form. NFC, no Unicode spaces at either end, nothing else changed. */
