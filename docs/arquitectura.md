@@ -22,6 +22,8 @@ flowchart LR
   subgraph accounts["src/accounts · HU-02"]
     direction TB
     ir["inviteResident"]
+    email["normalizeEmail"]
+    ir --> email
     pa["AccountRepository<br/>ActivationCodes<br/>InvitationSender"]
     ir --> pa
   end
@@ -43,7 +45,7 @@ flowchart LR
   classDef later stroke-dasharray: 5 5
 ```
 
-`inviteResident` todavía no comprueba rol ni ámbito: ningún escenario implementado lo pide aún (escenarios 8 y 12 de HU-02). Cuando lo haga, reutilizará `canManageSubdivision` de `catalog`.
+`inviteResident` normaliza el correo, rechaza los correos que ya tienen cuenta y solo envía el código después de guardar (escenarios 1, 4, 5 y 38 de HU-02). Todavía no comprueba rol, ámbito ni formato del correo: ningún escenario implementado lo pide aún (escenarios 8, 12 y 13 a 21). Cuando lo haga, reutilizará `canManageSubdivision` de `catalog`.
 
 ## Qué prueba cada nivel
 

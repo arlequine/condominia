@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Versión | 0.1 |
+| Versión | 0.1.1 |
 | Fecha | 2026-11-24 |
 | Historia | [HU-02](../docs/backlog/historias.md) · Ticket T-02 |
 | Implementa | RF-01 (parcial: residentes y guardias), RNF-04 (auditoría de las cuentas), RNF-05 (aislamiento y minimización) |
@@ -63,7 +63,7 @@ Origen: **PRD** cuando viene de un RF, RN o RNF; **HU-02** cuando sale de la his
 | R-02 | Un guardia se invita siempre a **una sección existente**. La administración necesita un ámbito que cubra esa **sección** (`canManageSection`). Un ámbito de privada nunca basta. | HU-02 · Spec |
 | R-03 | Solo el rol **administración** invita y desactiva cuentas. Activar no requiere rol: lo hace la persona invitada, con su código. | HU-02 |
 | R-04 | Una vivienda, una sección o una cuenta fuera del ámbito del actor se trata **igual que si no existiera**: mismo error y mismo mensaje. | RNF-05 |
-| R-05 | El correo es obligatorio. Se normaliza en este orden: (1) NFC; (2) se quitan los espacios Unicode de los extremos; (3) minúsculas. Es válido solo si su forma normalizada: (a) tiene de 1 a 254 caracteres; (b) solo contiene caracteres ASCII visibles (U+0021 a U+007E); (c) tiene exactamente una `@`; (d) la parte local tiene de 1 a 64 caracteres; (e) el dominio tiene al menos dos etiquetas separadas por `.`, y cada etiqueta tiene de 1 a 63 caracteres de `a-z`, `0-9` y `-`, sin empezar ni terminar en `-`. | Spec |
+| R-05 | El correo es obligatorio. Se normaliza en este orden: (1) NFC; (2) se quitan los espacios Unicode de los extremos; (3) minúsculas. Es válido solo si su forma normalizada: (a) tiene de 1 a 254 caracteres, contados en code points como en HU-01 R-04 c; (b) solo contiene caracteres ASCII visibles (U+0021 a U+007E); (c) tiene exactamente una `@`; (d) la parte local tiene de 1 a 64 caracteres; (e) el dominio tiene al menos dos etiquetas separadas por `.`, y cada etiqueta tiene de 1 a 63 caracteres de `a-z`, `0-9` y `-`, sin empezar ni terminar en `-`. | Spec |
 | R-06 | Un correo es **único en todo el sistema**, sea cual sea el estado de la cuenta y su privada. Invitar a un correo que ya tiene cuenta siempre da el mismo error, sin decir dónde está esa cuenta. | Spec · RNF-05 |
 | R-07 | Una vivienda tiene como máximo **10** residentes con cuenta abierta. Una sección tiene como máximo **50** guardias con cuenta abierta. | Spec |
 | R-08 | Cada invitación emite exactamente un código de activación de un solo uso que vence **72 horas** después de la invitación. El código se envía al correo y nunca se guarda en claro: solo su huella. | Spec |
@@ -448,10 +448,12 @@ interface AccountDeps {
 | P-06 | El PRD no define los estados de una cuenta, la invitación por correo ni la asignación del guardia a una sección. Hay que reflejarlos en RF-01 y en §3 (usuarios). Se une a P-04, P-07 y P-08 de HU-01. | Cambio pendiente del PRD |
 | P-07 | HU-01 define "vivienda disponible" como vivienda sin residentes asignados. Con esta spec, ¿cuenta una invitación pendiente como asignada? | Abierta |
 | P-08 | `InvitationSender` encola el correo con el código en claro hasta que se envía (S-03). ¿Cuánto vive ese mensaje en la cola y quién puede leerlo? | Abierta (S13) |
+| P-09 | Seguridad de `ActivationCodes`: entropía mínima del código, algoritmo de la huella y comparación en tiempo constante en `matches`. Lo fija el adaptador real. | Abierta (S13) |
 
 ## 8. Historial
 
 | Versión | Fecha | Cambio |
 |---|---|---|
+| 0.1.1 | 2026-11-24 | Hallazgo F13 de la revisión adversarial: R-05 a cuenta en code points, y P-09 (entropía, huella y comparación en tiempo constante). Implementados los escenarios 1, 4, 5 y 38 |
 | 0.1 | 2026-11-24 | Primera versión. Decisiones del estudiante: alcance de invitar, activar y desactivar; el correo como único dato de contacto; el guardia asignado a una sección; varios residentes por vivienda y cada cuenta en una sola vivienda |
 | 0.1 | 2026-11-24 | `revisar-spec`: el id de la cuenta pasa a ser `UserId` (antes `AccountId` no encajaba con `actorId`); "bitácora" se reserva para la de caseta; se añade la precisión de los tests de rechazo, el escenario 40 (R-05 e) y P-08 (código en claro en la cola). Nota B. El estudiante aprueba la spec y acepta los supuestos S-03 y S-04 y la verificación diferida de los escenarios 1 (2.ª parte) y 2 |

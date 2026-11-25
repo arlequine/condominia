@@ -30,10 +30,11 @@ Tres hooks `PreToolUse` en `.claude/settings.json`:
 | Hooks de git (`pre-commit`) en lugar de hooks del agente | Protegerían también a las personas, pero no dan al agente el motivo para corregirse. Es complementario: entra con CI en la S6 |
 
 ## Consecuencias
-- Un commit en rojo es imposible para el agente dentro de este repo.
+- Un commit en rojo es **muy difícil** para el agente dentro de este repo, no imposible. El hook detecta `git … commit` en casi cualquier forma (`command git`, `(git commit)`, `bash -c "…"`, `X=1 git commit`) y pregunta a Vitest si saltó tests, pero no ve `eval`, scripts ni alias. Además, el agente puede editar los propios hooks y `.claude/settings.json`: protegerlos con reglas de permisos (`deny` sobre `Edit(.claude/**)`) queda *sugerido* para la S6.
+- Los hooks de Edit y Write no ven cambios hechos desde Bash (`sed -i`, `>`). El de commit sí los alcanza, porque corre la suite completa.
 - Lo que un hook **no** detecta: una aserción cambiada por otra que siempre pasa, o una implementación que solo sirve para el dato del test. Para eso están Stryker (ADR-0002) y la revisión adversarial.
 - Los hooks solo actúan en sesiones de Claude Code abiertas en `condominia`, no en otros repos ni para personas.
 - El hook de commit añade el tiempo de `npm run check` (unos 5 s) a cada commit.
 
 ## Cómo se verifica
-`bash .claude/hooks/test-exigir-verde.sh` y `bash .claude/hooks/test-hooks-tdd.sh` (36 casos). Si el comportamiento de un hook cambia sin actualizar su test, el test falla.
+`bash .claude/hooks/test-exigir-verde.sh` (27 casos) y `bash .claude/hooks/test-hooks-tdd.sh` (23 casos). Si el comportamiento de un hook cambia sin actualizar su test, el test falla.

@@ -6,7 +6,7 @@ Un ADR registra una decisión técnica que **cuesta revertir** o que **no se ded
 - Las reglas de negocio (por ejemplo, el máximo de residentes por vivienda): viven en la spec de su historia.
 - Lo que se revierte en minutos o se explica con un comentario junto al código (renombrar un archivo, quitar código redundante).
 
-Un ADR aceptado no se edita: si la decisión cambia, se escribe uno nuevo que lo **reemplaza** y se marca el anterior como `Reemplazado por ADR-NNNN`.
+Mientras su PR no está fusionado, un ADR se corrige en el mismo PR. Ya fusionado, no se edita: si la decisión cambia, se escribe uno nuevo que lo **reemplaza** y se marca el anterior como `Reemplazado por ADR-NNNN`.
 
 | ADR | Decisión | Estado |
 |---|---|---|

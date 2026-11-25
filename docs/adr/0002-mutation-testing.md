@@ -23,7 +23,7 @@ Los 48 escenarios de HU-01 pasaban en verde con 100 % de cobertura de líneas. S
 | Exigir 100 % de mutantes muertos | Los equivalentes no se pueden matar: obligaría a tests sin sentido |
 
 ## Consecuencias
-- La puntuación pasó de 85.7 % a 93.4 % en esta sesión, con 35 tests nuevos.
+- En HU-01 la puntuación pasó de 85.7 % a 93.4 % en esta sesión, con 35 tests nuevos. Con HU-02 a medio implementar, el total queda en 93.19 % al cierre. El detalle y la clasificación de cada mutante vivo están en [`docs/calidad/mutantes-s4.md`](../calidad/mutantes-s4.md).
 - En una historia a medio implementar la puntuación baja **a propósito**: los mutantes vivos son la lista de los próximos escenarios.
 - `npm run mutation` tarda unos 15 s: no va en `npm run check`, que corre en cada commit.
 - Stryker no puede reescribir el `tsconfig` con TypeScript 7, así que corre sin comprobar tipos (`tsconfigFile` apunta a un archivo que no existe, a propósito). Algunos mutantes que `tsc` rechazaría cuentan como vivos.
