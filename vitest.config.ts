@@ -3,6 +3,8 @@ import { defineConfig } from "vitest/config";
 export default defineConfig({
   test: {
     include: ["src/**/*.test.ts"],
+    // A focused test (.only) must fail the run, not silently skip the rest of the suite.
+    allowOnly: false,
     coverage: {
       provider: "v8",
       include: ["src/**/*.ts"],

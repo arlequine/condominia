@@ -23,6 +23,7 @@ Repositorio de la aplicación **CondominIA**: producto, specs y código. El segu
 - Trabaja en la rama de la sesión, `sesion-NN-slug`, con el mismo nombre que en el repo del curso.
 - Commits pequeños, en español, con prefijo: `docs:`, `feat:`, `test:`, `chore:`, `fix:`.
 - El harness bloquea los commits en `main` y el borrado de ramas. Si un bloqueo te detiene, no lo rodees: avísame.
+- El harness también bloquea cualquier commit si `npm run check` falla o si hay tests apagados (`.skip`, `.only`, `.todo`): solo se hace commit en verde (`.claude/hooks/exigir-verde.sh`).
 - Los PR los aprueba y fusiona el estudiante en GitHub.
 
 ## Idioma
