@@ -6,7 +6,11 @@
     "!src/**/*.test.ts",
     "!src/**/types.ts",
     "!src/**/ports.ts",
-    "!src/**/*.contract.ts"
+    "!src/**/*.contract.ts",
+    "tools/**/*.ts",
+    "!tools/**/*.test.ts",
+    "!tools/**/test-support.ts",
+    "!tools/**/main.ts"
   ],
   "reporters": [
     "clear-text",
