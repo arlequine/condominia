@@ -1,0 +1,169 @@
+{
+  "site": "arlequin-dev",
+  "inspected": true,
+  "limitations": [
+    "Análisis estático: no se ejecutó JavaScript; el contenido que la SPA pinta en el navegador no se auditó (encabezados, imágenes, enlaces y textos de las rutas reales).",
+    "No mide contraste de color, orden ni visibilidad del foco, ni operación con teclado.",
+    "Los tamaños de los assets se miden sin comprimir; no reflejan gzip ni brotli del hosting.",
+    "A11Y-LANG-MISMATCH no se pudo juzgar: index.html declara lang \"en\" pero el body es un shell vacío (bodyTextLength: 0) y el título \"Arlequin Dev\" no basta para saber el idioma del contenido.",
+    "SEO-SPA-ROUTING es un juicio sobre lo publicado en dist/: la configuración del hosting (redirects o rewrites) no forma parte de lo que el sitio publica y no se inspeccionó; si el hosting ya sirve index.html con un rewrite 200 para cualquier ruta, el hallazgo baja de severidad.",
+    "Solo se auditaron las 2 páginas HTML publicadas (index.html y 404.html); las rutas internas de la SPA no existen como archivos."
+  ],
+  "findings": [
+    {
+      "id": "TL-001",
+      "severity": "blocker",
+      "area": "seo",
+      "rule": "SEO-SPA-ROUTING",
+      "evidence": {
+        "tool": "inspect_html_pages",
+        "path": "404.html",
+        "detail": "index.html: bodyIsShell: true, bodyTextLength: 0; 404.html: bodyIsShell: true, bodyTextLength: 0, titleIsTemplateDefault: true (untrusted.title \"React Router\")"
+      },
+      "recommendation": "Servir index.html para cualquier ruta con un rewrite 200 del hosting (por ejemplo, /* → /index.html 200) en lugar del truco de un 404.html que redirige con JavaScript."
+    },
+    {
+      "id": "TL-002",
+      "severity": "major",
+      "area": "seo",
+      "rule": "SEO-SPA-SHELL",
+      "evidence": {
+        "tool": "inspect_html_pages",
+        "path": "index.html",
+        "detail": "index.html: bodyIsShell: true, bodyTextLength: 0, h1Count: 0, headingLevels: []"
+      },
+      "recommendation": "Prerenderizar o generar en el build el HTML de las rutas principales (SSG o prerender de Vite) para que el contenido exista sin ejecutar JavaScript."
+    },
+    {
+      "id": "TL-003",
+      "severity": "major",
+      "area": "seo",
+      "rule": "SEO-META-DESC",
+      "evidence": {
+        "tool": "inspect_html_pages",
+        "path": "index.html",
+        "detail": "index.html: hasMetaDescription: false"
+      },
+      "recommendation": "Añadir en index.html un <meta name=\"description\"> de 120-160 caracteres que describa el sitio."
+    },
+    {
+      "id": "TL-004",
+      "severity": "major",
+      "area": "seo",
+      "rule": "SEO-SITEMAP",
+      "evidence": {
+        "tool": "read_sitemap",
+        "detail": "sitemap.found: false, sitemap.valid: false, sitemap.urls: []"
+      },
+      "recommendation": "Publicar un sitemap.xml en la raíz (por ejemplo, desde public/) con las URL absolutas de las rutas del sitio."
+    },
+    {
+      "id": "TL-005",
+      "severity": "major",
+      "area": "accessibility",
+      "rule": "A11Y-LANG",
+      "evidence": {
+        "tool": "inspect_html_pages",
+        "path": "404.html",
+        "detail": "404.html: lang: null"
+      },
+      "recommendation": "Declarar el idioma en 404.html con <html lang=\"…\">, el mismo que el resto del sitio."
+    },
+    {
+      "id": "TL-006",
+      "severity": "minor",
+      "area": "seo",
+      "rule": "SEO-CANONICAL",
+      "evidence": {
+        "tool": "inspect_html_pages",
+        "path": "index.html",
+        "detail": "index.html: hasCanonical: false"
+      },
+      "recommendation": "Añadir <link rel=\"canonical\" href=\"https://…/\"> con la URL absoluta de producción."
+    },
+    {
+      "id": "TL-007",
+      "severity": "minor",
+      "area": "seo",
+      "rule": "SEO-TITLE-TEMPLATE",
+      "evidence": {
+        "tool": "inspect_html_pages",
+        "path": "404.html",
+        "detail": "404.html: titleIsTemplateDefault: true, untrusted.title: \"React Router\""
+      },
+      "recommendation": "Dar a 404.html un título propio, por ejemplo \"Página no encontrada · Arlequin Dev\"."
+    },
+    {
+      "id": "TL-008",
+      "severity": "minor",
+      "area": "seo",
+      "rule": "SEO-VIEWPORT",
+      "evidence": {
+        "tool": "inspect_html_pages",
+        "path": "404.html",
+        "detail": "404.html: hasViewport: false"
+      },
+      "recommendation": "Añadir <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"> a 404.html."
+    },
+    {
+      "id": "TL-009",
+      "severity": "minor",
+      "area": "seo",
+      "rule": "SEO-ROBOTS",
+      "evidence": {
+        "tool": "read_sitemap",
+        "detail": "robots.found: false, robots.sitemapDirectives: []"
+      },
+      "recommendation": "Publicar un robots.txt en la raíz con una línea Sitemap: que apunte a la URL absoluta del sitemap.xml."
+    },
+    {
+      "id": "TL-010",
+      "severity": "minor",
+      "area": "seo",
+      "rule": "SEO-FAVICON-TEMPLATE",
+      "evidence": {
+        "tool": "list_public_assets",
+        "path": "vite.svg",
+        "detail": "vite.svg: kind: image, bytes: 1497"
+      },
+      "recommendation": "Sustituir vite.svg por un favicon propio (el logo de Arlequin) y actualizar el <link rel=\"icon\">."
+    },
+    {
+      "id": "TL-011",
+      "severity": "minor",
+      "area": "performance",
+      "rule": "PERF-BUNDLE-SIZE",
+      "evidence": {
+        "tool": "list_public_assets",
+        "path": "assets/index-CrdB8T5b.js",
+        "detail": "assets/index-CrdB8T5b.js: kind: js, bytes: 434839 (> 300000)"
+      },
+      "recommendation": "Dividir el bundle por rutas con import() dinámico (React.lazy) y revisar dependencias pesadas con un analizador de bundle."
+    },
+    {
+      "id": "TL-012",
+      "severity": "minor",
+      "area": "performance",
+      "rule": "PERF-IMAGE-SIZE",
+      "evidence": {
+        "tool": "list_public_assets",
+        "path": "assets/card-back-BUYPZqyV.svg",
+        "detail": "assets/card-back-BUYPZqyV.svg: kind: image, bytes: 151476 (> 100000)"
+      },
+      "recommendation": "Optimizar el SVG con SVGO (o exportarlo como WebP si es ilustración rasterizada) para dejarlo por debajo de 100 KB."
+    },
+    {
+      "id": "TL-013",
+      "severity": "minor",
+      "area": "performance",
+      "rule": "PERF-RENDER-BLOCKING",
+      "evidence": {
+        "tool": "inspect_html_pages",
+        "path": "index.html",
+        "detail": "index.html: renderBlocking contiene https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap"
+      },
+      "recommendation": "Autoalojar IBM Plex Sans en assets/ con font-display: swap, o al menos añadir preconnect a fonts.googleapis.com y fonts.gstatic.com."
+    }
+  ],
+  "grade": "C"
+}
