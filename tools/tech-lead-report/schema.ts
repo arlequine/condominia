@@ -30,6 +30,8 @@ export const reportSchema = z.object({
   site: nonEmpty,
   /** False when the site could not be inspected at all (e.g. the root did not exist). */
   inspected: z.boolean(),
+  /** What the audit could not cover (e.g. content rendered by JavaScript). Required, possibly empty. */
+  limitations: z.array(nonEmpty),
   findings: z.array(findingSchema),
   grade: z.enum(grades),
 });

@@ -8,6 +8,7 @@ const rules = [{ id: "SEO-SITEMAP", area: "seo" }];
 const validReport = {
   site: "demo",
   inspected: true,
+  limitations: [],
   findings: [
     {
       id: "TL-001",

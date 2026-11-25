@@ -37,6 +37,7 @@ function report(overrides: Record<string, unknown> = {}) {
   return {
     site: "arlequin-dev",
     inspected: true,
+    limitations: [],
     findings: [sitemapMissing, heavyBundle, missingAlt],
     grade: "C",
     ...overrides,
@@ -77,6 +78,25 @@ describe("validateReport", () => {
     const htmlFinding = { ...missingAlt, evidence: { tool: "inspect_html_pages", path: "index.html", detail: "imagesWithoutAlt: [/logo.svg]" } };
 
     expect(await validate(report({ findings: [sitemapMissing, heavyBundle, htmlFinding] }))).toEqual([]);
+  });
+
+  test("declares the limits of the audit, such as what static analysis cannot see", async () => {
+    const limitations = ["Análisis estático: el contenido que pinta JavaScript no se auditó."];
+
+    expect(await validate(report({ limitations }))).toEqual([]);
+  });
+
+  test.each([
+    ["missing", undefined, "Esquema: limitations es obligatorio."],
+    ["with a blank entry", ["  "], /^Esquema: limitations\[0\] no es válido \(.+\)\.$/],
+  ])("rejects limitations %s: an audit always says what it did not cover", async (_case, limitations, expected) => {
+    const { limitations: _dropped, ...withoutLimitations } = report();
+    const candidate = limitations === undefined ? withoutLimitations : { ...withoutLimitations, limitations };
+
+    const errors = await validate(candidate);
+
+    expect(errors).toHaveLength(1);
+    expect(errors[0]).toMatch(expected);
   });
 
   test("findings of the same severity can go in any order", async () => {

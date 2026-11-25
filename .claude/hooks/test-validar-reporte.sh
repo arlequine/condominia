@@ -23,7 +23,7 @@ nuevo_repo() {
 }
 
 reporte() { # nota
-  jq -n --arg g "$1" '{site: "demo", inspected: true, grade: $g, findings: [{
+  jq -n --arg g "$1" '{site: "demo", inspected: true, limitations: [], grade: $g, findings: [{
     id: "TL-001", severity: "blocker", area: "seo", rule: "SEO-SITEMAP",
     evidence: {tool: "read_sitemap", detail: "sitemap.found es false"},
     recommendation: "Publicar /sitemap.xml."}]}'
