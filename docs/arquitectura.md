@@ -1,6 +1,6 @@
 # Arquitectura
 
-Estado al cierre de la S4. Este documento se actualiza en el mismo PR que cambia un módulo, un puerto o un adaptador. Las decisiones detrás de él están en [`docs/adr/`](adr/README.md).
+Estado en la S5. Este documento se actualiza en el mismo PR que cambia un módulo, un puerto o un adaptador. Las decisiones detrás de él están en [`docs/adr/`](adr/README.md).
 
 ## Módulos, puertos y adaptadores
 
@@ -47,6 +47,30 @@ flowchart LR
 
 `inviteResident` normaliza el correo, rechaza los correos que ya tienen cuenta y solo envía el código después de guardar (escenarios 1, 4, 5 y 38 de HU-02). Todavía no comprueba rol, ámbito ni formato del correo: ningún escenario implementado lo pide aún (escenarios 8, 12 y 13 a 21). Cuando lo haga, reutilizará `canManageSubdivision` de `catalog`.
 
+## Herramientas del harness (`tools/`)
+
+`tools/` no es dominio: son piezas que amplían el harness del agente y viven fuera de `src/`. Comparten las reglas de calidad del dominio: `tsc` estricto, los mismos umbrales de cobertura y Stryker.
+
+```mermaid
+flowchart LR
+  cc["Claude Code<br/>(host)"] -- "stdio · JSON-RPC<br/>.mcp.json" --> main
+  subgraph si["tools/site-inspector · ADR-0005"]
+    direction TB
+    main["main.ts<br/>lee SITE_INSPECTOR_ROOT"]
+    server["server.ts<br/>list_public_assets<br/>read_sitemap"]
+    assets["assets.ts"]
+    sitemap["sitemap.ts"]
+    main --> server --> assets & sitemap
+  end
+  assets & sitemap -- "solo lectura,<br/>sin seguir symlinks" --> dist[("SITE_INSPECTOR_ROOT<br/>p. ej. arlequin-dev/dist")]
+```
+
+| Pieza | Qué hace | Cómo se prueba |
+|---|---|---|
+| `server.ts` | Registra las tools con `outputSchema` y separa un hallazgo (resultado normal) de un fallo de la herramienta (`isError`) | `server.test.ts`: un `Client` real por `InMemoryTransport` |
+| `assets.ts`, `sitemap.ts` | Leen la raíz sin salir de ella y devuelven datos estructurados, nunca el contenido de los archivos | `list-public-assets.test.ts`, `read-sitemap.test.ts`, con sitios temporales |
+| `main.ts` | Punto de entrada por stdio; los logs van a stderr | `main.test.ts` lanza el proceso real. Queda fuera de la cobertura y de Stryker porque v8 no ve el proceso hijo |
+
 ## Qué prueba cada nivel
 
 ```mermaid
@@ -79,3 +103,4 @@ flowchart TB
 | `npm run mutation` | Puntuación de mutantes; falla por debajo del 85 %. Clasificación: [`calidad/mutantes-s4.md`](calidad/mutantes-s4.md) | [0002](adr/0002-mutation-testing.md) |
 | Revisión adversarial | Informe arbitrado de la S4: [`calidad/revision-adversarial-s4.md`](calidad/revision-adversarial-s4.md) | — |
 | `.claude/hooks/` | Commit solo en verde; test antes que código; no debilitar tests | [0004](adr/0004-guardarrailes-tdd.md) |
+| `.claude/settings.json` · `.mcp.json` | `site-inspector` se aprueba por persona; solo sus dos tools de lectura están en `allow` | [0005](adr/0005-mcp-site-inspector.md) |
