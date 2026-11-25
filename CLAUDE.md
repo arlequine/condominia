@@ -15,7 +15,7 @@ Repositorio de la aplicación **CondominIA**: producto, specs y código. El segu
 - El trabajo que no es una historia (refactor, bug ya cubierto, spike, configuración) puede ir sin spec si cumple `docs/sdd/cuando-no-usar-sdd.md`. Ante la duda, spec.
 
 ## Código
-- TypeScript estricto. Verificación: `npm run check` (tsc + node:test).
+- TypeScript estricto. Verificación: `npm run check` (tsc + Vitest con umbrales de cobertura). La cobertura es un piso, no una prueba: `npm run mutation` (Stryker) muestra si los tests comprueban algo.
 - Dominio puro en `src/<módulo>/`; los adaptadores van en subcarpetas (por ejemplo, `in-memory/`). Los errores de negocio son valores (`Result`), no excepciones.
 - Solo se construye lo de la sesión en curso. Si algo pertenece a otra sesión, se avisa y se anota.
 

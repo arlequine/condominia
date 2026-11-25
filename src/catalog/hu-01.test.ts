@@ -1,6 +1,6 @@
 // Verifies specs/hu-01-alta-privada-viviendas.md v0.3.1: one test per scenario, named after it.
 import assert from "node:assert/strict";
-import { describe, test } from "node:test";
+import { describe, test } from "vitest";
 import { createSubdivision } from "./create-subdivision.ts";
 import { createUnitBatch } from "./create-unit-batch.ts";
 import type { CreateUnitBatchError } from "./create-unit-batch.ts";
