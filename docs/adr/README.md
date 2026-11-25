@@ -1,0 +1,18 @@
+# Decisiones de arquitectura (ADR)
+
+Un ADR registra una decisión técnica que **cuesta revertir** o que **no se deduce leyendo el código**. Va en el mismo PR que el cambio que decide.
+
+**No llevan ADR:**
+- Las reglas de negocio (por ejemplo, el máximo de residentes por vivienda): viven en la spec de su historia.
+- Lo que se revierte en minutos o se explica con un comentario junto al código (renombrar un archivo, quitar código redundante).
+
+Un ADR aceptado no se edita: si la decisión cambia, se escribe uno nuevo que lo **reemplaza** y se marca el anterior como `Reemplazado por ADR-NNNN`.
+
+| ADR | Decisión | Estado |
+|---|---|---|
+| [0001](0001-vitest.md) | Vitest como runner, con umbrales de cobertura como piso | Aceptado |
+| [0002](0002-mutation-testing.md) | Mutation testing con Stryker para medir si los tests comprueban algo | Aceptado |
+| [0003](0003-piramide-y-contratos.md) | Pirámide de test con suites de contrato por puerto | Aceptado |
+| [0004](0004-guardarrailes-tdd.md) | El ciclo TDD lo hacen cumplir hooks del harness | Aceptado |
+
+Para uno nuevo, copia [`plantilla.md`](plantilla.md) con el siguiente número.
