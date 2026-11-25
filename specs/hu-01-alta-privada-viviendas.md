@@ -2,12 +2,12 @@
 
 | Campo | Valor |
 |---|---|
-| Versión | 0.3 |
-| Fecha | 2026-11-23 |
+| Versión | 0.3.1 |
+| Fecha | 2026-11-24 |
 | Historia | [HU-01](../docs/backlog/historias.md) · Ticket T-01 |
 | Implementa | RF-01 (parcial: privada y viviendas), RNF-04 (auditoría del alta), RNF-05 (aislamiento del alta) |
 | Estado | Implementada (2026-11-23) |
-| Código | [`src/catalog/`](../src/catalog/) · verificación: `npm run check` (v0.3: 48 escenarios, un test cada uno) |
+| Código | [`src/catalog/`](../src/catalog/) · verificación: `npm run check` (v0.3.1: 54 escenarios, un test cada uno) |
 
 ## 1. Contexto
 
@@ -339,6 +339,40 @@ Escenario 48: la longitud del nombre se mide tras las mayúsculas (R-08)
   Cuando la administración intenta registrar en "Norte" una privada cuyo nombre son 41 letras "ß"
   Entonces ve el error "El nombre de la privada admite como máximo 80 caracteres"
   Y no se crea ninguna privada
+
+Escenario 49: administración de otra residencial (R-14, R-15)
+  Dado que una administración solo tiene ámbito sobre otra residencial
+  Cuando da de alta la vivienda 41 en "Los Robles"
+  Entonces ve el error "La privada no existe"
+  Y no se crea ninguna vivienda
+
+Escenario 50: registrar la privada desde otra residencial (R-14, R-15)
+  Dado que una administración solo tiene ámbito sobre otra residencial
+  Cuando intenta registrar una privada en la sección "Norte"
+  Entonces ve el error "La sección no existe"
+  Y no se crea ninguna privada
+
+Escenario 51: el ámbito de privada cubre sus viviendas (R-14)
+  Dado que una administración solo tiene ámbito sobre la privada "Los Robles"
+  Cuando da de alta la vivienda 41 en "Los Robles"
+  Entonces "Los Robles" tiene la vivienda 41
+
+Escenario 52: el ámbito de privada no cubre otra privada (R-14, R-15)
+  Dado que la privada "Las Palmas" también está en la sección "Norte"
+  Y que una administración solo tiene ámbito sobre la privada "Los Robles"
+  Cuando da de alta la vivienda 1 en "Las Palmas"
+  Entonces ve el error "La privada no existe"
+  Y no se crea ninguna vivienda
+
+Escenario 53: un segundo lote en una privada con viviendas (R-03, R-05)
+  Dado que "Los Robles" ya tiene las viviendas 1 a 10
+  Cuando la administración da de alta las viviendas 11 a 20
+  Entonces "Los Robles" tiene 20 viviendas
+
+Escenario 54: el alta devuelve las viviendas creadas (§5.4)
+  Cuando la administración da de alta las viviendas "1" y " 2-b "
+  Entonces la respuesta indica la privada "Los Robles"
+  Y contiene las viviendas "1" y "2-b", con sus formas normalizadas "1" y "2-B", tal como quedaron guardadas
 ```
 
 **Verificación de la concurrencia (escenarios 13 y 44) en esta sesión:** cada test usa un repositorio falso cuya validación previa no ve nada y cuyo guardado devuelve el conflicto (`conflicts` en `saveBatch`, `conflict` en `save`). Así se ejecuta siempre la rama del paso 5 de §5.7, sin depender del orden en que se resuelvan las promesas. La garantía real (`UNIQUE` en la base de datos) se prueba en la S7.
@@ -576,6 +610,7 @@ interface UnitDeps        { repo: UnitRepository;        ids: IdGenerator; clock
 
 | Versión | Fecha | Cambio |
 |---|---|---|
+| 0.3.1 | 2026-11-24 | Huecos hallados con mutation testing (S4): ninguna regla cambia, solo se añaden escenarios que las reglas ya implicaban y que los tests no ejercitaban. Escenarios 49 y 50 (administración de otra residencial), 51 y 52 (ámbito de privada), 53 (segundo lote en una privada con viviendas) y 54 (el alta devuelve `UnitBatchCreated`). Se numera como parche porque el código no cambia; la v0.4 sigue reservada para P-03 |
 | 0.3 | 2026-11-23 | Implementada en `src/catalog/` con sus 48 escenarios en verde. La expresión de §5.4 usa el flag `u` con un lookahead en lugar del flag `v`, que el target de TypeScript no admite; el comportamiento es el mismo |
 | 0.3 | 2026-11-23 | `revisar-spec`: nota C por una contradicción entre R-09 y el escenario 16, que se corrige. Queda en nota B. El estudiante acepta las tres extensiones de sus decisiones: (1) la lista blanca también se aplica al nombre de la privada; (2) el recorte y NFC también se aplican al identificador; (3) `"-14"` escrito así también se rechaza |
 | 0.3 | 2026-11-23 | Hallazgos de la revisión de código. **Caracteres:** lista blanca en lugar de excluir Cc y Cf, porque hay invisibles que Unicode clasifica como letras (U+3164) y homoglifos (R-04 a, R-08). **P-09 resuelta:** un identificador normalizado que no empieza por letra o dígito se rechaza con el nuevo motivo `INVALID_FORMAT` (R-04 b). **Longitud:** se mide sobre la forma normalizada, después de las mayúsculas (R-04 c). **Forma mostrada:** el identificador y el nombre de la privada se guardan en NFC y recortados (R-09). Orden de validación: los caracteres se comprueban antes que la longitud, para que ningún mensaje repita un invisible (§5.7). **Huecos de los tests:** escenarios 30 a 48 (`INVALID_NAME`, carácter de control, espacios Unicode, NFC explícito, concurrencia de la privada, guardia sin permiso y límites exactos de 20 y 80 caracteres), la concurrencia se fuerza con un repositorio falso y se comprueba "no se crea ninguna…" en cada test. Se añade P-10 y P-03 pasa a la v0.4 |
