@@ -6,8 +6,9 @@
 | Fecha | 2026-11-24 |
 | Historia | [HU-02](../docs/backlog/historias.md) · Ticket T-02 |
 | Implementa | RF-01 (parcial: residentes y guardias), RNF-04 (auditoría de las cuentas), RNF-05 (aislamiento y minimización) |
-| Estado | Aprobada (nota B, 2026-11-24) |
-| Código | `src/accounts/` (por crear) · verificación: `npm run check` |
+| Estado | Aprobada (nota B, 2026-11-24) · en implementación |
+| Código | [`src/accounts/`](../src/accounts/) · verificación: `npm run check` |
+| Escenarios implementados | 1 |
 
 ## 1. Contexto
 
