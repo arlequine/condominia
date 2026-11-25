@@ -73,6 +73,12 @@ describe("validateReport", () => {
     expect(await validate(report({ findings: [], grade: "A" }))).toEqual([]);
   });
 
+  test("accepts the facts of inspect_html_pages as evidence", async () => {
+    const htmlFinding = { ...missingAlt, evidence: { tool: "inspect_html_pages", path: "index.html", detail: "imagesWithoutAlt: [/logo.svg]" } };
+
+    expect(await validate(report({ findings: [sitemapMissing, heavyBundle, htmlFinding] }))).toEqual([]);
+  });
+
   test("findings of the same severity can go in any order", async () => {
     const anotherBlocker = { ...sitemapMissing, id: "TL-004" };
 

@@ -9,12 +9,12 @@ describe("site-inspector: discovery", () => {
     expect(client.getServerCapabilities()?.tools).toBeDefined();
   });
 
-  test("tools/list exposes exactly the two read-only tools", async () => {
+  test("tools/list exposes exactly the three read-only tools", async () => {
     const client = await connect("/unused");
 
     const { tools } = await client.listTools();
 
-    expect(tools.map((tool) => tool.name).sort()).toEqual(["list_public_assets", "read_sitemap"]);
+    expect(tools.map((tool) => tool.name).sort()).toEqual(["inspect_html_pages", "list_public_assets", "read_sitemap"]);
     for (const tool of tools) {
       expect(tool.description, tool.name).toMatch(/\S{10,}/);
       expect(tool.inputSchema.type, tool.name).toBe("object");
@@ -43,6 +43,17 @@ describe("site-inspector: discovery", () => {
     expect(sitemapOutput?.properties).toMatchObject({
       robots: { required: ["found", "sitemapDirectives", "errors"] },
       sitemap: { required: ["found", "valid", "urls", "errors"] },
+    });
+    const pagesOutput = byName.get("inspect_html_pages")?.outputSchema;
+    expect(byName.get("inspect_html_pages")?.title).toBe("Inspect HTML pages");
+    expect(pagesOutput?.required).toEqual(["pages"]);
+    expect(pagesOutput?.properties).toMatchObject({
+      pages: {
+        items: {
+          required: expect.arrayContaining(["path", "untrusted"]),
+          properties: { untrusted: { required: ["title"] } },
+        },
+      },
     });
   });
 });

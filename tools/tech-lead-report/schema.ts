@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-// The report the Tech Lead skill writes to reports/tech-lead/<site>.json.
+// The report the Tech Lead skill (auditar-sitio) writes to docs/calidad/tech-lead/<site>.json.
 // Structured on purpose: every rule a script can check stops depending on the model's judgment.
 
 export const severities = ["blocker", "major", "minor"] as const;
@@ -8,7 +8,7 @@ export const areas = ["accessibility", "seo", "performance"] as const;
 export const grades = ["A", "B", "C", "D"] as const;
 
 /** Tools whose output can be cited as evidence: only facts the harness produced. */
-export const evidenceTools = ["list_public_assets", "read_sitemap"] as const;
+export const evidenceTools = ["list_public_assets", "read_sitemap", "inspect_html_pages"] as const;
 
 const nonEmpty = z.string().trim().min(1);
 
