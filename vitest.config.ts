@@ -10,7 +10,7 @@ export default defineConfig({
       reporter: ["text", "html"],
       reportsDirectory: "reports/coverage",
       // Coverage is a floor, not proof: mutation testing (npm run mutation) is what shows the tests check anything.
-      thresholds: { lines: 100, functions: 100, statements: 98, branches: 95 },
+      thresholds: { lines: 100, functions: 100, statements: 99, branches: 97 },
     },
   },
 });
