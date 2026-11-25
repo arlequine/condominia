@@ -10,6 +10,8 @@ Control de accesos para privadas residenciales: el residente autoriza visitas co
 | `docs/backlog/` | Historias con criterios G/W/T y tickets |
 | `docs/research/` | JTBD y competencia |
 | `docs/sdd/` | Criterios del proceso: cuándo no usar SDD |
+| `docs/adr/` | Decisiones de arquitectura (ADR) |
+| `docs/arquitectura.md` | Módulos, puertos, adaptadores y niveles de test, con diagramas |
 | `specs/` | Specs de historias (contexto, reglas, criterios y contrato) |
 | `src/` | Código: dominio y casos de uso por módulo |
 
@@ -19,5 +21,8 @@ Requiere Node 24 o superior.
 
 ```bash
 npm install
-npm run check
+npm run check      # tsc, tests, cobertura y specs ↔ tests
+npm run mutation   # Stryker: ¿los tests comprueban algo? (corte: 85 %)
 ```
+
+Los guardarraíles del harness de Claude Code están en `.claude/hooks/` (ver [ADR-0004](docs/adr/0004-guardarrailes-tdd.md)). Sus pruebas: `bash .claude/hooks/test-*.sh`.

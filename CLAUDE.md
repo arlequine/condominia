@@ -10,7 +10,8 @@ Repositorio de la aplicación **CondominIA**: producto, specs y código. El segu
 ## Spec Driven Development
 - Toda historia se implementa a partir de su spec. Antes de implementarla, la spec pasa por la skill `revisar-spec` y necesita nota A o B.
 - Un hueco encontrado en el código se corrige **primero en la spec**: se sube la versión, se añade el escenario y después se cambia el código.
-- Cada escenario de la spec tiene un test con su mismo nombre ("Escenario N: …").
+- Cada escenario implementado de la spec tiene un test con su mismo nombre ("Escenario N: …"). Lo verifica `src/specs.test.ts`; si una historia está a medias, la spec declara la fila "Escenarios implementados".
+- Una decisión técnica que cuesta revertir lleva un ADR en `docs/adr/`, en el mismo PR. Un cambio de módulo, puerto o adaptador actualiza `docs/arquitectura.md`.
 - Para crear una spec nueva, parte de `.claude/skills/revisar-spec/plantilla-spec.md`.
 - El trabajo que no es una historia (refactor, bug ya cubierto, spike, configuración) puede ir sin spec si cumple `docs/sdd/cuando-no-usar-sdd.md`. Ante la duda, spec.
 
