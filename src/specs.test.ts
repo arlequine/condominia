@@ -3,7 +3,9 @@
 //
 // Conventions read here:
 //   - specs/hu-NN-*.md lists its scenarios as `Escenario N: <name> (<rules>)` inside ```gherkin blocks.
-//   - Its tests live in src/**/hu-NN.test.ts as `test("Escenario N: <name>", …)`.
+//   - Its tests live in src/**/hu-NN.test.ts as `test("Escenario N: <name>", …)`, at the start of a line
+//     (a commented-out test does not count). `it(`, single quotes and template strings are not recognized:
+//     tests named that way fail "every implemented scenario has a test".
 //   - A spec header row `| Escenarios implementados | 1, 3–5 |` limits which ones must have a test.
 //     Without that row, all of them must.
 import assert from "node:assert/strict";
@@ -47,7 +49,8 @@ function filesUnder(dir: string, match: (name: string) => boolean): string[] {
 }
 
 function scenarioTestsIn(file: string): string[] {
-  return [...readFileSync(file, "utf8").matchAll(/\btest\("(Escenario \d+: [^"]+)"/g)].map((m) => m[1] ?? "");
+  // Line-anchored: a commented-out test (`// test("Escenario 2: …"`) must not count as present.
+  return [...readFileSync(file, "utf8").matchAll(/^\s*test\("(Escenario \d+: [^"]+)"/gm)].map((m) => m[1] ?? "");
 }
 
 const specs = filesUnder(join(ROOT, "specs"), (name) => /^hu-\d+-.*\.md$/.test(name));
@@ -86,6 +89,11 @@ describe("specs ↔ tests", () => {
         const titles = new Set(scenarios.map((s) => s.title));
         assert.deepEqual(testNames.filter((name) => !titles.has(name)), []);
         assert.equal(new Set(testNames).size, testNames.length, "hay tests de escenario repetidos");
+      });
+
+      test("every declared scenario exists in the spec", () => {
+        const numbers = new Set(scenarios.map((s) => s.number));
+        assert.deepEqual([...implemented].filter((n) => !numbers.has(n)), []);
       });
 
       test("every scenario with a test is declared as implemented", () => {
