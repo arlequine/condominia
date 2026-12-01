@@ -1,0 +1,88 @@
+{
+  "site": "arlequin-dev",
+  "inspected": true,
+  "limitations": [
+    "Análisis estático: no se ejecutó JavaScript; el contenido que la SPA pinta en el navegador no se auditó (encabezados, imágenes, enlaces y textos de las rutas reales).",
+    "No mide contraste de color, orden ni visibilidad del foco, ni operación con teclado.",
+    "Los tamaños de los assets se miden sin comprimir; no reflejan gzip ni brotli del hosting.",
+    "A11Y-LANG-MISMATCH no se pudo juzgar: index.html declara lang \"es\" pero el body es un shell vacío (bodyTextLength: 0) y el título \"Arlequin Dev\" no basta para saber el idioma del contenido.",
+    "A11Y-H1 no se evaluó en index.html (h1Count: 0): la regla solo aplica con bodyIsShell false, y el h1, si existe, lo pinta JavaScript.",
+    "SEO-SPA-ROUTING no se disparó porque dist/ ya no publica 404.html, pero el sitemap declara https://arlequin-dev.vercel.app/blog y no existe ningún archivo para esa ruta: que responda 200 depende de un rewrite del hosting (por ejemplo, vercel.json), que no forma parte de lo publicado y no se inspeccionó.",
+    "Solo se auditó la única página HTML publicada (index.html); las rutas internas de la SPA no existen como archivos."
+  ],
+  "findings": [
+    {
+      "id": "TL-001",
+      "severity": "major",
+      "area": "seo",
+      "rule": "SEO-SPA-SHELL",
+      "evidence": {
+        "tool": "inspect_html_pages",
+        "path": "index.html",
+        "detail": "index.html: bodyIsShell: true, bodyTextLength: 0, h1Count: 0, headingLevels: []"
+      },
+      "recommendation": "Prerenderizar o generar en el build el HTML de las rutas del sitemap (/ y /blog) con SSG o un prerender de Vite, para que el contenido exista sin ejecutar JavaScript."
+    },
+    {
+      "id": "TL-002",
+      "severity": "minor",
+      "area": "seo",
+      "rule": "SEO-CANONICAL",
+      "evidence": {
+        "tool": "inspect_html_pages",
+        "path": "index.html",
+        "detail": "index.html: hasCanonical: false"
+      },
+      "recommendation": "Añadir <link rel=\"canonical\" href=\"https://arlequin-dev.vercel.app/\">, la misma URL que declara el sitemap."
+    },
+    {
+      "id": "TL-003",
+      "severity": "minor",
+      "area": "seo",
+      "rule": "SEO-FAVICON-TEMPLATE",
+      "evidence": {
+        "tool": "list_public_assets",
+        "path": "vite.svg",
+        "detail": "vite.svg: kind: image, bytes: 1497"
+      },
+      "recommendation": "Sustituir vite.svg por un favicon propio (por ejemplo, a partir de arlequin-logo) y actualizar el <link rel=\"icon\">."
+    },
+    {
+      "id": "TL-004",
+      "severity": "minor",
+      "area": "performance",
+      "rule": "PERF-BUNDLE-SIZE",
+      "evidence": {
+        "tool": "list_public_assets",
+        "path": "assets/index-D6naAUeQ.js",
+        "detail": "assets/index-D6naAUeQ.js: kind: js, bytes: 435173 (> 300000)"
+      },
+      "recommendation": "Dividir el bundle por rutas con import() dinámico (React.lazy) y revisar las dependencias pesadas con un analizador de bundle."
+    },
+    {
+      "id": "TL-005",
+      "severity": "minor",
+      "area": "performance",
+      "rule": "PERF-IMAGE-SIZE",
+      "evidence": {
+        "tool": "list_public_assets",
+        "path": "assets/card-back-BUYPZqyV.svg",
+        "detail": "assets/card-back-BUYPZqyV.svg: kind: image, bytes: 151476 (> 100000)"
+      },
+      "recommendation": "Optimizar el SVG con SVGO (o exportarlo como WebP si es una ilustración rasterizada) hasta dejarlo por debajo de 100 KB."
+    },
+    {
+      "id": "TL-006",
+      "severity": "minor",
+      "area": "performance",
+      "rule": "PERF-RENDER-BLOCKING",
+      "evidence": {
+        "tool": "inspect_html_pages",
+        "path": "index.html",
+        "detail": "index.html: renderBlocking contiene https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap"
+      },
+      "recommendation": "Autoalojar IBM Plex Sans en assets/ con font-display: swap o, como mínimo, añadir preconnect a fonts.googleapis.com y fonts.gstatic.com."
+    }
+  ],
+  "grade": "B"
+}

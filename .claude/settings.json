@@ -1,4 +1,11 @@
 {
+  "permissions": {
+    "allow": [
+      "mcp__site-inspector__list_public_assets",
+      "mcp__site-inspector__read_sitemap",
+      "mcp__site-inspector__inspect_html_pages"
+    ]
+  },
   "hooks": {
     "PreToolUse": [
       {
@@ -25,6 +32,29 @@
           {
             "type": "command",
             "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/no-debilitar-tests.sh"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/validar-reporte.sh",
+            "timeout": 60
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/validar-reporte.sh",
+            "timeout": 60
           }
         ]
       }

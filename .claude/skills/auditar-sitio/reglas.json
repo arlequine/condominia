@@ -1,0 +1,208 @@
+[
+  {
+    "id": "A11Y-LANG",
+    "area": "accessibility",
+    "title": "La página no declara su idioma",
+    "severity": "major",
+    "kind": "fact",
+    "tool": "inspect_html_pages",
+    "appliesTo": "all-pages",
+    "trigger": "lang es null",
+    "wcag": "3.1.1 (A)"
+  },
+  {
+    "id": "A11Y-LANG-MISMATCH",
+    "area": "accessibility",
+    "title": "El idioma declarado no es el del contenido",
+    "severity": "major",
+    "kind": "judgment",
+    "tool": "inspect_html_pages",
+    "appliesTo": "all-pages",
+    "trigger": "lang no coincide con el idioma de untrusted.title o del sitio. Solo se juzga si hay texto suficiente; con bodyIsShell, va a limitations",
+    "wcag": "3.1.1 (A)"
+  },
+  {
+    "id": "A11Y-PAGE-TITLE",
+    "area": "accessibility",
+    "title": "La página no tiene título",
+    "severity": "major",
+    "kind": "fact",
+    "tool": "inspect_html_pages",
+    "appliesTo": "all-pages",
+    "trigger": "hasTitle es false",
+    "wcag": "2.4.2 (A)"
+  },
+  {
+    "id": "A11Y-IMG-ALT",
+    "area": "accessibility",
+    "title": "Imágenes sin texto alternativo",
+    "severity": "major",
+    "kind": "fact",
+    "tool": "inspect_html_pages",
+    "appliesTo": "all-pages",
+    "trigger": "imagesWithoutAlt no está vacío (alt=\"\" es decorativa y no cuenta)",
+    "wcag": "1.1.1 (A)"
+  },
+  {
+    "id": "A11Y-LINK-NAME",
+    "area": "accessibility",
+    "title": "Enlaces sin nombre accesible",
+    "severity": "major",
+    "kind": "fact",
+    "tool": "inspect_html_pages",
+    "appliesTo": "all-pages",
+    "trigger": "linksWithoutText es mayor que 0",
+    "wcag": "2.4.4 (A)"
+  },
+  {
+    "id": "A11Y-ZOOM",
+    "area": "accessibility",
+    "title": "El viewport impide ampliar la página",
+    "severity": "major",
+    "kind": "fact",
+    "tool": "inspect_html_pages",
+    "appliesTo": "all-pages",
+    "trigger": "viewportBlocksZoom es true",
+    "wcag": "1.4.4 (AA)"
+  },
+  {
+    "id": "A11Y-H1",
+    "area": "accessibility",
+    "title": "La página no tiene exactamente un h1",
+    "severity": "minor",
+    "kind": "fact",
+    "tool": "inspect_html_pages",
+    "appliesTo": "indexable-pages",
+    "trigger": "h1Count distinto de 1 en una página con bodyIsShell false"
+  },
+  {
+    "id": "A11Y-HEADING-ORDER",
+    "area": "accessibility",
+    "title": "Se salta niveles de encabezado",
+    "severity": "minor",
+    "kind": "fact",
+    "tool": "inspect_html_pages",
+    "appliesTo": "all-pages",
+    "trigger": "en headingLevels, un nivel sube más de uno respecto al anterior (por ejemplo, 1 → 3)"
+  },
+  {
+    "id": "SEO-SPA-SHELL",
+    "area": "seo",
+    "title": "El contenido solo existe después de ejecutar JavaScript",
+    "severity": "major",
+    "kind": "fact",
+    "tool": "inspect_html_pages",
+    "appliesTo": "indexable-pages",
+    "trigger": "bodyIsShell es true"
+  },
+  {
+    "id": "SEO-SPA-ROUTING",
+    "area": "seo",
+    "title": "Los enlaces directos a rutas internas responden con error",
+    "severity": "blocker",
+    "kind": "judgment",
+    "tool": "inspect_html_pages",
+    "appliesTo": "all-pages",
+    "trigger": "index.html es un shell de SPA y 404.html también es un shell que solo redirige con JavaScript: una ruta interna se sirve como 404 antes de redirigir"
+  },
+  {
+    "id": "SEO-META-DESC",
+    "area": "seo",
+    "title": "Falta la meta description",
+    "severity": "major",
+    "kind": "fact",
+    "tool": "inspect_html_pages",
+    "appliesTo": "indexable-pages",
+    "trigger": "hasMetaDescription es false"
+  },
+  {
+    "id": "SEO-CANONICAL",
+    "area": "seo",
+    "title": "Falta la URL canónica",
+    "severity": "minor",
+    "kind": "fact",
+    "tool": "inspect_html_pages",
+    "appliesTo": "indexable-pages",
+    "trigger": "hasCanonical es false"
+  },
+  {
+    "id": "SEO-TITLE-TEMPLATE",
+    "area": "seo",
+    "title": "Título de plantilla o genérico",
+    "severity": "minor",
+    "kind": "judgment",
+    "tool": "inspect_html_pages",
+    "appliesTo": "all-pages",
+    "trigger": "titleIsTemplateDefault es true (hecho) o untrusted.title no describe la página (juicio)"
+  },
+  {
+    "id": "SEO-VIEWPORT",
+    "area": "seo",
+    "title": "Falta el meta viewport",
+    "severity": "minor",
+    "kind": "fact",
+    "tool": "inspect_html_pages",
+    "appliesTo": "all-pages",
+    "trigger": "hasViewport es false"
+  },
+  {
+    "id": "SEO-SITEMAP",
+    "area": "seo",
+    "title": "Falta el sitemap o no es válido",
+    "severity": "major",
+    "kind": "fact",
+    "tool": "read_sitemap",
+    "appliesTo": "site",
+    "trigger": "sitemap.found es false o sitemap.valid es false"
+  },
+  {
+    "id": "SEO-ROBOTS",
+    "area": "seo",
+    "title": "Falta robots.txt o no declara el sitemap",
+    "severity": "minor",
+    "kind": "fact",
+    "tool": "read_sitemap",
+    "appliesTo": "site",
+    "trigger": "robots.found es false o robots.sitemapDirectives está vacío"
+  },
+  {
+    "id": "SEO-FAVICON-TEMPLATE",
+    "area": "seo",
+    "title": "Favicon de la plantilla",
+    "severity": "minor",
+    "kind": "fact",
+    "tool": "list_public_assets",
+    "appliesTo": "site",
+    "trigger": "el sitio publica vite.svg o favicon de una plantilla conocida"
+  },
+  {
+    "id": "PERF-BUNDLE-SIZE",
+    "area": "performance",
+    "title": "Bundle de JavaScript demasiado grande",
+    "severity": "minor",
+    "kind": "fact",
+    "tool": "list_public_assets",
+    "appliesTo": "site",
+    "trigger": "un asset de kind js supera 300 000 bytes (sin comprimir)"
+  },
+  {
+    "id": "PERF-IMAGE-SIZE",
+    "area": "performance",
+    "title": "Imagen demasiado pesada",
+    "severity": "minor",
+    "kind": "fact",
+    "tool": "list_public_assets",
+    "appliesTo": "site",
+    "trigger": "un asset de kind image supera 100 000 bytes"
+  },
+  {
+    "id": "PERF-RENDER-BLOCKING",
+    "area": "performance",
+    "title": "Recursos de terceros bloquean el primer render",
+    "severity": "minor",
+    "kind": "fact",
+    "tool": "inspect_html_pages",
+    "appliesTo": "all-pages",
+    "trigger": "renderBlocking contiene una URL absoluta de otro origen (http:// o https://)"
+  }
+]
