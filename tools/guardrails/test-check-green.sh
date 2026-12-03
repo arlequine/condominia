@@ -25,6 +25,9 @@ nuevo_repo() { # nombre script_check
 sin_check=$(nuevo_repo sin-check "")
 mudo=$(nuevo_repo mudo "exit 0")
 verde=$(nuevo_repo verde "echo ' Test Files  2 passed (2)'; echo '      Tests  3 passed (3)'")
+# En GitHub Actions, Vitest colorea la salida aunque no haya terminal.
+color_verde=$(nuevo_repo color-verde "printf '\\033[2m      Tests \\033[22m \\033[1m\\033[32m3 passed\\033[39m\\033[22m (3)\\n'")
+color_saltado=$(nuevo_repo color-saltado "printf '\\033[2m      Tests \\033[22m \\033[1m\\033[32m3 passed\\033[39m\\033[22m | \\033[33m1 skipped\\033[39m (4)\\n'")
 
 fallos=0
 probar() { # repo esperado_rc texto_esperado_en_salida args...
@@ -48,6 +51,10 @@ echo "--- con --require-check (modo CI): no hay verde sin evidencia"
 probar "$sin_check" 1 "no tiene script \`check\`" --require-check
 probar "$mudo"      1 "no informó de ningún test" --require-check
 probar "$verde"     0 "Tests  3 passed (3)"      --require-check
+
+echo "--- salida con colores ANSI, como en GitHub Actions"
+probar "$color_verde"   0 "Tests  3 passed (3)" --require-check
+probar "$color_saltado" 1 "saltados o pendientes" --require-check
 
 echo
 if ((fallos)); then echo "$fallos caso(s) fallaron"; exit 1; fi

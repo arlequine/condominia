@@ -59,6 +59,10 @@ if ! salida=$(cd "$repo" && npm run check --silent 2>&1); then
   exit 1
 fi
 
+# Sin colores: en GitHub Actions, Vitest pinta la salida aunque no haya terminal,
+# y un código ANSI delante de "Tests" deja ciegos los pasos 3 y 4.
+salida=$(sed -E $'s/\x1b\\[[0-9;]*m//g' <<<"$salida")
+
 # 3. Lo que el texto no ve: si Vitest saltó o dejó pendiente algún test, no es verde.
 saltados=$(grep -E '^[[:space:]]*Tests[[:space:]]' <<<"$salida" | grep -E '\b(skipped|todo)\b')
 if [[ -n "$saltados" ]]; then
@@ -75,7 +79,7 @@ if [[ -z "$resumen" ]] && ((exigir_check)); then
   {
     echo "\`npm run check\` pasó pero Vitest no informó de ningún test: un verde sin tests no demuestra nada."
     echo "--- últimas líneas ---"
-    tail -n "${CHECK_GREEN_TAIL:-25}" <<<"$salida" | cat -v
+    tail -n "${CHECK_GREEN_TAIL:-25}" <<<"$salida"
   } >&2
   exit 1
 fi
