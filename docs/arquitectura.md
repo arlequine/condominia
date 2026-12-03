@@ -94,6 +94,7 @@ flowchart LR
 | `tech-lead-report/schema.ts`, `validate.ts` | Contrato del reporte y todo lo que un script puede comprobar de él, incluida la nota calculada | `validate.test.ts` |
 | `tech-lead-report/run.ts`, `main.ts` | CLI: 0 válido, 1 reporte inválido (lo corrige el agente), 2 harness mal configurado (lo corrige una persona) | `run.test.ts`; `main.test.ts` lanza el proceso |
 | `auditar-sitio/reglas.json` | Catálogo que cita cada hallazgo | `catalog.test.ts`, dentro de `npm run check` |
+| `guardrails/check-green.sh` | G2: tests apagados por texto, `npm run check` y tests saltados según Vitest. Fuente única del hook `exigir-verde.sh` y de la CI | `.claude/hooks/test-exigir-verde.sh`, a través del hook |
 
 ## Qué prueba cada nivel
 
@@ -127,5 +128,6 @@ flowchart TB
 | `npm run mutation` | Puntuación de mutantes; falla por debajo del 85 %. Clasificación: [`calidad/mutantes-s4.md`](calidad/mutantes-s4.md) | [0002](adr/0002-mutation-testing.md) |
 | Revisión adversarial | Informe arbitrado de la S4: [`calidad/revision-adversarial-s4.md`](calidad/revision-adversarial-s4.md) | — |
 | `.claude/hooks/` | Commit solo en verde; test antes que código; no debilitar tests | [0004](adr/0004-guardarrailes-tdd.md) |
+| `.github/workflows/guardrails-green.yml` | G2 en cada PR a `main`: el mismo `check-green.sh` del hook, ahora sin depender de la máquina ni del agente. Origen: [`harness/auditoria-reglas.md`](harness/auditoria-reglas.md) | — (ADR pendiente en este PR, con G3 y el ruleset) |
 | `.claude/settings.json` · `.mcp.json` | `site-inspector` se aprueba por persona; solo sus tres tools de lectura están en `allow` | [0005](adr/0005-mcp-site-inspector.md) |
 | `.claude/hooks/validar-reporte.sh` | Un reporte de `docs/calidad/tech-lead/` no se entrega ni se deja inválido: `PostToolUse` lo corrige, `Stop` no deja terminar. Primera auditoría: [`calidad/tech-lead/arlequin-dev.json`](calidad/tech-lead/arlequin-dev.json) | [0006](adr/0006-skill-con-validador.md) |
