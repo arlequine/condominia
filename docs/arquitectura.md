@@ -129,7 +129,8 @@ flowchart TB
 | `npm run mutation` | Puntuación de mutantes; falla por debajo del 85 %. Clasificación: [`calidad/mutantes-s4.md`](calidad/mutantes-s4.md) | [0002](adr/0002-mutation-testing.md) |
 | Revisión adversarial | Informe arbitrado de la S4: [`calidad/revision-adversarial-s4.md`](calidad/revision-adversarial-s4.md) | — |
 | `.claude/hooks/` | Commit solo en verde; test antes que código; no debilitar tests | [0004](adr/0004-guardarrailes-tdd.md) |
-| `.github/workflows/guardrails-green.yml` | G2 en cada PR a `main`: el mismo `check-green.sh` del hook, ahora sin depender de la máquina ni del agente. Origen: [`harness/auditoria-reglas.md`](harness/auditoria-reglas.md) | — (ADR pendiente en este PR, con G3 y el ruleset) |
-| `.github/workflows/guardrails-adr.yml` | G3 en cada PR a `main`, también al editar la descripción. La descripción entra solo por `env:` | — (ídem) |
+| `.github/workflows/guardrails-green.yml` | G2 en cada PR a `main`: el mismo `check-green.sh` del hook, ahora sin depender de la máquina ni del agente. Origen: [`harness/auditoria-reglas.md`](harness/auditoria-reglas.md) | [0007](adr/0007-guardarrailes-en-ci.md) |
+| `.github/workflows/guardrails-adr.yml` | G3 en cada PR a `main`, también al editar la descripción. La descripción entra solo por `env:` | [0007](adr/0007-guardarrailes-en-ci.md) |
+| Ruleset «main · guardarraíles» (GitHub) | G2 y G3 obligatorios y atados a GitHub Actions; PR obligatorio; sin borrado ni force-push; sin excepciones | [0007](adr/0007-guardarrailes-en-ci.md) |
 | `.claude/settings.json` · `.mcp.json` | `site-inspector` se aprueba por persona; solo sus tres tools de lectura están en `allow` | [0005](adr/0005-mcp-site-inspector.md) |
 | `.claude/hooks/validar-reporte.sh` | Un reporte de `docs/calidad/tech-lead/` no se entrega ni se deja inválido: `PostToolUse` lo corrige, `Stop` no deja terminar. Primera auditoría: [`calidad/tech-lead/arlequin-dev.json`](calidad/tech-lead/arlequin-dev.json) | [0006](adr/0006-skill-con-validador.md) |
