@@ -95,6 +95,7 @@ flowchart LR
 | `tech-lead-report/run.ts`, `main.ts` | CLI: 0 válido, 1 reporte inválido (lo corrige el agente), 2 harness mal configurado (lo corrige una persona) | `run.test.ts`; `main.test.ts` lanza el proceso |
 | `auditar-sitio/reglas.json` | Catálogo que cita cada hallazgo | `catalog.test.ts`, dentro de `npm run check` |
 | `guardrails/check-green.sh` | G2: tests apagados por texto, `npm run check` y tests saltados según Vitest. Fuente única del hook `exigir-verde.sh` y de la CI. En la CI corre con `--require-check`: sin script `check` o sin resumen de Vitest no hay verde | `test-check-green.sh` (modo CI, también en la CI) y `.claude/hooks/test-exigir-verde.sh` (a través del hook) |
+| `guardrails/adr/check.ts`, `run.ts`, `main.ts` | G3: cada dependencia añadida o quitada está nombrada en un ADR del PR, o la descripción declara «Sin ADR: <motivo>». Sale con 0 si cumple, 1 si no (lo corrige quien abre el PR) y 2 si está mal configurado | `check.test.ts`, `run.test.ts` con repos de git temporales (incluido el caso del PR #4) y `main.test.ts` |
 
 ## Qué prueba cada nivel
 
@@ -129,5 +130,6 @@ flowchart TB
 | Revisión adversarial | Informe arbitrado de la S4: [`calidad/revision-adversarial-s4.md`](calidad/revision-adversarial-s4.md) | — |
 | `.claude/hooks/` | Commit solo en verde; test antes que código; no debilitar tests | [0004](adr/0004-guardarrailes-tdd.md) |
 | `.github/workflows/guardrails-green.yml` | G2 en cada PR a `main`: el mismo `check-green.sh` del hook, ahora sin depender de la máquina ni del agente. Origen: [`harness/auditoria-reglas.md`](harness/auditoria-reglas.md) | — (ADR pendiente en este PR, con G3 y el ruleset) |
+| `.github/workflows/guardrails-adr.yml` | G3 en cada PR a `main`, también al editar la descripción. La descripción entra solo por `env:` | — (ídem) |
 | `.claude/settings.json` · `.mcp.json` | `site-inspector` se aprueba por persona; solo sus tres tools de lectura están en `allow` | [0005](adr/0005-mcp-site-inspector.md) |
 | `.claude/hooks/validar-reporte.sh` | Un reporte de `docs/calidad/tech-lead/` no se entrega ni se deja inválido: `PostToolUse` lo corrige, `Stop` no deja terminar. Primera auditoría: [`calidad/tech-lead/arlequin-dev.json`](calidad/tech-lead/arlequin-dev.json) | [0006](adr/0006-skill-con-validador.md) |

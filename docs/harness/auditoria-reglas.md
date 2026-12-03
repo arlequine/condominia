@@ -81,8 +81,10 @@ De más a menos determinista:
 |---|---|---|---|
 | G1 | Todos los commits del PR llevan prefijo válido | Git | — (hoy lo cumplen todos) |
 | G2 | `npm run check` en verde y sin `.skip`, `.only` ni `.todo` | Código y SDD (escenarios) | `53a6826`, si hubiera llegado a un PR sin los commits siguientes |
-| G3 | Si cambian las `dependencies` o `devDependencies` de `package.json`, el PR toca `docs/adr/`, salvo una excepción declarada | ADR | `parse5` (PR #4) |
+| G3 | Cada paquete que el PR añade o quita de `dependencies` o `devDependencies` aparece nombrado en un ADR que el PR añade o modifica, salvo una excepción declarada | ADR | `parse5` (PR #4), solo con la comprobación por paquete: ver la nota |
 | G4 | Si aparece una carpeta nueva en `src/` o `tools/`, el PR toca `docs/arquitectura.md` | Arquitectura | — |
+
+**Nota sobre G3 (implementación, 2026-12-03).** La primera versión comprobaba la regla por PR: «¿el PR trae algún ADR?». Probada en retrospectiva sobre el PR #4, daba verde, porque ese PR traía los ADR 0005 y 0006 para las otras dependencias y `parse5` entraba al amparo de ellos. Por eso G3 exige que cada paquete esté nombrado. Lección: el caso que motiva un guardarraíl tiene que estar entre sus tests (`run.test.ts`, «PR #4: …»).
 
 Quedan para evals y juez (no se pueden comprobar con un script): el idioma del código y de la interfaz, si una decisión merece ADR, si el prefijo del commit corresponde al cambio y si una spec que cambia necesita otra revisión.
 
