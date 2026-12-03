@@ -72,7 +72,11 @@ fi
 # 4. Evidencia: un verde tiene que poder distinguirse de "no se hizo nada".
 resumen=$(grep -E '^[[:space:]]*(Test Files|Tests)[[:space:]]' <<<"$salida")
 if [[ -z "$resumen" ]] && ((exigir_check)); then
-  echo "\`npm run check\` pasó pero Vitest no informó de ningún test: un verde sin tests no demuestra nada." >&2
+  {
+    echo "\`npm run check\` pasó pero Vitest no informó de ningún test: un verde sin tests no demuestra nada."
+    echo "--- últimas líneas ---"
+    tail -n "${CHECK_GREEN_TAIL:-25}" <<<"$salida" | cat -v
+  } >&2
   exit 1
 fi
 [[ -n "$resumen" ]] && echo "$resumen"
