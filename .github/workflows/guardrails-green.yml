@@ -32,7 +32,12 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      # El guardarraíl se prueba a sí mismo antes de juzgar el PR: un cambio que
+      # rompe check-green.sh sin tocar sus tests se ve aquí. Un PR que cambia los
+      # dos a la vez pasa: eso lo tiene que ver quien revisa el PR.
+      - name: tests de check-green
+        run: bash tools/guardrails/test-check-green.sh
       - name: check-green
-        run: tools/guardrails/check-green.sh
+        run: tools/guardrails/check-green.sh --require-check
         env:
           CHECK_GREEN_TAIL: 200

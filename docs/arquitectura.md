@@ -94,7 +94,7 @@ flowchart LR
 | `tech-lead-report/schema.ts`, `validate.ts` | Contrato del reporte y todo lo que un script puede comprobar de él, incluida la nota calculada | `validate.test.ts` |
 | `tech-lead-report/run.ts`, `main.ts` | CLI: 0 válido, 1 reporte inválido (lo corrige el agente), 2 harness mal configurado (lo corrige una persona) | `run.test.ts`; `main.test.ts` lanza el proceso |
 | `auditar-sitio/reglas.json` | Catálogo que cita cada hallazgo | `catalog.test.ts`, dentro de `npm run check` |
-| `guardrails/check-green.sh` | G2: tests apagados por texto, `npm run check` y tests saltados según Vitest. Fuente única del hook `exigir-verde.sh` y de la CI | `.claude/hooks/test-exigir-verde.sh`, a través del hook |
+| `guardrails/check-green.sh` | G2: tests apagados por texto, `npm run check` y tests saltados según Vitest. Fuente única del hook `exigir-verde.sh` y de la CI. En la CI corre con `--require-check`: sin script `check` o sin resumen de Vitest no hay verde | `test-check-green.sh` (modo CI, también en la CI) y `.claude/hooks/test-exigir-verde.sh` (a través del hook) |
 
 ## Qué prueba cada nivel
 
