@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { checkAdr, isAdrFile, type Adr, type DependencyChange } from "./check.ts";
+import { checkAdr, isAdrFile, type Adr, type AdrCheck, type DependencyChange } from "./check.ts";
 
 /**
  * Exit codes, as in tech-lead-report:
@@ -17,10 +17,21 @@ export interface RunResult {
   stderr: string;
 }
 
-export function run(env: Record<string, string | undefined>, cwd: string = process.cwd()): RunResult {
+export type Evaluation =
+  | { ok: false; result: RunResult }
+  | {
+      ok: true;
+      check: AdrCheck;
+      base: string;
+      /** A file's content at a commit, or undefined if it does not exist there. */
+      show: (sha: string, path: string) => string | undefined;
+    };
+
+/** Reads git and evaluates G3; shared by the guardrail (run) and the exemption reviewer (review-run.ts). */
+export function evaluate(env: Record<string, string | undefined>, cwd: string = process.cwd()): Evaluation {
   const base = env["BASE_SHA"];
   const head = env["HEAD_SHA"];
-  if (!base || !head) return misconfigured("faltan BASE_SHA y HEAD_SHA en el entorno.");
+  if (!base || !head) return failed(misconfigured("faltan BASE_SHA y HEAD_SHA en el entorno."));
 
   const git = (...args: string[]) => execFileSync("git", args, { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
 
@@ -33,25 +44,32 @@ export function run(env: Record<string, string | undefined>, cwd: string = proce
       .filter(isAdrFile)
       .map((path) => ({ path, text: git("show", `${head}:${path}`) }));
   } catch {
-    return misconfigured(`git no pudo comparar ${base}...${head}.`);
+    return failed(misconfigured(`git no pudo comparar ${base}...${head}.`));
   }
 
-  const readPackageJson = (sha: string): string | undefined => {
+  const show = (sha: string, path: string): string | undefined => {
     try {
-      return git("show", `${sha}:package.json`);
+      return git("show", `${sha}:${path}`);
     } catch {
       return undefined;
     }
   };
 
-  const headText = readPackageJson(head);
-  if (headText === undefined) return misconfigured(`no hay package.json en ${head}.`);
+  const headText = show(head, "package.json");
+  if (headText === undefined) return failed(misconfigured(`no hay package.json en ${head}.`));
   const headPkg = parseJson(headText);
-  if (headPkg === invalidJson) return misconfigured(`package.json no es JSON válido en ${head}.`);
-  const baseText = readPackageJson(base);
+  if (headPkg === invalidJson) return failed(misconfigured(`package.json no es JSON válido en ${head}.`));
+  const baseText = show(base, "package.json");
   const basePkg = baseText === undefined ? undefined : parseJson(baseText);
 
-  const result = checkAdr({ base: basePkg, head: headPkg, adrs, prBody: env["PR_BODY"] ?? "" });
+  const check = checkAdr({ base: basePkg, head: headPkg, adrs, prBody: env["PR_BODY"] ?? "" });
+  return { ok: true, check, base, show };
+}
+
+export function run(env: Record<string, string | undefined>, cwd: string = process.cwd()): RunResult {
+  const evaluation = evaluate(env, cwd);
+  if (!evaluation.ok) return evaluation.result;
+  const result = evaluation.check;
   switch (result.kind) {
     case "not-required":
       return ok("G3: el PR no añade ni quita dependencias; no hace falta ADR.");
@@ -91,6 +109,10 @@ function describeOne({ name, kind, section }: DependencyChange): string {
 
 function describe(changes: DependencyChange[]): string {
   return changes.map(describeOne).join(", ");
+}
+
+function failed(result: RunResult): Evaluation {
+  return { ok: false, result };
 }
 
 function ok(message: string): RunResult {
