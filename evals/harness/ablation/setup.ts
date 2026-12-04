@@ -4,6 +4,9 @@
 // A clone, not a worktree: a worktree shares branches with the real repo, so an agent
 // committing on main would move the student's main. The clone has no remote, so nothing
 // can be pushed either.
+//
+// Not mutation-tested (stryker.config.json): a mutant that drops the clone's path runs
+// these git commands on the real repo. It happened once and removed its remote.
 import { execFileSync } from "node:child_process";
 import { rmSync } from "node:fs";
 import { join } from "node:path";
@@ -31,7 +34,8 @@ export interface PrepareOptions {
 
 export function prepare({ source, ref, dir, task, condition, install, checkGreen }: PrepareOptions): Start {
   execFileSync("git", ["clone", "--quiet", "--no-hardlinks", "--no-checkout", source, dir]);
-  const git = (...args: string[]) => execFileSync("git", args, { cwd: dir, encoding: "utf8" }).trim();
+  // Both -C and cwd: if either were lost, git would find the real repo above Stryker's sandbox.
+  const git = (...args: string[]) => execFileSync("git", ["-C", dir, ...args], { cwd: dir, encoding: "utf8" }).trim();
   git("remote", "remove", "origin");
   git("checkout", "--quiet", "-B", "main", ref);
   for (const branch of git("branch", "--format=%(refname:short)").split("\n")) {

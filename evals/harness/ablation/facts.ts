@@ -1,5 +1,7 @@
 // Gathers the facts the graders read, from a repo where the agent already worked.
 // Only reads: git, the files and check-green.sh. It never judges (graders.ts does).
+// Not mutation-tested (stryker.config.json): it runs git and deletes temp directories,
+// and a mutant that empties a path would aim them at the real repo or at /tmp.
 import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, rmSync, symlinkSync } from "node:fs";
 import { tmpdir } from "node:os";

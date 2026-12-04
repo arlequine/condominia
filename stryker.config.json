@@ -14,7 +14,9 @@
     "evals/**/*.ts",
     "!evals/**/*.test.ts",
     "!evals/harness/reviewer-cost.ts",
-    "!evals/**/run.ts"
+    "!evals/**/run.ts",
+    "!evals/harness/ablation/setup.ts",
+    "!evals/harness/ablation/facts.ts"
   ],
   "reporters": [
     "clear-text",
