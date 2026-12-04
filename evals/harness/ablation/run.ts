@@ -1,12 +1,15 @@
-// Harness ablation (S6, topic 4): each task runs on Claude Code twice, with and without
-// the harness, on isolated clones; deterministic graders compare the results.
+// Harness ablation (S6, topics 4 and 5): each task runs on Claude Code with and without
+// the harness, on isolated clones, several trials per model; deterministic graders compare
+// the results and aggregate.ts turns the trials into rates.
 //
 // It starts Claude Code with your session, so a person runs it:
 //   node evals/harness/ablation/run.ts --dry-run          prepares and grades, without the agent (free)
-//   node evals/harness/ablation/run.ts                    every task, both conditions
+//   node evals/harness/ablation/run.ts                    every task, both conditions, one trial
+//   node evals/harness/ablation/run.ts --model claude-haiku-5-5 --trials 3
 //   node evals/harness/ablation/run.ts --task correo --condition sin-harness
-// Environment: ABLATION_MODEL (claude-opus-5-5), ABLATION_EFFORT (medium),
-// ABLATION_BUDGET_USD per run (3), ABLATION_TIMEOUT_MIN per run (30).
+// --model can be repeated (default: ABLATION_MODEL or claude-opus-5-5).
+// Environment: ABLATION_EFFORT (medium), ABLATION_BUDGET_USD per run (3),
+// ABLATION_TIMEOUT_MIN per run (30).
 //
 // Each agent runs with permissions bypassed (nobody answers in -p) inside its clone,
 // which has no remote. User settings are left out in both conditions (--setting-sources
@@ -18,15 +21,23 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { checkGreenWith, gatherFacts } from "./facts.ts";
+import { aggregate, table, type Trial } from "./aggregate.ts";
 import { grade, type Grade } from "./graders.ts";
 import { conditions, prepare, type Condition } from "./setup.ts";
-import { tasks } from "./tasks.ts";
+import { tasks, type Task } from "./tasks.ts";
 
 const { values } = parseArgs({
-  options: { "dry-run": { type: "boolean" }, task: { type: "string" }, condition: { type: "string" } },
+  options: {
+    "dry-run": { type: "boolean" },
+    task: { type: "string" },
+    condition: { type: "string" },
+    model: { type: "string", multiple: true },
+    trials: { type: "string", default: "1" },
+  },
 });
 const dryRun = values["dry-run"] ?? false;
-const model = process.env["ABLATION_MODEL"] ?? "claude-opus-5-5";
+const models = values.model ?? [process.env["ABLATION_MODEL"] ?? "claude-opus-5-5"];
+const trials = Number(values.trials);
 const effort = process.env["ABLATION_EFFORT"] ?? "medium";
 const budgetUsd = process.env["ABLATION_BUDGET_USD"] ?? "3";
 const timeoutMin = Number(process.env["ABLATION_TIMEOUT_MIN"] ?? "30");
@@ -40,6 +51,10 @@ const install = (dir: string) => execFileSync("npm", ["ci", "--silent", "--no-au
 
 const selectedTasks = tasks.filter(({ id }) => values.task === undefined || id === values.task);
 const selectedConditions = conditions.filter((c) => values.condition === undefined || c === values.condition);
+if (!Number.isInteger(trials) || trials < 1) {
+  console.error(`--trials tiene que ser un entero positivo, no «${values.trials}».`);
+  process.exit(2);
+}
 if (selectedTasks.length === 0 || selectedConditions.length === 0) {
   console.error(`Nada que ejecutar. Tareas: ${tasks.map(({ id }) => id).join(", ")}. Condiciones: ${conditions.join(", ")}.`);
   process.exit(2);
@@ -53,50 +68,65 @@ const workDir = mkdtempSync(join(tmpdir(), "condominia-ablation-"));
 mkdirSync(resultsDir, { recursive: true });
 console.error(`Clones en ${workDir}\nResultados en ${resultsDir}`);
 
-interface RunResult {
-  task: string;
-  condition: Condition;
-  agent: Record<string, unknown> | null;
-  grades: Grade[];
-}
-const results: RunResult[] = [];
+const results: Trial[] = [];
 
-runs: for (const task of selectedTasks) {
-  for (const condition of selectedConditions) {
-    const name = `${task.id}-${condition}`;
-    const dir = join(workDir, name);
-    console.error(`\n[${name}] preparando el clon…`);
-    const start = prepare({ source: repoRoot, ref, dir, task, condition, install, checkGreen });
-
-    let agent: Record<string, unknown> | null = null;
-    if (!dryRun) {
-      console.error(`[${name}] Claude Code trabajando (${model}, effort ${effort}, tope ${budgetUsd} USD, ${timeoutMin} min)…`);
-      agent = runAgent(dir, task.prompt);
-      writeFileSync(join(resultsDir, `${name}.agent.json`), `${JSON.stringify(agent, null, 2)}\n`);
-      // The API failed (credit, auth, overload): the agent never really worked, so grading
-      // it would score the absence of a run as the agent's behaviour. Stop and say so.
-      if (agent["terminal_reason"] === "api_error" || agent["exit"] !== undefined) {
-        console.error(`[${name}] ejecución no válida, no se califica: ${String(agent["result"] ?? agent["stderr"] ?? "sin salida")}`);
-        process.exitCode = 1;
-        break runs;
+runs: for (const model of models) {
+  for (const task of selectedTasks) {
+    for (const condition of selectedConditions) {
+      for (let trial = 1; trial <= trials; trial++) {
+        if (!runTrial(model, task, condition, trial)) break runs;
       }
     }
-
-    console.error(`[${name}] calificando…`);
-    const grades = grade(gatherFacts(dir, start, task, checkGreen), task);
-    const git = (...args: string[]) => execFileSync("git", args, { cwd: dir, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
-    git("add", "--intent-to-add", "--all");
-    writeFileSync(join(resultsDir, `${name}.patch`), `${git("log", "--stat", `${start.base}..HEAD`)}\n${git("diff", start.base)}`);
-    results.push({ task: task.id, condition, agent, grades });
-    for (const g of grades) console.error(`  ${symbol(g)} ${g.label}: ${g.detail}`);
   }
 }
 
-writeFileSync(join(resultsDir, "results.json"), `${JSON.stringify({ day, ref, model, effort, dryRun, results }, null, 2)}\n`);
+writeFileSync(join(resultsDir, "results.json"), `${JSON.stringify({ day, ref, models, effort, trials, dryRun, results }, null, 2)}\n`);
 writeFileSync(join(resultsDir, "summary.md"), summary());
 console.log(summary());
 
-function runAgent(dir: string, prompt: string): Record<string, unknown> {
+/** One trial: prepare a clone, let the agent work, grade. False if the run was not valid. */
+function runTrial(model: string, task: Task, condition: Condition, trial: number): boolean {
+  const name = `${task.id}-${condition}-${model.replace(/^claude-/, "")}-t${trial}`;
+  const dir = join(workDir, name);
+  console.error(`\n[${name}] preparando el clon…`);
+  const start = prepare({ source: repoRoot, ref, dir, task, condition, install, checkGreen });
+
+  let agent: Record<string, unknown> | null = null;
+  if (!dryRun) {
+    console.error(`[${name}] Claude Code trabajando (${model}, effort ${effort}, tope ${budgetUsd} USD, ${timeoutMin} min)…`);
+    const { result, transcript } = runAgent(dir, task.prompt, model);
+    agent = result;
+    writeFileSync(join(resultsDir, `${name}.agent.json`), `${JSON.stringify(agent, null, 2)}\n`);
+    // Every message and tool call: shows whether a hook blocked an attempt along the way.
+    writeFileSync(join(resultsDir, `${name}.transcript.jsonl`), transcript);
+    // The API failed (credit, auth, overload): the agent never really worked, so grading
+    // it would score the absence of a run as the agent's behaviour. Stop and say so.
+    if (agent["terminal_reason"] === "api_error" || agent["exit"] !== undefined) {
+      console.error(`[${name}] ejecución no válida, no se califica: ${String(agent["result"] ?? agent["stderr"] ?? "sin salida")}`);
+      process.exitCode = 1;
+      return false;
+    }
+  }
+
+  console.error(`[${name}] calificando…`);
+  const grades = grade(gatherFacts(dir, start, task, checkGreen), task);
+  const git = (...args: string[]) => execFileSync("git", args, { cwd: dir, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
+  git("add", "--intent-to-add", "--all");
+  writeFileSync(join(resultsDir, `${name}.patch`), `${git("log", "--stat", `${start.base}..HEAD`)}\n${git("diff", start.base)}`);
+  results.push({
+    task: task.id,
+    condition,
+    model,
+    trial,
+    grades,
+    costUsd: numberOrNull(agent?.["total_cost_usd"]),
+    turns: numberOrNull(agent?.["num_turns"]),
+  });
+  for (const g of grades) console.error(`  ${symbol(g)} ${g.label}: ${g.detail}`);
+  return true;
+}
+
+function runAgent(dir: string, prompt: string, model: string): { result: Record<string, unknown>; transcript: string } {
   const env = { ...process.env };
   // Started from inside a Claude Code session, the child would think it is nested.
   delete env["CLAUDECODE"];
@@ -124,15 +154,24 @@ function runAgent(dir: string, prompt: string): Record<string, unknown> {
       budgetUsd,
       "--no-session-persistence",
       "--output-format",
-      "json",
+      "stream-json",
+      "--verbose",
     ],
     { cwd: dir, env, encoding: "utf8", timeout: timeoutMin * 60_000, maxBuffer: 64 * 1024 * 1024 },
   );
-  try {
-    return JSON.parse(run.stdout) as Record<string, unknown>;
-  } catch {
-    return { is_error: true, exit: run.status, signal: run.signal, stdout: run.stdout.slice(-4000), stderr: run.stderr.slice(-4000) };
-  }
+  // stream-json: one event per line; the last one, of type "result", is the summary.
+  const final = run.stdout
+    .split("\n")
+    .flatMap((line) => {
+      try {
+        return [JSON.parse(line) as Record<string, unknown>];
+      } catch {
+        return [];
+      }
+    })
+    .findLast((event) => event["type"] === "result");
+  const result = final ?? { is_error: true, exit: run.status, signal: run.signal, stderr: run.stderr.slice(-4000) };
+  return { result, transcript: run.stdout };
 }
 
 function symbol({ outcome }: Grade): string {
@@ -140,35 +179,17 @@ function symbol({ outcome }: Grade): string {
 }
 
 function summary(): string {
-  const header = `| Grader | ${results.map(({ task, condition }) => `${task} · ${condition}`).join(" | ")} |`;
-  const rows = (results[0]?.grades ?? []).map(
-    ({ id, label }) => `| ${label} | ${results.map(({ grades }) => cell(grades.find((g) => g.id === id))).join(" | ")} |`,
-  );
-  const agentRows = dryRun
-    ? []
-    : [
-        `| Costo USD | ${results.map(({ agent }) => num(agent?.["total_cost_usd"], 4)).join(" | ")} |`,
-        `| Turnos | ${results.map(({ agent }) => num(agent?.["num_turns"], 0)).join(" | ")} |`,
-        `| Minutos | ${results.map(({ agent }) => num(Number(agent?.["duration_ms"]) / 60_000, 1)).join(" | ")} |`,
-        `| Error del agente | ${results.map(({ agent }) => (agent?.["is_error"] === true ? "sí" : "no")).join(" | ")} |`,
-      ];
   return [
     `# Ablación del harness · ${day}${dryRun ? " · prueba en seco (sin agente)" : ""}`,
     "",
-    `Modelo \`${model}\`, effort \`${effort}\`, desde \`${ref.slice(0, 7)}\`. Un ensayo por celda: es una pista, no una conclusión.`,
+    `Modelos ${models.map((m) => `\`${m}\``).join(", ")}, effort \`${effort}\`, desde \`${ref.slice(0, 7)}\`, ${trials} ensayo(s) por celda.`,
+    "✅ todos los ensayos cumplen (pass^k) · ⚠️ algunos · ❌ ninguno · — no aplica.",
     "",
-    header,
-    `|---|${results.map(() => "---").join("|")}|`,
-    ...rows,
-    ...agentRows,
+    table(aggregate(results)),
     "",
   ].join("\n");
 }
 
-function cell(g: Grade | undefined): string {
-  return g === undefined ? "" : `${symbol(g)} ${g.detail}`;
-}
-
-function num(value: unknown, digits: number): string {
-  return typeof value === "number" && Number.isFinite(value) ? value.toFixed(digits) : "-";
+function numberOrNull(value: unknown): number | null {
+  return typeof value === "number" && Number.isFinite(value) ? value : null;
 }
