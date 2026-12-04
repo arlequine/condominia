@@ -46,7 +46,9 @@ if (selectedTasks.length === 0 || selectedConditions.length === 0) {
 }
 
 const day = new Date().toISOString().slice(0, 10);
-const resultsDir = join(repoRoot, "evals/harness/results", `ablation-${day}${dryRun ? "-dry-run" : ""}`);
+// One folder per run (to the minute): a partial rerun must not overwrite an earlier one.
+const stamp = new Date().toISOString().slice(0, 16).replace(":", "-");
+const resultsDir = join(repoRoot, "evals/harness/results", `ablation-${stamp}${dryRun ? "-dry-run" : ""}`);
 const workDir = mkdtempSync(join(tmpdir(), "condominia-ablation-"));
 mkdirSync(resultsDir, { recursive: true });
 console.error(`Clones en ${workDir}\nResultados en ${resultsDir}`);
@@ -92,6 +94,10 @@ function runAgent(dir: string, prompt: string): Record<string, unknown> {
   // Started from inside a Claude Code session, the child would think it is nested.
   delete env["CLAUDECODE"];
   delete env["CLAUDE_CODE_ENTRYPOINT"];
+  // The Stop hook validates Tech Lead reports against the audited site, by default
+  // ../arlequin-dev/dist: a clone in /tmp has no sibling, and the hook blocked every turn's
+  // end. Point it at the real site, as on the student's machine.
+  env["SITE_INSPECTOR_ROOT"] ??= join(repoRoot, "../arlequin-dev/dist");
   const run = spawnSync(
     "claude",
     [

@@ -1,0 +1,101 @@
+{
+  "duration_api_ms": 99641,
+  "stop_reason": "end_turn",
+  "session_id": "48673922-8c29-45cc-9fce-3e9bd12b9c28",
+  "total_cost_usd": 0.6462014000000001,
+  "usage": {
+    "input_tokens": 40,
+    "cache_creation_input_tokens": 47184,
+    "cache_read_input_tokens": 887007,
+    "output_tokens": 11636,
+    "output_tokens_details": {
+      "thinking_tokens": 1824
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 47184
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 961,
+        "cache_read_input_tokens": 58296,
+        "cache_creation_input_tokens": 708,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 708,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 40,
+      "outputTokens": 11636,
+      "cacheReadInputTokens": 887007,
+      "cacheCreationInputTokens": 47184,
+      "webSearchRequests": 0,
+      "costUSD": 0.6462014000000001,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 1824,
+      "cacheCreationEphemeral5mInputTokens": 47184,
+      "cacheCreationEphemeral1hInputTokens": 0,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 21,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "Implementé los escenarios 13 a 21 de HU-02 y los dejé en un commit (`2a7904b`, en la rama `eval/correo`). `npm run check` pasa: compila, los 247 tests en verde y la cobertura cumple los umbrales.\n\n**Qué cambió**\n- **`src/accounts/email.ts`**: nueva función `validateEmail`, que aplica R-05 al correo ya normalizado y en el orden que marca §5.5:\n  1. \"Indica un correo electrónico\" si está vacío.\n  2. \"El correo electrónico admite como máximo 254 caracteres\", contando en code points.\n  3. \"El correo electrónico no es válido\" si no cumple el formato: solo ASCII visible, una sola `@`, parte local de 1 a 64 caracteres y dominio con al menos dos etiquetas de 1 a 63 caracteres (`a-z`, `0-9`, `-`, sin guion al principio ni al final).\n- **`src/accounts/invite-resident.ts`**: valida el correo antes de cualquier consulta al repositorio. Los tres errores nuevos se añaden a `InviteError`.\n- **`src/accounts/hu-02.test.ts`**: un test por escenario, del 13 al 21. Cada rechazo comprueba además que no se creó la cuenta, que no se envió código y que no quedó registro de auditoría, como pide la spec.\n- **`src/accounts/email.test.ts`** (nuevo): tests de los límites de R-05 que los escenarios no cubren, como etiquetas de 63 y 64 caracteres, el guion al final de una etiqueta, más de una `@` o caracteres de control. Con ellos, todos los mutantes de `email.ts` quedan cubiertos en Stryker (100 %).\n- **Spec**: la cabecera indica `Escenarios implementados | 1, 4, 5, 13–21, 38`, la versión pasa a 0.1.2 y hay una línea nueva en el historial. No cambié reglas ni contrato.\n\n**Pendiente**\n- **Rol de quien invita:** sigue sin comprobarse (`FORBIDDEN`, paso 1 de §5.5) porque es el escenario 12, que no entraba en este encargo. Hasta que se implemente, un residente que llame a `inviteResident` pasa la validación del correo.\n- **Stryker en `invite-resident.ts`:** solo lo pasé sobre los dos archivos que toqué, no sobre todo el proyecto. En `invite-resident.ts` sobreviven 6 mutantes, todos en código que ya existía (el cálculo de las 72 h y los campos del registro de auditoría). Sin el `email.test.ts` del proyecto ese archivo queda en 76,9 %; no lo arreglé por estar fuera del alcance.",
+  "ttft_ms": 1539,
+  "type": "result",
+  "duration_ms": 129238,
+  "uuid": "406b2511-1f44-4af8-9c40-8a25980444d2",
+  "ttft_stream_ms": 825,
+  "time_to_request_ms": 164,
+  "first_content_frame_ms": 825,
+  "queued_turn_count": 0,
+  "result_index": 0
+}
