@@ -17,5 +17,6 @@ Mientras su PR no está fusionado, un ADR se corrige en el mismo PR. Ya fusionad
 | [0005](0005-mcp-site-inspector.md) | El harness lee sitios con un servidor MCP propio, local y de solo lectura | Aceptado |
 | [0006](0006-skill-con-validador.md) | Una skill que produce hallazgos entrega un reporte que valida un script, y un hook lo hace obligatorio | Aceptado |
 | [0007](0007-guardarrailes-en-ci.md) | Las reglas que un script puede comprobar las impone la CI, con checks obligatorios en `main` | Aceptado |
+| [0008](0008-revisor-de-excepciones.md) | Un modelo juzga las excepciones de G3 y lo comenta en el PR, sin bloquear | Aceptado |
 
 Para uno nuevo, copia [`plantilla.md`](plantilla.md) con el siguiente número.
