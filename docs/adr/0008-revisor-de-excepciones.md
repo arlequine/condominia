@@ -29,11 +29,11 @@ Un script propio con `@anthropic-ai/sdk` (`tools/guardrails/adr-review/`) juzga 
 | Que el juez bloquee desde el principio | Sin calibrar no sabemos cuánto coincide con una persona |
 | Leer la política de ADR de la cabeza del PR | El PR podría cambiarla a su favor |
 | Texto libre en lugar de salida estructurada | Habría que interpretar la respuesta, y una respuesta ambigua podría leerse como aceptada |
-| Claude Haiku 5.5 por defecto | Cuesta unas 40 veces menos, pero que juzgue igual de bien está sin medir. Se compara con datos en el tema 3 |
+| Claude Haiku 5.5 por defecto | Cuesta unas 40 veces menos (medido) y coincidió en los dos casos fáciles del PR #7. Pero el ahorro absoluto es ~0,008 USD por excepción, y que juzgue igual de bien en casos difíciles está sin medir. Se decide con la calibración (temas 5 y 6 de la S6) |
 
 ## Consecuencias
 - Una excepción débil queda señalada en el PR, a la vista de quien fusiona.
-- **Costo:** unos 0,04 USD por excepción juzgada con Opus 5.5 (estimación de ~3k tokens de entrada y ~1,5k de salida, sin medir todavía). Los PR sin excepción cuestan 0.
+- **Costo medido:** unos 0,008 USD por excepción juzgada con Opus 5.5 (~1,45k tokens de entrada, ~110 de salida, sin razonamiento). La estimación inicial era 0,04 USD: suponía ~1,5k tokens de salida. Con Haiku 5.5 cuesta ~0,0002 USD. Los PR sin excepción cuestan 0. Detalle: [`evals/harness/results/reviewer-cost-2026-12-04.md`](../../evals/harness/results/reviewer-cost-2026-12-04.md).
 - **Nueva dependencia:** `@anthropic-ai/sdk`, y un secreto del repo (`ANTHROPIC_API_KEY`) que gestiona el estudiante.
 - **Riesgo conocido:** el job ejecuta el script de la cabeza del PR con el secreto en el entorno. Un PR del propio repo podría modificar el script para filtrar la clave. Los PR desde forks no reciben secretos. *Pendiente* tras fusionar este PR: ejecutar el revisor desde el código de `main` y leer de la cabeza solo los datos.
 - **Riesgo conocido:** la inyección en la descripción se mitiga (datos escapados, sin herramientas, salida estructurada, no bloquea), pero no se elimina. El peor caso es un comentario «Aceptada» equivocado que una persona puede leer.
