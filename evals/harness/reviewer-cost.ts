@@ -5,7 +5,7 @@
 //   ANTHROPIC_API_KEY=… node evals/harness/reviewer-cost.ts          (cap: 0.30 USD)
 //   BUDGET_USD=0.10 ANTHROPIC_API_KEY=… node evals/harness/reviewer-cost.ts
 // Before each call it checks that the worst case (max_tokens of output) still fits the
-// budget; otherwise it stops. Results go to evals/harness/results/ and to stdout.
+// budget; otherwise it stops. It also stops at the first error. Results go to evals/harness/results/ and to stdout.
 //
 // One trial per cell: this measures cost, not quality. Several trials and the
 // judge's agreement with a person are topics 5 and 6.
@@ -91,6 +91,12 @@ run: for (const { model, effort } of configs) {
     row.ms = Math.round(performance.now() - start);
     rows.push(row);
     console.error(`${model} · ${effort} · ${c.id}: ${row.outcome}`);
+    // An error (credentials, a rejected parameter) would repeat in every call: stop and show it.
+    if (row.outcome === "error") {
+      console.error(`Error: ${row.reason}\nMe detengo en el primer error.`);
+      process.exitCode = 1;
+      break run;
+    }
   }
 }
 
