@@ -40,3 +40,42 @@ jobs:
           # La descripción es texto de un tercero: entra solo por el entorno y
           # nunca se interpola en `run:`, donde podría inyectar comandos.
           PR_BODY: ${{ github.event.pull_request.body }}
+
+  review:
+    # Juzga el motivo de un "Sin ADR:" con un modelo y lo comenta en el PR.
+    # No es un check obligatorio del ruleset: un juez sin calibrar no bloquea.
+    name: "Revisor de excepciones (no bloquea)"
+    needs: adr
+    if: needs.adr.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: write # solo para publicar el comentario
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: adr-review
+        # El CLI solo llama al modelo si G3 terminó en "excepción declarada".
+        run: node tools/guardrails/adr-review/main.ts > "$RUNNER_TEMP/review.md"
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      - name: comentar en el PR
+        # Sin comentario (no había excepción), no se publica nada.
+        run: |
+          [ -s "$RUNNER_TEMP/review.md" ] || exit 0
+          gh pr comment "$PR" --edit-last --create-if-none --body-file "$RUNNER_TEMP/review.md"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
