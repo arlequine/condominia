@@ -12,12 +12,15 @@ const serverSideFallbackModels: ReadonlySet<string> = new Set([
   "claude-fable-5-2",
 ]);
 
+export type Effort = "low" | "medium" | "high" | "xhigh" | "max";
+
 /**
  * The exemption judge on the Claude API: one request, no tools, structured output.
- * Effort is explicit because the default differs by model; where the model supports it,
- * refusals fall back server-side ("default" routes by refusal category).
+ * Effort is explicit (medium unless the cost comparison asks for another) because the
+ * default differs by model; where the model supports it, refusals fall back server-side
+ * ("default" routes by refusal category).
  */
-export function createAnthropicJudge(client: Anthropic, model: string): JudgeModel {
+export function createAnthropicJudge(client: Anthropic, model: string, effort: Effort = "medium"): JudgeModel {
   const fallback = serverSideFallbackModels.has(model)
     ? { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" as const }
     : {};
@@ -27,7 +30,7 @@ export function createAnthropicJudge(client: Anthropic, model: string): JudgeMod
       max_tokens: 4096,
       system,
       messages: [{ role: "user", content: user }],
-      output_config: { effort: "medium", format: betaZodOutputFormat(verdictSchema) },
+      output_config: { effort, format: betaZodOutputFormat(verdictSchema) },
       ...fallback,
     });
     const { usage } = response;

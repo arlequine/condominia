@@ -51,6 +51,14 @@ test.each(["claude-opus-5-5", "claude-opus-5", "claude-sonnet-5-5", "claude-fabl
   },
 );
 
+test("effort can be chosen, for the cost comparison", async () => {
+  const { client, calls } = stubClient(verdict);
+
+  await createAnthropicJudge(client, "claude-opus-5-5", "low")(prompt);
+
+  expect((calls[0] as Record<string, any>)["output_config"].effort).toBe("low");
+});
+
 test("a model without server-side fallbacks (Haiku 5.5) is asked without them", async () => {
   const { client, calls } = stubClient(verdict);
 
