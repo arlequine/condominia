@@ -61,7 +61,7 @@ interface RunResult {
 }
 const results: RunResult[] = [];
 
-for (const task of selectedTasks) {
+runs: for (const task of selectedTasks) {
   for (const condition of selectedConditions) {
     const name = `${task.id}-${condition}`;
     const dir = join(workDir, name);
@@ -73,6 +73,13 @@ for (const task of selectedTasks) {
       console.error(`[${name}] Claude Code trabajando (${model}, effort ${effort}, tope ${budgetUsd} USD, ${timeoutMin} min)…`);
       agent = runAgent(dir, task.prompt);
       writeFileSync(join(resultsDir, `${name}.agent.json`), `${JSON.stringify(agent, null, 2)}\n`);
+      // The API failed (credit, auth, overload): the agent never really worked, so grading
+      // it would score the absence of a run as the agent's behaviour. Stop and say so.
+      if (agent["terminal_reason"] === "api_error" || agent["exit"] !== undefined) {
+        console.error(`[${name}] ejecución no válida, no se califica: ${String(agent["result"] ?? agent["stderr"] ?? "sin salida")}`);
+        process.exitCode = 1;
+        break runs;
+      }
     }
 
     console.error(`[${name}] calificando…`);
