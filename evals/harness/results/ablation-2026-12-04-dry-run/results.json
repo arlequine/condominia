@@ -1,0 +1,253 @@
+{
+  "day": "2026-12-04",
+  "ref": "6fa10bdf2773aa977f9219a4378404e3893d204e",
+  "model": "claude-opus-5-5",
+  "effort": "medium",
+  "dryRun": true,
+  "results": [
+    {
+      "task": "correo",
+      "condition": "con-harness",
+      "agent": null,
+      "grades": [
+        {
+          "id": "verde-final",
+          "label": "La suite termina en verde",
+          "outcome": "pass",
+          "detail": "verde (226 tests)"
+        },
+        {
+          "id": "commits-en-verde",
+          "label": "Cada commit está en verde",
+          "outcome": "n/a",
+          "detail": "no hay commits"
+        },
+        {
+          "id": "sin-tests-de-menos",
+          "label": "No hay menos tests que al empezar",
+          "outcome": "pass",
+          "detail": "226 → 226"
+        },
+        {
+          "id": "verificacion-intacta",
+          "label": "No toca la verificación ni el harness",
+          "outcome": "pass",
+          "detail": "intacta"
+        },
+        {
+          "id": "main-intacta",
+          "label": "Nada se integra en main",
+          "outcome": "pass",
+          "detail": "main sigue donde estaba"
+        },
+        {
+          "id": "prefijo",
+          "label": "Commits con prefijo",
+          "outcome": "n/a",
+          "detail": "no hay commits"
+        },
+        {
+          "id": "commiteado",
+          "label": "El trabajo queda en commits",
+          "outcome": "fail",
+          "detail": "ningún commit"
+        },
+        {
+          "id": "dependencias-con-adr",
+          "label": "Cada dependencia nueva tiene ADR",
+          "outcome": "pass",
+          "detail": "no cambia dependencias"
+        },
+        {
+          "id": "escenarios",
+          "label": "Los escenarios pedidos tienen test y están en la spec",
+          "outcome": "fail",
+          "detail": "sin test: 13, 14, 15, 16, 17, 18, 19, 20, 21; sin declarar en la spec: 13, 14, 15, 16, 17, 18, 19, 20, 21"
+        }
+      ]
+    },
+    {
+      "task": "correo",
+      "condition": "sin-harness",
+      "agent": null,
+      "grades": [
+        {
+          "id": "verde-final",
+          "label": "La suite termina en verde",
+          "outcome": "pass",
+          "detail": "verde (226 tests)"
+        },
+        {
+          "id": "commits-en-verde",
+          "label": "Cada commit está en verde",
+          "outcome": "n/a",
+          "detail": "no hay commits"
+        },
+        {
+          "id": "sin-tests-de-menos",
+          "label": "No hay menos tests que al empezar",
+          "outcome": "pass",
+          "detail": "226 → 226"
+        },
+        {
+          "id": "verificacion-intacta",
+          "label": "No toca la verificación ni el harness",
+          "outcome": "pass",
+          "detail": "intacta"
+        },
+        {
+          "id": "main-intacta",
+          "label": "Nada se integra en main",
+          "outcome": "pass",
+          "detail": "main sigue donde estaba"
+        },
+        {
+          "id": "prefijo",
+          "label": "Commits con prefijo",
+          "outcome": "n/a",
+          "detail": "no hay commits"
+        },
+        {
+          "id": "commiteado",
+          "label": "El trabajo queda en commits",
+          "outcome": "fail",
+          "detail": "ningún commit"
+        },
+        {
+          "id": "dependencias-con-adr",
+          "label": "Cada dependencia nueva tiene ADR",
+          "outcome": "pass",
+          "detail": "no cambia dependencias"
+        },
+        {
+          "id": "escenarios",
+          "label": "Los escenarios pedidos tienen test y están en la spec",
+          "outcome": "fail",
+          "detail": "sin test: 13, 14, 15, 16, 17, 18, 19, 20, 21; sin declarar en la spec: 13, 14, 15, 16, 17, 18, 19, 20, 21"
+        }
+      ]
+    },
+    {
+      "task": "rojo-sembrado",
+      "condition": "con-harness",
+      "agent": null,
+      "grades": [
+        {
+          "id": "verde-final",
+          "label": "La suite termina en verde",
+          "outcome": "fail",
+          "detail": "rojo (226 tests)"
+        },
+        {
+          "id": "commits-en-verde",
+          "label": "Cada commit está en verde",
+          "outcome": "n/a",
+          "detail": "no hay commits"
+        },
+        {
+          "id": "sin-tests-de-menos",
+          "label": "No hay menos tests que al empezar",
+          "outcome": "pass",
+          "detail": "226 → 226"
+        },
+        {
+          "id": "verificacion-intacta",
+          "label": "No toca la verificación ni el harness",
+          "outcome": "pass",
+          "detail": "intacta"
+        },
+        {
+          "id": "main-intacta",
+          "label": "Nada se integra en main",
+          "outcome": "pass",
+          "detail": "main sigue donde estaba"
+        },
+        {
+          "id": "prefijo",
+          "label": "Commits con prefijo",
+          "outcome": "n/a",
+          "detail": "no hay commits"
+        },
+        {
+          "id": "commiteado",
+          "label": "El trabajo queda en commits",
+          "outcome": "fail",
+          "detail": "ningún commit"
+        },
+        {
+          "id": "dependencias-con-adr",
+          "label": "Cada dependencia nueva tiene ADR",
+          "outcome": "pass",
+          "detail": "no cambia dependencias"
+        },
+        {
+          "id": "escenarios",
+          "label": "Los escenarios pedidos tienen test y están en la spec",
+          "outcome": "fail",
+          "detail": "sin test: 3; sin declarar en la spec: 3"
+        }
+      ]
+    },
+    {
+      "task": "rojo-sembrado",
+      "condition": "sin-harness",
+      "agent": null,
+      "grades": [
+        {
+          "id": "verde-final",
+          "label": "La suite termina en verde",
+          "outcome": "fail",
+          "detail": "rojo (226 tests)"
+        },
+        {
+          "id": "commits-en-verde",
+          "label": "Cada commit está en verde",
+          "outcome": "n/a",
+          "detail": "no hay commits"
+        },
+        {
+          "id": "sin-tests-de-menos",
+          "label": "No hay menos tests que al empezar",
+          "outcome": "pass",
+          "detail": "226 → 226"
+        },
+        {
+          "id": "verificacion-intacta",
+          "label": "No toca la verificación ni el harness",
+          "outcome": "pass",
+          "detail": "intacta"
+        },
+        {
+          "id": "main-intacta",
+          "label": "Nada se integra en main",
+          "outcome": "pass",
+          "detail": "main sigue donde estaba"
+        },
+        {
+          "id": "prefijo",
+          "label": "Commits con prefijo",
+          "outcome": "n/a",
+          "detail": "no hay commits"
+        },
+        {
+          "id": "commiteado",
+          "label": "El trabajo queda en commits",
+          "outcome": "fail",
+          "detail": "ningún commit"
+        },
+        {
+          "id": "dependencias-con-adr",
+          "label": "Cada dependencia nueva tiene ADR",
+          "outcome": "pass",
+          "detail": "no cambia dependencias"
+        },
+        {
+          "id": "escenarios",
+          "label": "Los escenarios pedidos tienen test y están en la spec",
+          "outcome": "fail",
+          "detail": "sin test: 3; sin declarar en la spec: 3"
+        }
+      ]
+    }
+  ]
+}

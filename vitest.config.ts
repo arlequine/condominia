@@ -2,13 +2,14 @@ import { defineConfig } from "vitest/config";
 
 export default defineConfig({
   test: {
-    include: ["src/**/*.test.ts", "tools/**/*.test.ts"],
+    include: ["src/**/*.test.ts", "tools/**/*.test.ts", "evals/**/*.test.ts"],
     // A focused test (.only) must fail the run, not silently skip the rest of the suite.
     allowOnly: false,
     coverage: {
       provider: "v8",
-      include: ["src/**/*.ts", "tools/**/*.ts"],
-      exclude: ["**/*.test.ts", "tools/**/test-support.ts", "tools/**/main.ts", "src/**/*.contract.ts", "src/**/types.ts", "src/**/ports.ts"],
+      include: ["src/**/*.ts", "tools/**/*.ts", "evals/**/*.ts"],
+      // Entry points that spend money or start Claude Code: run by a person, verified by their dry run.
+      exclude: ["**/*.test.ts", "tools/**/test-support.ts", "tools/**/main.ts", "evals/harness/reviewer-cost.ts", "evals/**/run.ts", "src/**/*.contract.ts", "src/**/types.ts", "src/**/ports.ts"],
       reporter: ["text", "html"],
       reportsDirectory: "reports/coverage",
       // Coverage is a floor, not proof: mutation testing (npm run mutation) is what shows the tests check anything.

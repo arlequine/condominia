@@ -10,7 +10,11 @@
     "tools/**/*.ts",
     "!tools/**/*.test.ts",
     "!tools/**/test-support.ts",
-    "!tools/**/main.ts"
+    "!tools/**/main.ts",
+    "evals/**/*.ts",
+    "!evals/**/*.test.ts",
+    "!evals/harness/reviewer-cost.ts",
+    "!evals/**/run.ts"
   ],
   "reporters": [
     "clear-text",
