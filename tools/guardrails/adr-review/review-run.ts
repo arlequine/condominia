@@ -1,11 +1,13 @@
 import { evaluate, type RunResult } from "../adr/run.ts";
+import { formatUsage } from "./cost.ts";
 import { buildPrompt, formatComment, type JudgeModel } from "./review.ts";
 
 export const defaultModel = "claude-opus-5-5";
 
 /**
  * Exemption reviewer. Exit codes:
- *   0  nothing to review (stderr says so), or a review comment in stdout for the workflow to post;
+ *   0  nothing to review (stderr says so), or a review comment in stdout for the workflow to post
+ *      and the call's tokens and cost in stderr (the job log);
  *   2  misconfigured or the model could not be asked: a person must look. Never a silent pass.
  *
  * Environment: the same as G3 (BASE_SHA, HEAD_SHA, PR_BODY), plus ANTHROPIC_API_KEY and,
@@ -30,8 +32,13 @@ export async function runReview(
   const model = env["REVIEW_MODEL"] || defaultModel;
   const input = { reason: check.reason, changes: check.changes, adrPolicy };
   try {
-    const reply = await makeJudge(apiKey, model)(buildPrompt(input));
-    return { code: 0, stdout: formatComment(reply, input, model), stderr: "" };
+    const judgement = await makeJudge(apiKey, model)(buildPrompt(input));
+    // The comment names the model that answered; the log line says what it cost.
+    return {
+      code: 0,
+      stdout: formatComment(judgement.reply, input, judgement.model),
+      stderr: formatUsage(judgement.model, judgement.usage),
+    };
   } catch (error) {
     return { code: 2, stdout: "", stderr: `Revisor: no se pudo consultar el modelo: ${(error as Error).message}\n` };
   }

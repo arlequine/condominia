@@ -24,15 +24,20 @@ const commit = (files: Record<string, string>) => {
 const pkg = (dependencies: Record<string, string>) => JSON.stringify({ name: "x", dependencies });
 
 // A fake judge that records what it is asked and answers with a fixed reply.
-function fakeJudge(reply: ModelReply | Error) {
+// It answers as the model it was asked for, unless `answeredBy` says a fallback answered.
+function fakeJudge(reply: ModelReply | Error, answeredBy?: string) {
   const calls: { apiKey: string; model: string; system: string; user: string }[] = [];
   const makeJudge = (apiKey: string, model: string): JudgeModel => async (prompt) => {
     calls.push({ apiKey, model, ...prompt });
     if (reply instanceof Error) throw reply;
-    return reply;
+    return { reply, model: answeredBy ?? model, usage };
   };
   return { makeJudge, calls };
 }
+
+const usage = { inputTokens: 1200, outputTokens: 300, thinkingTokens: 250, cacheReadInputTokens: 0, cacheCreationInputTokens: 0 };
+const usageLine =
+  "Revisor: uso de claude-opus-5-5 · entrada 1200 · caché leída 0 · caché escrita 0 · salida 300 (razonamiento 250) · costo 0.010800 USD\n";
 
 const accepted: ModelReply = { kind: "verdict", verdict: { verdict: "accepted", reason: "Solo tipos." } };
 
@@ -77,7 +82,7 @@ test("an exemption is judged against the ADR policy of the BASE, not of the PR",
   expect(call.user).toContain("añade @types/node (dependencies)");
   expect(call.user).toContain("solo aporta tipos");
   expect(result.code).toBe(0);
-  expect(result.stderr).toBe("");
+  expect(result.stderr).toBe(usageLine);
   expect(result.stdout).toContain("**Aceptada**");
   expect(result.stdout).toContain("Solo tipos.");
 });
@@ -94,6 +99,22 @@ test("REVIEW_MODEL chooses the model, for cost calibration", async () => {
   );
 
   expect(judge.calls[0]?.model).toBe("claude-haiku-5-5");
+});
+
+test("the comment and the cost name the model that answered, which a fallback may change", async () => {
+  const base = commit({ "package.json": pkg({}), "docs/adr/README.md": "p\n" });
+  const head = commit({ "package.json": pkg({ zod: "^4.0.0" }) });
+
+  const result = await runReview(
+    { BASE_SHA: base, HEAD_SHA: head, PR_BODY: "Sin ADR: x", ANTHROPIC_API_KEY: "k" },
+    repo,
+    fakeJudge(accepted, "claude-haiku-5-5").makeJudge,
+  );
+
+  expect(result.stdout).toContain("- Modelo: `claude-haiku-5-5`");
+  expect(result.stderr).toBe(
+    "Revisor: uso de claude-haiku-5-5 · entrada 1200 · caché leída 0 · caché escrita 0 · salida 300 (razonamiento 250) · costo 0.000270 USD\n",
+  );
 });
 
 test("an exemption without ANTHROPIC_API_KEY is a misconfiguration, not a silent pass", async () => {

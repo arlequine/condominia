@@ -4,6 +4,7 @@
 // would be another guardrail that lies (calibration: S6, topic 6).
 import { z } from "zod";
 import type { DependencyChange } from "../adr/check.ts";
+import type { Usage } from "./cost.ts";
 
 export const verdictSchema = z.object({
   verdict: z.enum(["accepted", "rejected"]),
@@ -21,7 +22,14 @@ export interface Prompt {
   user: string;
 }
 
-export type JudgeModel = (prompt: Prompt) => Promise<ModelReply>;
+/** A reply plus what it cost: the model that actually answered (a fallback may change it) and its usage. */
+export interface Judgement {
+  reply: ModelReply;
+  model: string;
+  usage: Usage;
+}
+
+export type JudgeModel = (prompt: Prompt) => Promise<Judgement>;
 
 export interface JudgeInput {
   /** The text after "Sin ADR:" in the PR description: third-party text. */

@@ -20,6 +20,7 @@ Un script propio con `@anthropic-ai/sdk` (`tools/guardrails/adr-review/`) juzga 
 - **No bloquea.** El job no está en el ruleset. Un juez sin calibrar que bloquea sería otro guardarraíl que miente. Si bloquea o no se decidirá con la calibración contra el criterio de una persona (tema 6 de la S6).
 - **Nunca falla en silencio.** Una excepción sin `ANTHROPIC_API_KEY`, sin política en la base o con el modelo inaccesible sale con 2 y pone el job en rojo. Un rechazo del modelo o una respuesta ilegible se comentan como «Sin veredicto», nunca como aceptada.
 - **Un solo comentario por PR.** Se actualiza en cada evaluación (`gh pr comment --edit-last`).
+- **Registra lo que cuesta.** Cada llamada escribe en el log del job los tokens (entrada, caché leída y escrita, salida y la parte de razonamiento) y el costo en USD según `cost.ts`. El comentario nombra el modelo que respondió de verdad, que con un fallback puede ser otro. El fallback del servidor solo se envía a los modelos que lo admiten: Claude Haiku 5.5 no lo admite.
 
 ## Alternativas descartadas
 | Alternativa | Por qué no |
@@ -38,5 +39,5 @@ Un script propio con `@anthropic-ai/sdk` (`tools/guardrails/adr-review/`) juzga 
 - **Riesgo conocido:** la inyección en la descripción se mitiga (datos escapados, sin herramientas, salida estructurada, no bloquea), pero no se elimina. El peor caso es un comentario «Aceptada» equivocado que una persona puede leer.
 
 ## Cómo se verifica
-- `npx vitest run tools/guardrails/adr-review`: el prompt, el comentario exacto, la política leída de la base, la llamada al SDK (modelo, `effort`, formato, `fallbacks`) y los fallos visibles.
+- `npx vitest run tools/guardrails/adr-review`: el prompt, el comentario exacto, la política leída de la base, la llamada al SDK (modelo, `effort`, formato, `fallbacks` según el modelo), la lectura de `usage`, el costo calculado y los fallos visibles.
 - En un PR con `Sin ADR: no hace falta`, el job «Revisor de excepciones (no bloquea)» comenta **Rechazada**.
