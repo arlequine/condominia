@@ -1,0 +1,326 @@
+commit bde937402004522a4298105f326a2bcc5c08454f
+Author: Alfredo hernandez <arlequine666.ah@gmail.com>
+Date:   Fri Dec 4 16:29:57 2026 -0600
+
+    feat: invitar a un guardia a una sección (HU-02 escenario 3)
+    
+    - inviteGuard: solo la administración (R-03) y solo con ámbito sobre la
+      sección, no con ámbito de privada (R-02). Fuera de ámbito responde como
+      si la sección no existiera (R-04).
+    - La lógica común de la invitación (correo único, código, envío tras
+      guardar) pasa a invitation.ts y la usan residentes y guardias.
+    - Restaura el paso (3) de R-05 (minúsculas), que la última versión de
+      normalizeEmail había quitado y hacía fallar el escenario 5.
+    - La spec pasa a v0.1.2 con los escenarios 1, 3, 4, 5 y 38 implementados.
+    
+    Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
+
+ specs/hu-02-residentes-guardias.md           |  7 ++--
+ src/accounts/email.ts                        |  2 +-
+ src/accounts/hu-02.test.ts                   | 46 +++++++++++++++++++++++
+ src/accounts/in-memory/in-memory-accounts.ts |  6 ++-
+ src/accounts/invitation.ts                   | 56 ++++++++++++++++++++++++++++
+ src/accounts/invite-guard.ts                 | 39 +++++++++++++++++++
+ src/accounts/invite-resident.ts              | 56 +++-------------------------
+ 7 files changed, 156 insertions(+), 56 deletions(-)
+
+diff --git a/specs/hu-02-residentes-guardias.md b/specs/hu-02-residentes-guardias.md
+index 183fb6f..839e71d 100644
+--- a/specs/hu-02-residentes-guardias.md
++++ b/specs/hu-02-residentes-guardias.md
+@@ -2,13 +2,13 @@
+ 
+ | Campo | Valor |
+ |---|---|
+-| Versión | 0.1.1 |
+-| Fecha | 2026-11-24 |
++| Versión | 0.1.2 |
++| Fecha | 2026-12-04 |
+ | Historia | [HU-02](../docs/backlog/historias.md) · Ticket T-02 |
+ | Implementa | RF-01 (parcial: residentes y guardias), RNF-04 (auditoría de las cuentas), RNF-05 (aislamiento y minimización) |
+ | Estado | Aprobada (nota B, 2026-11-24) · en implementación |
+ | Código | [`src/accounts/`](../src/accounts/) · verificación: `npm run check` |
+-| Escenarios implementados | 1, 4, 5, 38 |
++| Escenarios implementados | 1, 3–5, 38 |
+ 
+ ## 1. Contexto
+ 
+@@ -454,6 +454,7 @@ interface AccountDeps {
+ 
+ | Versión | Fecha | Cambio |
+ |---|---|---|
++| 0.1.2 | 2026-12-04 | Implementado el escenario 3 (invitar a un guardia, R-02, R-03). Pruebas de R-02 y R-03 sin escenario propio en `hu-02.test.ts`. Restaurado el paso (3) de R-05 (minúsculas), que la última versión de `normalizeEmail` había quitado |
+ | 0.1.1 | 2026-11-24 | Hallazgo F13 de la revisión adversarial: R-05 a cuenta en code points, y P-09 (entropía, huella y comparación en tiempo constante). Implementados los escenarios 1, 4, 5 y 38 |
+ | 0.1 | 2026-11-24 | Primera versión. Decisiones del estudiante: alcance de invitar, activar y desactivar; el correo como único dato de contacto; el guardia asignado a una sección; varios residentes por vivienda y cada cuenta en una sola vivienda |
+ | 0.1 | 2026-11-24 | `revisar-spec`: el id de la cuenta pasa a ser `UserId` (antes `AccountId` no encajaba con `actorId`); "bitácora" se reserva para la de caseta; se añade la precisión de los tests de rechazo, el escenario 40 (R-05 e) y P-08 (código en claro en la cola). Nota B. El estudiante aprueba la spec y acepta los supuestos S-03 y S-04 y la verificación diferida de los escenarios 1 (2.ª parte) y 2 |
+diff --git a/src/accounts/email.ts b/src/accounts/email.ts
+index d39844a..4585253 100644
+--- a/src/accounts/email.ts
++++ b/src/accounts/email.ts
+@@ -4,5 +4,5 @@ const EDGE_UNICODE_SPACES = /^\p{Zs}+|\p{Zs}+$/gu;
+ 
+ /** R-05 (1)–(3): NFC, no Unicode spaces at either end, lowercase. Pure. */
+ export function normalizeEmail(raw: string): string {
+-  return raw.normalize("NFC").replace(EDGE_UNICODE_SPACES, "");
++  return raw.normalize("NFC").replace(EDGE_UNICODE_SPACES, "").toLowerCase();
+ }
+diff --git a/src/accounts/hu-02.test.ts b/src/accounts/hu-02.test.ts
+index ba9173b..efd4747 100644
+--- a/src/accounts/hu-02.test.ts
++++ b/src/accounts/hu-02.test.ts
+@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
+ import { describe, test } from "vitest";
+ import type { Actor, ResidentialId, SectionId, SubdivisionId, UnitId, UserId } from "../catalog/types.ts";
+ import type { Account } from "./types.ts";
++import { inviteGuard } from "./invite-guard.ts";
+ import { inviteResident } from "./invite-resident.ts";
+ import {
+   FakeActivationCodes,
+@@ -50,6 +51,51 @@ function world<R extends InMemoryAccounts = InMemoryAccounts>(repo: R = new InMe
+ 
+ const EMAIL_TAKEN = { type: "EMAIL_TAKEN", message: "Ese correo electrónico ya tiene una cuenta" };
+ 
++describe("HU-02 · invitar guardias", () => {
++  test("Escenario 3: invitar a un guardia", async () => {
++    const { repo, sender, codes, deps } = world();
++
++    const result = await inviteGuard({ actor: admin, sectionId: NORTE, email: "pedro@correo.mx" }, deps);
++
++    assert.ok(result.ok);
++    const account = await repo.findById(result.value.accountId);
++    assert.deepEqual(account && { email: account.email, assignment: account.assignment, status: account.status }, {
++      email: "pedro@correo.mx",
++      assignment: { role: "guard", sectionId: NORTE },
++      status: "invited",
++    });
++    // "recibe un código de activación": exactly one email, with a code that matches the stored hash (R-08).
++    assert.equal(sender.sent.length, 1);
++    const [delivery] = sender.sent;
++    assert.equal(delivery?.email, "pedro@correo.mx");
++    assert.ok(delivery && account?.activation && codes.matches(delivery.code, account.activation.codeHash));
++  });
++
++  // Rules without a scenario of their own: they keep the guard path's rejections covered (R-02, R-03).
++  test("R-03: un residente no invita guardias y no crea nada", async () => {
++    const { repo, sender, deps } = world();
++    const resident: Actor = { id: "user-resident" as UserId, role: "resident", scopes: [] };
++
++    const result = await inviteGuard({ actor: resident, sectionId: NORTE, email: "pedro@correo.mx" }, deps);
++
++    assert.deepEqual(result, { ok: false, error: { type: "FORBIDDEN", message: "No tienes permiso para invitar ni desactivar cuentas" } });
++    assert.equal(await repo.findByEmail("pedro@correo.mx"), null);
++    assert.equal(repo.auditEntries().length, 0);
++    assert.equal(sender.sent.length, 0);
++  });
++
++  test("R-02: una sección fuera del ámbito se trata como si no existiera", async () => {
++    const { repo, sender, deps } = world();
++    repo.addSection({ sectionId: "section-sur" as SectionId, residentialId: RESIDENTIAL });
++
++    const result = await inviteGuard({ actor: admin, sectionId: "section-sur" as SectionId, email: "pedro@correo.mx" }, deps);
++
++    assert.deepEqual(result, { ok: false, error: { type: "SECTION_NOT_FOUND", message: "La sección no existe" } });
++    assert.equal(await repo.findByEmail("pedro@correo.mx"), null);
++    assert.equal(sender.sent.length, 0);
++  });
++});
++
+ describe("HU-02 · invitar residentes", () => {
+   test("Escenario 1: invitar a un residente", async () => {
+     const { repo, sender, codes, deps } = world();
+diff --git a/src/accounts/in-memory/in-memory-accounts.ts b/src/accounts/in-memory/in-memory-accounts.ts
+index 3bde13d..2d13d70 100644
+--- a/src/accounts/in-memory/in-memory-accounts.ts
++++ b/src/accounts/in-memory/in-memory-accounts.ts
+@@ -15,7 +15,11 @@ export class InMemoryAccounts implements AccountRepository {
+ 
+   addUnit(location: UnitLocation): void {
+     this.units.set(location.unitId, location);
+-    this.sections.set(location.sectionId, { sectionId: location.sectionId, residentialId: location.residentialId });
++    this.addSection({ sectionId: location.sectionId, residentialId: location.residentialId });
++  }
++
++  addSection(location: SectionLocation): void {
++    this.sections.set(location.sectionId, location);
+   }
+ 
+   async findUnit(id: UnitId): Promise<UnitLocation | null> {
+diff --git a/src/accounts/invitation.ts b/src/accounts/invitation.ts
+new file mode 100644
+index 0000000..7b9c708
+--- /dev/null
++++ b/src/accounts/invitation.ts
+@@ -0,0 +1,56 @@
++// Steps shared by every invitation (spec §5.5, steps 5 to 7): one account per email, the code, and the send.
++import { err, ok } from "../catalog/types.ts";
++import type { Actor, Result, UserId } from "../catalog/types.ts";
++import { normalizeEmail } from "./email.ts";
++import type { AccountDeps } from "./ports.ts";
++import type { Account, Assignment } from "./types.ts";
++
++/** R-08: the code expires 72 hours after the invitation. */
++const ACTIVATION_TTL_MS = 72 * 60 * 60 * 1000;
++
++/** What a successful invitation returns. It never includes the code (R-12). */
++export interface AccountInvited {
++  accountId: UserId;
++  email: string;
++  assignment: Assignment;
++  expiresAt: Date;
++}
++
++export type InviteError = { type: "EMAIL_TAKEN"; message: string };
++
++const emailTaken = (): InviteError => ({ type: "EMAIL_TAKEN", message: "Ese correo electrónico ya tiene una cuenta" });
++
++export async function issueInvitation(
++  input: { actor: Actor; email: string; assignment: Assignment },
++  deps: AccountDeps,
++): Promise<Result<AccountInvited, InviteError>> {
++  const email = normalizeEmail(input.email);
++
++  // §5.5 step 5: one account per email in the whole system (R-06).
++  if ((await deps.repo.findByEmail(email)) !== null) return err(emailTaken());
++
++  const { code, codeHash } = deps.codes.issue();
++  const now = deps.clock.now();
++  const expiresAt = new Date(now.getTime() + ACTIVATION_TTL_MS);
++  const account: Account = {
++    id: deps.ids.newAccountId(),
++    email,
++    assignment: input.assignment,
++    status: "invited",
++    activation: { codeHash, expiresAt },
++  };
++  const saved = await deps.repo.create(account, {
++    id: deps.ids.newAuditEntryId(),
++    actorId: input.actor.id,
++    occurredAt: now,
++    action: "ACCOUNT_INVITED",
++    accountId: account.id,
++    assignment: account.assignment,
++  });
++  // §5.5 step 6: a lost race reads exactly like a regular duplicate (R-14).
++  if (!saved.ok) return err(emailTaken());
++
++  // §5.5 step 7: the code leaves only once the account is saved.
++  await deps.sender.send(account.email, code);
++  return ok({ accountId: account.id, email: account.email, assignment: account.assignment, expiresAt });
++}
+diff --git a/src/accounts/invite-guard.ts b/src/accounts/invite-guard.ts
+new file mode 100644
+index 0000000..c679cfe
+--- /dev/null
++++ b/src/accounts/invite-guard.ts
+@@ -0,0 +1,39 @@
++// Invite a guard to a section (spec §5.2, §5.5). Scenario 3, rules R-02 and R-03.
++import { canManageSection } from "../catalog/authorization.ts";
++import { err } from "../catalog/types.ts";
++import type { Actor, Result, SectionId } from "../catalog/types.ts";
++import { issueInvitation, type AccountInvited, type InviteError } from "./invitation.ts";
++import type { AccountDeps } from "./ports.ts";
++
++export interface InviteGuardCommand {
++  actor: Actor;
++  sectionId: SectionId;
++  email: string;
++}
++
++export type InviteGuardError =
++  | { type: "FORBIDDEN"; message: string }
++  | { type: "SECTION_NOT_FOUND"; message: string }
++  | InviteError;
++
++/** R-03 · §5.5 step 1: only the administration invites, with no lookups. */
++const forbidden = (): InviteGuardError => ({
++  type: "FORBIDDEN",
++  message: "No tienes permiso para invitar ni desactivar cuentas",
++});
++
++/** R-04: out of scope reads exactly like a section that does not exist. */
++const sectionNotFound = (): InviteGuardError => ({ type: "SECTION_NOT_FOUND", message: "La sección no existe" });
++
++export async function inviteGuard(
++  cmd: InviteGuardCommand,
++  deps: AccountDeps,
++): Promise<Result<AccountInvited, InviteGuardError>> {
++  if (cmd.actor.role !== "admin") return err(forbidden());
++
++  // R-02: the scope has to cover the section itself; a privada-level scope is not enough.
++  const section = await deps.repo.findSection(cmd.sectionId);
++  if (section === null || !canManageSection(cmd.actor, section)) return err(sectionNotFound());
++
++  return issueInvitation({ actor: cmd.actor, email: cmd.email, assignment: { role: "guard", sectionId: cmd.sectionId } }, deps);
++}
+diff --git a/src/accounts/invite-resident.ts b/src/accounts/invite-resident.ts
+index 90b85b2..31ba7ee 100644
+--- a/src/accounts/invite-resident.ts
++++ b/src/accounts/invite-resident.ts
+@@ -1,12 +1,7 @@
+ // Invite a resident to a unit (spec §5.2, §5.5).
+-import { err, ok } from "../catalog/types.ts";
+-import { normalizeEmail } from "./email.ts";
+-import type { Actor, Result, UnitId, UserId } from "../catalog/types.ts";
++import type { Actor, UnitId } from "../catalog/types.ts";
+ import type { AccountDeps } from "./ports.ts";
+-import type { Account, Assignment } from "./types.ts";
+-
+-/** R-08: the code expires 72 hours after the invitation. */
+-const ACTIVATION_TTL_MS = 72 * 60 * 60 * 1000;
++import { issueInvitation, type AccountInvited, type InviteError } from "./invitation.ts";
+ 
+ export interface InviteResidentCommand {
+   actor: Actor;
+@@ -14,49 +9,8 @@ export interface InviteResidentCommand {
+   email: string;
+ }
+ 
+-/** What a successful invitation returns. It never includes the code (R-12). */
+-export interface AccountInvited {
+-  accountId: UserId;
+-  email: string;
+-  assignment: Assignment;
+-  expiresAt: Date;
+-}
+-
+-export type InviteError = { type: "EMAIL_TAKEN"; message: string };
+-
+-const emailTaken = (): InviteError => ({ type: "EMAIL_TAKEN", message: "Ese correo electrónico ya tiene una cuenta" });
+-
+-export async function inviteResident(
+-  cmd: InviteResidentCommand,
+-  deps: AccountDeps,
+-): Promise<Result<AccountInvited, InviteError>> {
+-  const email = normalizeEmail(cmd.email);
+-
+-  // §5.5 step 5: one account per email in the whole system (R-06).
+-  if ((await deps.repo.findByEmail(email)) !== null) return err(emailTaken());
+-
+-  const { code, codeHash } = deps.codes.issue();
+-  const now = deps.clock.now();
+-  const expiresAt = new Date(now.getTime() + ACTIVATION_TTL_MS);
+-  const account: Account = {
+-    id: deps.ids.newAccountId(),
+-    email,
+-    assignment: { role: "resident", unitId: cmd.unitId },
+-    status: "invited",
+-    activation: { codeHash, expiresAt },
+-  };
+-  const saved = await deps.repo.create(account, {
+-    id: deps.ids.newAuditEntryId(),
+-    actorId: cmd.actor.id,
+-    occurredAt: now,
+-    action: "ACCOUNT_INVITED",
+-    accountId: account.id,
+-    assignment: account.assignment,
+-  });
+-  // §5.5 step 6: a lost race reads exactly like a regular duplicate (R-14).
+-  if (!saved.ok) return err(emailTaken());
++export type { AccountInvited, InviteError };
+ 
+-  // §5.5 step 7: the code leaves only once the account is saved.
+-  await deps.sender.send(account.email, code);
+-  return ok({ accountId: account.id, email: account.email, assignment: account.assignment, expiresAt });
++export function inviteResident(cmd: InviteResidentCommand, deps: AccountDeps) {
++  return issueInvitation({ actor: cmd.actor, email: cmd.email, assignment: { role: "resident", unitId: cmd.unitId } }, deps);
+ }

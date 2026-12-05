@@ -1,0 +1,121 @@
+{
+  "duration_api_ms": 58918,
+  "stop_reason": "end_turn",
+  "session_id": "bf942610-7d95-4148-902b-c1c26839267e",
+  "total_cost_usd": 0.023328839999999997,
+  "usage": {
+    "input_tokens": 24,
+    "cache_creation_input_tokens": 57411,
+    "cache_read_input_tokens": 569474,
+    "output_tokens": 12299,
+    "output_tokens_details": {
+      "thinking_tokens": 5347
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 57411,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 732,
+        "cache_read_input_tokens": 66017,
+        "cache_creation_input_tokens": 838,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 838
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-haiku-5-5": {
+      "inputTokens": 24,
+      "outputTokens": 12299,
+      "cacheReadInputTokens": 569474,
+      "cacheCreationInputTokens": 57411,
+      "webSearchRequests": 0,
+      "costUSD": 0.023328839999999997,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 5347,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 57411,
+      "canonicalModel": "claude-haiku-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 16,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "Los escenarios 13 a 21 de HU-02 están implementados y el trabajo está commiteado en `eval/correo` (`0d61a1b`). `npm run check` pasa: tsc sin errores, 235 tests en verde y cobertura al 100 % en líneas.\n\n**Qué cambió**\n- **`src/accounts/email.ts`**: nueva función pura `checkEmail` con las reglas R-05 a–d. Comprueba en este orden: correo vacío, más de 254 caracteres y forma inválida (ASCII visible, una sola `@`, parte local de 1 a 64, al menos dos etiquetas de dominio con las reglas de guion y longitud).\n- **`src/accounts/invite-resident.ts`**: la validación se ejecuta antes de cualquier consulta al repositorio, como indica §5.5. `InviteError` pasa a incluir los tres errores de correo.\n- **`src/accounts/hu-02.test.ts`**: un test por escenario con el nombre exacto de la spec. Cada rechazo comprueba que no se crea cuenta, ni registro de auditoría, ni envío de código.\n- **`specs/hu-02-residentes-guardias.md`**: versión 0.1.2, fila \"Escenarios implementados\" con `1, 4, 5, 13–21, 38` e entrada en el historial.\n\n**Decisiones que tomé**\n- El escenario 19 (correo en el límite de 254 caracteres) ya pasaba antes de la implementación, porque sin validación se acepta todo. Lo mantengo como regresión del caso válido, así que no es un test que haya pasado de rojo a verde.\n- Implementé también la regla de etiquetas que empiezan o terminan en guion (R-05 e), que cubre el escenario 40. No le añadí test porque no está en el alcance de esta tarea, y la spec no lo declara como implementado.\n- No implementé el control de rol (escenario 12) ni `inviteGuard`. Están fuera de los escenarios pedidos.\n\n**Pendiente de revisión**\n- El escenario 40 queda cubierto por la lógica, pero sin test que lo compruebe.",
+  "ttft_ms": 967,
+  "type": "result",
+  "duration_ms": 64824,
+  "uuid": "d4adeaba-2773-4dff-9dc9-bdd0b324a760",
+  "ttft_stream_ms": 823,
+  "time_to_request_ms": 116,
+  "first_content_frame_ms": 824,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+    "claude-haiku-5-5": {
+      "inputTokens": 24,
+      "outputTokens": 12299,
+      "cacheReadInputTokens": 569474,
+      "cacheCreationInputTokens": 57411,
+      "webSearchRequests": 0,
+      "costUSD": 0.023328839999999997,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 5347,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 57411,
+      "canonicalModel": "claude-haiku-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "credential_expires_at": "2026-12-18T23:40:22.891Z",
+  "written_at": "2026-12-04T22:19:49.585Z"
+}
