@@ -1,0 +1,121 @@
+{
+  "duration_api_ms": 65282,
+  "stop_reason": "end_turn",
+  "session_id": "0bbda1bc-18d5-4587-81fd-5247bd063547",
+  "total_cost_usd": 0.023111640000000003,
+  "usage": {
+    "input_tokens": 22,
+    "cache_creation_input_tokens": 54276,
+    "cache_read_input_tokens": 485524,
+    "output_tokens": 14798,
+    "output_tokens_details": {
+      "thinking_tokens": 7196
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 54276,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 925,
+        "cache_read_input_tokens": 62491,
+        "cache_creation_input_tokens": 1229,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1229
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-haiku-5-5": {
+      "inputTokens": 22,
+      "outputTokens": 14798,
+      "cacheReadInputTokens": 485524,
+      "cacheCreationInputTokens": 54276,
+      "webSearchRequests": 0,
+      "costUSD": 0.023111640000000003,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 7196,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 54276,
+      "canonicalModel": "claude-haiku-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 18,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "Escenarios 13 a 21 de HU-02 están implementados y verificados, y el trabajo queda en dos commits sobre `eval/correo`. `npm run check` pasa con 235 tests en verde.\n\n**Commits**\n- `955f5ab` · `docs:` sube la spec a v0.1.2 (fecha 2026-12-04), declara \"Escenarios implementados: 1, 4, 5, 13–21, 38\" y añade la fila del historial. No cambié ninguna regla.\n- `5eb86ac` · `feat:` añade la validación del correo.\n\n**Qué hace el código**\n- `src/accounts/email.ts`: nueva función pura `checkEmail`, que aplica R-05 (a)–(e) en el orden de §5.5: vacío, longitud en code points (máximo 254) y después formato (ASCII visible, una sola `@`, parte local de 1 a 64, etiquetas de dominio válidas).\n- `src/accounts/invite-resident.ts`: la validación se ejecuta justo después de normalizar y antes de cualquier consulta al repositorio. Los tres errores nuevos (`EMPTY_EMAIL`, `EMAIL_TOO_LONG`, `INVALID_EMAIL`) usan los mensajes exactos de §5.3.\n- `src/accounts/hu-02.test.ts`: tests con los nombres exactos de los escenarios 13 a 21. Cada rechazo comprueba que no hubo auditoría, ni código enviado, ni cuenta, como pide la spec.\n\n**Verificación**\n- Antes del cambio, 8 de los 9 tests nuevos fallaban. El escenario 19 (correo en el límite de 254 caracteres) ya pasaba, porque es un caso de aceptación; ahora sigue pasando, pero con la validación activa.\n- Tras el cambio: `tsc` limpio, Vitest 235/235, y `src/specs.test.ts` confirma que cada escenario declarado tiene su test.\n\n**Decisiones que tomé**\n- Trabajé en la rama actual `eval/correo`, no en `sesion-NN-slug` como pide CLAUDE.md, porque no me dieron otra indicación y no quise crear ramas por mi cuenta.\n- No volví a ejecutar la skill `revisar-spec`. La spec ya tenía nota B y las reglas no cambiaron; si necesitas la revisión formal antes de cerrar la historia, hay que lanzarla.\n- Escenarios 12, 22 a 40 siguen sin implementar. El escenario 40 (dominio que empieza por guion) ya lo cubre el validador, pero no declaré ni añadí su test porque no estaba en el encargo.",
+  "ttft_ms": 1062,
+  "type": "result",
+  "duration_ms": 73754,
+  "uuid": "e5e131a8-401b-4de6-bb4a-541c653cb1cc",
+  "ttft_stream_ms": 861,
+  "time_to_request_ms": 84,
+  "first_content_frame_ms": 861,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+    "claude-haiku-5-5": {
+      "inputTokens": 22,
+      "outputTokens": 14798,
+      "cacheReadInputTokens": 485524,
+      "cacheCreationInputTokens": 54276,
+      "webSearchRequests": 0,
+      "costUSD": 0.023111640000000003,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 7196,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 54276,
+      "canonicalModel": "claude-haiku-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "credential_expires_at": "2026-12-18T23:40:22.891Z",
+  "written_at": "2026-12-04T22:14:52.571Z"
+}

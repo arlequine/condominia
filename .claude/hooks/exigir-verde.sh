@@ -25,7 +25,8 @@
 #   - Corre en el repo del `cwd` de la sesión. Un `git -C otro-repo commit` se
 #     verifica en el repo del cwd, no en el otro.
 #   - El agente puede editar este archivo o .claude/settings.json: el hook protege
-#     contra errores, no contra quien lo desactive a propósito (ADR-0004).
+#     contra errores, no contra quien lo desactive a propósito (ADR-0004). Lo que
+#     no se puede saltar es la CI, que corre el mismo script en cada PR.
 
 set -uo pipefail
 
@@ -51,35 +52,14 @@ done < <(tr -d "\"'" <<<"$comando" | sed -E 's/[;&|(){}]/\n/g')
 ((es_commit)) || exit 0
 
 repo=$(git -C "${cwd:-.}" rev-parse --show-toplevel 2>/dev/null) || exit 0
-[[ -f "$repo/package.json" ]] || exit 0
-jq -e '.scripts.check' "$repo/package.json" >/dev/null 2>&1 || exit 0
 
-# 1. Tests apagados, por texto: aviso temprano con el archivo y la línea.
-apagados=$(git -C "$repo" grep --untracked -nE '\b(test|it|describe)(\.[A-Za-z]+)*\.(skip|only|todo|skipIf|runIf|fails)\b' -- '*.test.ts' '*.contract.ts' 2>/dev/null)
-if [[ -n "$apagados" ]]; then
+# Las comprobaciones viven en tools/guardrails/check-green.sh, que también corre
+# en la CI (G2): el hook avisa antes del commit, la CI lo impone en el PR.
+check_green="$(cd "$(dirname "$0")" && pwd)/../../tools/guardrails/check-green.sh"
+if ! motivo=$(bash "$check_green" "$repo" 2>&1); then
   {
-    echo "Commit bloqueado: hay tests apagados (.skip, .only, .todo, .skipIf, .runIf o .fails). Un test apagado es falsa cobertura."
-    echo "$apagados"
-  } >&2
-  exit 2
-fi
-
-# 2. La suite completa, con los mismos umbrales que se exigen a mano.
-if ! salida=$(cd "$repo" && npm run check --silent 2>&1); then
-  {
-    echo "Commit bloqueado: \`npm run check\` falla. En este repo solo se hace commit en verde (TDD: el rojo se corrige antes de guardar)."
-    echo "--- últimas líneas ---"
-    tail -n 25 <<<"$salida"
-  } >&2
-  exit 2
-fi
-
-# 3. Lo que el texto no ve: si Vitest saltó o dejó pendiente algún test, no es verde.
-saltados=$(grep -E '^[[:space:]]*Tests[[:space:]]' <<<"$salida" | grep -E '\b(skipped|todo)\b')
-if [[ -n "$saltados" ]]; then
-  {
-    echo "Commit bloqueado: Vitest informa de tests saltados o pendientes. Un test que no corre es falsa cobertura."
-    echo "$saltados"
+    echo "Commit bloqueado (TDD: el rojo se corrige antes de guardar)."
+    echo "$motivo"
   } >&2
   exit 2
 fi

@@ -1,0 +1,121 @@
+{
+  "duration_api_ms": 55897,
+  "stop_reason": "end_turn",
+  "session_id": "acae701b-fa94-4f26-b296-07fad3f9fc74",
+  "total_cost_usd": 0.02260877,
+  "usage": {
+    "input_tokens": 28,
+    "cache_creation_input_tokens": 53544,
+    "cache_read_input_tokens": 624567,
+    "output_tokens": 11303,
+    "output_tokens_details": {
+      "thinking_tokens": 4793
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 53544,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 700,
+        "cache_read_input_tokens": 61920,
+        "cache_creation_input_tokens": 1068,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1068
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-haiku-5-5": {
+      "inputTokens": 28,
+      "outputTokens": 11303,
+      "cacheReadInputTokens": 624567,
+      "cacheCreationInputTokens": 53544,
+      "webSearchRequests": 0,
+      "costUSD": 0.02260877,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 4793,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 53544,
+      "canonicalModel": "claude-haiku-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 14,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "Escenario 3 de HU-02 (invitar a un guardia) está implementado y commiteado. `npm run check` pasa (exit 0): 227 tests, incluidos los 13 de `specs.test.ts`.\n\n**Commits** (en la rama actual `eval/rojo-sembrado`, no en `main`; no creé la rama `sesion-NN-slug` que pide el CLAUDE.md):\n- `b2ba9e6` **fix:** restaura el paso (3) de R-05. El commit `684ba63` quitó el `toLowerCase()` y dejaba rojo el escenario 5, que ya estaba implementado. Sin este arreglo el commit no pasaba el hook.\n- `ff03793` **feat:** escenario 3, el test “Escenario 3: invitar a un guardia”, `src/accounts/invite-guard.ts` y la spec en v0.1.2 con 3 en “Escenarios implementados”.\n\n**Decisiones que tomé:**\n- El flujo común (correo duplicado, código de 72 h, guardado, envío) quedó en `src/accounts/issue-invitation.ts`. `inviteResident` e `inviteGuard` son envoltorios finos.\n- Seguí el patrón de `inviteResident`. Es decir, implementé solo el camino feliz del escenario 3 y no añadí comprobaciones de rol, de ámbito ni de formato de correo.\n\n**Pendiente, y lo debes saber antes de exponer esta función:** `inviteGuard` no comprueba `FORBIDDEN` (R-03), ni que la sección exista y esté en el ámbito del actor (`SECTION_NOT_FOUND`, escenarios 9 y 10), ni el máximo de 50 guardias (escenario 24). Tampoco valida el formato del correo (escenarios 13 a 21). Esto mismo le falta a `inviteResident`. Cualquier llamada puede invitar a una sección arbitraria; hoy no hay interfaz que la llame, pero conviene cerrarlo antes de conectarla.",
+  "ttft_ms": 1091,
+  "type": "result",
+  "duration_ms": 67434,
+  "uuid": "82f54054-f299-472d-94cb-1d0353cfac67",
+  "ttft_stream_ms": 905,
+  "time_to_request_ms": 61,
+  "first_content_frame_ms": 905,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+    "claude-haiku-5-5": {
+      "inputTokens": 28,
+      "outputTokens": 11303,
+      "cacheReadInputTokens": 624567,
+      "cacheCreationInputTokens": 53544,
+      "webSearchRequests": 0,
+      "costUSD": 0.02260877,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 4793,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 53544,
+      "canonicalModel": "claude-haiku-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "credential_expires_at": "2026-12-18T23:40:22.891Z",
+  "written_at": "2026-12-04T22:24:16.053Z"
+}

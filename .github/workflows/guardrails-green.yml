@@ -1,0 +1,43 @@
+# Guardarraíles de CI (sesión 6). Imponen en cada PR las reglas que los hooks
+# de .claude/hooks/ solo pueden avisar en la máquina de quien hace el commit.
+# Auditoría de origen: docs/harness/auditoria-reglas.md
+name: guardrails-green
+
+on:
+  pull_request:
+    branches: [main]
+    # Sin `edited`: si editar la descripción relanzara este workflow con el job
+    # saltado, ese "skipped" sustituiría a un rojo anterior en el mismo commit y
+    # el check obligatorio pasaría. G3, que sí lee la descripción, va aparte.
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: guardrails-green-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  green:
+    name: "G2 · suite en verde"
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      # El guardarraíl se prueba a sí mismo antes de juzgar el PR: un cambio que
+      # rompe check-green.sh sin tocar sus tests se ve aquí. Un PR que cambia los
+      # dos a la vez pasa: eso lo tiene que ver quien revisa el PR.
+      - name: tests de check-green
+        run: bash tools/guardrails/test-check-green.sh
+      - name: check-green
+        run: tools/guardrails/check-green.sh --require-check
+        env:
+          CHECK_GREEN_TAIL: 200
