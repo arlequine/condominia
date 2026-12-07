@@ -173,7 +173,7 @@ select is(pg_temp.tries(pg_temp.id('ana'), pg_temp.audit('ana', 'UNIT_BATCH_CREA
 select is(pg_temp.tries(pg_temp.id('admin-norte'), 'update public.audit_entries set details = ''{}'''), '42501', 'E9: editing');
 select is(pg_temp.tries(pg_temp.id('admin-norte'), 'delete from public.audit_entries'), '42501', 'E9: deleting');
 
--- Escenario 10: nadie entra por fuera de la aplicación (constraints.test.sql: anon y authenticated no tienen permisos)
+-- Escenario 10: nadie entra por fuera de la aplicación (constraints.test.sql: los roles de la API no tienen permisos)
 select ok(not pg_has_role('authenticated', 'condominia_app', 'MEMBER') and not pg_has_role('anon', 'condominia_app', 'MEMBER')
   and not pg_has_role('authenticator', 'condominia_app', 'MEMBER'), 'E10: the public API cannot become the app role');
 select ok(not (select rolbypassrls or rolcanlogin or rolsuper from pg_roles where rolname = 'condominia_app'), 'E10: the app role obeys RLS and cannot log in');

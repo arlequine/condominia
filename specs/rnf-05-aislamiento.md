@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Versión | 0.1 |
+| Versión | 0.2 |
 | Fecha | 2026-12-07 |
 | Historia | Transversal: afecta a [HU-01](hu-01-alta-privada-viviendas.md), [HU-02](hu-02-residentes-guardias.md) y a toda historia que guarde datos · Tickets T-01 y T-02 |
 | Implementa | RNF-05 (parcial: aislamiento del catálogo y las cuentas), RNF-04 (parcial: auditoría de solo escritura) |
@@ -39,7 +39,7 @@ Los términos son los de HU-01 y HU-02. **Ver** una fila es que una consulta la 
 | A-04 | Un guardia activo ve exactamente su cuenta, su sección, la residencial en la que está y las privadas y viviendas de su sección. | RNF-05 · Spec |
 | A-05 | Solo la administración escribe, y solo dentro de su ámbito: crea privadas, viviendas y cuentas, y cambia cuentas. Nunca borra. | HU-01 R-14 · HU-02 R-01 a R-03 |
 | A-06 | Un registro de auditoría siempre nombra como actor al usuario que hace la operación, y nunca se edita ni se borra. | RNF-04 |
-| A-07 | El navegador nunca accede directamente a las tablas: siempre pasa por la aplicación, para que nadie se salte la validación ni la auditoría. | Spec |
+| A-07 | La API de Supabase nunca da acceso a las tablas, ni desde el navegador ni con la llave secreta: siempre se pasa por la aplicación, para que nadie se salte la validación ni la auditoría. | Spec |
 
 ## 4. Criterios de aceptación
 
@@ -97,9 +97,9 @@ Escenario 9: la auditoría no se falsifica (A-06)
   Entonces no se guarda ni cambia nada
 
 Escenario 10: nadie entra por fuera de la aplicación (A-07)
-  Dado una persona con sesión que usa la API pública de Supabase
-  Cuando consulta cualquier tabla
-  Entonces no tiene permiso
+  Dado una persona sin sesión, otra con sesión y otra que tiene la llave secreta
+  Cuando consultan cualquier tabla por la API de Supabase
+  Entonces no tienen permiso
 ```
 
 ## 5. Contrato de datos e interfaz
@@ -126,4 +126,5 @@ La aplicación abre una transacción, fija el usuario y el rol `condominia_app`,
 
 | Versión | Fecha | Cambio |
 |---|---|---|
+| 0.2 | 2026-12-07 | A-07 y el escenario 10 incluyen la llave secreta (`service_role`), hallado al inspeccionar el esquema |
 | 0.1 | 2026-12-07 | Primera versión. El estudiante aprobó los permisos por rol. `revisar-spec`: nota B, con los huecos en P-01 a P-03 |

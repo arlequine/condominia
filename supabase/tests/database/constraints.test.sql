@@ -2,7 +2,7 @@
 -- Runs as postgres, which bypasses RLS: access policies are tested separately.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(28);
+select plan(29);
 
 insert into public.residentials (id, name) values ('00000000-0000-0000-0000-0000000000a1', 'Residencial');
 insert into public.sections (id, residential_id, name, normalized_name) values
@@ -108,8 +108,12 @@ select is_empty(
   $$select relname from pg_class where relnamespace = 'public'::regnamespace and relkind in ('r', 'p') and not relrowsecurity$$,
   'RLS is enabled on every public table');
 select is_empty(
-  $$select table_name, grantee, privilege_type from information_schema.role_table_grants where table_schema = 'public' and grantee in ('anon', 'authenticated', 'PUBLIC')$$,
-  'app users have no table privileges yet');
+  $$select table_name, grantee, privilege_type from information_schema.role_table_grants where table_schema = 'public' and grantee in ('anon', 'authenticated', 'service_role', 'PUBLIC')$$,
+  'the Supabase API has no table privileges');
+create table public.tomorrow ();
+select is_empty(
+  $$select grantee, privilege_type from information_schema.role_table_grants where table_name = 'tomorrow' and grantee <> 'postgres'$$,
+  'nor will it have them on a new table');
 
 select * from finish();
 rollback;

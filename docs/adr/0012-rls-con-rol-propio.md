@@ -10,7 +10,7 @@
 [`specs/rnf-05-aislamiento.md`](../../specs/rnf-05-aislamiento.md) pide que la base impida ver o cambiar datos ajenos aunque el código olvide filtrar. Lo habitual en Supabase es dar permisos al rol `authenticated`. Pero ese rol también se usa desde el navegador con la API pública: con permiso de escritura, una administración podría crear viviendas sin pasar por el dominio, es decir, sin validación ni auditoría.
 
 ## Decisión
-- La aplicación consulta con un rol propio, `condominia_app`, que obedece a RLS. `anon` y `authenticated` no tienen ningún permiso sobre las tablas.
+- La aplicación consulta con un rol propio, `condominia_app`, que obedece a RLS. Los roles de la API de Supabase (`anon`, `authenticated` y `service_role`, el de la llave secreta) no tienen ningún permiso sobre las tablas.
 - `asUser(transact, userId)` fija el usuario y el rol al empezar cada transacción, solo hasta que termina.
 - Las políticas se apoyan en funciones del esquema `private`, que leen las tablas sin RLS y solo responden sobre el usuario actual.
 - El registro público de Supabase está cerrado: se entra por invitación (HU-02).
@@ -24,6 +24,7 @@
 
 ## Consecuencias
 - El navegador no puede usar `supabase-js` para leer tablas: la interfaz (S8) pasará por el servidor.
+- La llave secreta solo sirve para la autenticación (por ejemplo, crear usuarios).
 - **Una tabla nueva nace cerrada:** necesita sus permisos y sus políticas.
 - **La conexión sigue siendo `postgres`.** Un adaptador creado sin `asUser` se salta RLS. Nada lo impide todavía; en producción (S14) convendrá un usuario de conexión sin ese poder.
 - Las reglas de ámbito están en TypeScript y en SQL. Si cambian, cambian en los dos sitios.
