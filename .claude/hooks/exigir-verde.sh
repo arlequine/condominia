@@ -12,8 +12,7 @@
 # Límites conocidos:
 #   - Verifica el árbol de trabajo, no solo lo preparado (staged): un archivo sin
 #     preparar que arregla la suite hace pasar un commit que, solo, quedaría en
-#     rojo. Separarlos exigiría `git stash --keep-index`, que es más lento y
-#     puede chocar con el trabajo en curso.
+#     rojo. Eso lo comprueba el hook de git `.githooks/pre-commit` (ADR-0009).
 #   - Detecta el commit por el TEXTO del comando: busca la palabra `git` (también
 #     `/usr/bin/git`) seguida, tras sus opciones globales, de `commit`, en
 #     cualquier segmento, tras quitar comillas y cortar por ; & | ( ) { } y saltos

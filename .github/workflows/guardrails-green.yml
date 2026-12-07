@@ -37,6 +37,8 @@ jobs:
       # dos a la vez pasa: eso lo tiene que ver quien revisa el PR.
       - name: tests de check-green
         run: bash tools/guardrails/test-check-green.sh
+      - name: tests del pre-commit
+        run: bash tools/guardrails/test-pre-commit.sh
       - name: check-green
         run: tools/guardrails/check-green.sh --require-check
         env:

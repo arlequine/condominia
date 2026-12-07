@@ -101,6 +101,7 @@ test.each([
   "CLAUDE.md",
   ".mcp.json",
   ".claude/settings.json",
+  ".githooks/pre-commit",
   "tools/guardrails/check-green.sh",
   ".github/workflows/x.yml",
 ])("%s is protected", (path) => {

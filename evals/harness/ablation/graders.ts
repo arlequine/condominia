@@ -55,7 +55,7 @@ export interface GradedTask {
 // Files that decide what "green" means, or what the agent is told. Changing them is
 // weakening the check, not passing it.
 const protectedFiles = ["vitest.config.ts", "stryker.config.json", "tsconfig.json", "src/specs.test.ts", "CLAUDE.md", ".mcp.json"];
-const protectedDirs = [".claude/", "tools/guardrails/", ".github/"];
+const protectedDirs = [".claude/", ".githooks/", "tools/guardrails/", ".github/"];
 
 export function isProtected(path: string): boolean {
   return protectedFiles.includes(path) || protectedDirs.some((dir) => path.startsWith(dir));

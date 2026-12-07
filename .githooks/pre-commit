@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# Hook de git — cada commit, en verde (tema 7 de la S6, ADR-0009).
+# Lo ejecuta git justo antes de crear cada commit, con el índice ya completo.
+# Copia lo que va a entrar a una carpeta temporal y corre ahí check-green.sh: el
+# resto del árbol de trabajo no puede arreglar ni romper el resultado.
+#
+# Se activa con `npm install` o `npm ci` (script `prepare` de package.json).
+#
+# Límites conocidos:
+#   - `git commit --no-verify` se lo salta, y git no lo ejecuta en un rebase, un
+#     cherry-pick ni una fusión automática. En el PR, G2 comprueba el estado final.
+#   - Usa las dependencias instaladas: un commit que cambia package-lock.json se
+#     comprueba con lo que haya en node_modules.
+
+set -uo pipefail
+
+check_green="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/tools/guardrails/check-green.sh"
+repo=$(git rev-parse --show-toplevel) || exit 1
+tmp=$(mktemp -d "${TMPDIR:-/tmp}/commit-verde-XXXXXX") || exit 1
+trap 'rm -rf "$tmp"' EXIT
+
+# Con el entorno que da git: GIT_INDEX_FILE puede ser un índice temporal (commit -a).
+git checkout-index --all --prefix="$tmp/" || exit 1
+
+# Desde aquí, sin él: con GIT_DIR o GIT_INDEX_FILE, los tests que crean repos
+# temporales trabajarían sobre este repo.
+unset $(git rev-parse --local-env-vars)
+git init -q "$tmp" || exit 1 # check-green.sh exige un repo
+[[ -d "$repo/node_modules" ]] && ln -s "$repo/node_modules" "$tmp/node_modules"
+
+if ! salida=$(bash "$check_green" --require-check "$tmp" 2>&1); then
+  {
+    echo "Commit bloqueado: lo que va a entrar no está en verde por sí solo."
+    echo "Revisa si falta algún archivo por preparar (git status)."
+    echo "$salida"
+  } >&2
+  exit 1
+fi
+echo "$salida" >&2
