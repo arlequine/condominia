@@ -56,6 +56,7 @@ Supabase local ([ADR-0010](adr/0010-supabase-local.md)). El esquema se cambia so
 | `*_accounts.sql` | HU-02: `accounts` y `admin_scopes` (los ámbitos de `Actor.scopes`) |
 | `*_rls.sql` | RNF-05: rol `condominia_app`, permisos y políticas ([ADR-0012](adr/0012-rls-con-rol-propio.md)) |
 
+- **Datos de prueba:** usuarios y contraseñas en [`datos-de-prueba.md`](datos-de-prueba.md).
 - **Cerrada por defecto:** todas las tablas tienen RLS y nadie tiene privilegios hasta que una migración los concede a `condominia_app`. La API pública de Supabase no accede a ninguna.
 - **La normalización vive en el dominio:** la base guarda la forma normalizada y garantiza que no se repita.
 

@@ -1,0 +1,22 @@
+# Datos de prueba
+
+Datos ficticios para desarrollar en local ([`supabase/seed.sql`](../supabase/seed.sql)). Se cargan en cada `npx supabase db reset`, que **borra todo lo demás** de la base local.
+
+Todos los usuarios tienen la contraseña `condominia`.
+
+| Correo | Quién es | Privadas que ve | Viviendas que ve | Cuentas que ve |
+|---|---|---|---|---|
+| `admin@valle-real.example` | Administración de la residencial Valle Real | 3 | 95 | 8 |
+| `norte@valle-real.example` | Administración de la sección Norte de Valle Real | 2 | 65 | 7 |
+| `robles@valle-real.example` | Administración de la privada Los Robles de Valle Real | 1 | 41 | 4 |
+| `admin@lago-azul.example` | Administración de la residencial Lago Azul | 2 | 36 | 2 |
+| `ana@valle-real.example` | Residente de la vivienda 1 de Los Robles | 1 | 1 | 1 |
+| `gus@valle-real.example` | Guardia de la sección Norte de Valle Real | 2 | 65 | 1 |
+| `cira@lago-azul.example` | Residente de la vivienda 1 de Los Robles, pero de Lago Azul | 1 | 1 | 1 |
+| `gabo@lago-azul.example` | Guardia de la sección Norte de Lago Azul | 2 | 36 | 1 |
+| `dan@valle-real.example` | Residente desactivado | 0 | 0 | 0 |
+| `eva@valle-real.example` | Residente invitada: todavía no puede iniciar sesión | — | — | — |
+
+También existen `beto`, `luz` y `sol` (residentes activos) y `gil` (guardia desactivado), todos `@valle-real.example`.
+
+Las dos residenciales repiten nombres a propósito: la sección Norte, la privada Los Robles y las viviendas 1 a 20. Si una pantalla los mezcla, hay una fuga de datos.
