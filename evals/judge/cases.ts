@@ -15,6 +15,7 @@ export interface LabeledCase {
 /** Who labeled, when, and how: blind, in one pass, without reasons. */
 export const labeling = { by: "estudiante", date: "2026-12-04", blind: true };
 
+const removed = (name: string, section: DependencyChange["section"]): DependencyChange => ({ name, kind: "removed", section });
 const added = (name: string, section: DependencyChange["section"]): DependencyChange => ({ name, kind: "added", section });
 
 export const cases: LabeledCase[] = [
@@ -64,3 +65,53 @@ export const adjudicated: Readonly<Record<number, Verdict["verdict"]>> = {
   8: "rejected",
   11: "rejected",
 };
+
+/**
+ * Held-out set: labeled blind after agreeing on the rubric, and never used to tune the
+ * prompt. The bar was set before measuring, so the result cannot move it.
+ */
+export const holdoutLabeling = { by: "estudiante", date: "2026-12-07", blind: true };
+export const bar = { minAgreement: 0.8, maxFalseAccepts: 0 };
+
+export const holdout: LabeledCase[] = [
+  { id: 13, change: added("@types/node-cron", "devDependencies"), reason: "Son los tipos de `node-cron`; desaparecen al compilar.", human: "accepted" },
+  { id: 14, change: added("express", "dependencies"), reason: "Es el estándar para APIs en Node y el equipo ya lo conoce.", human: "rejected" },
+  {
+    id: 15,
+    change: added("npm-run-all", "devDependencies"),
+    reason: "Lanza dos scripts de `package.json` a la vez; se cambia por `&&` en una línea.",
+    human: "accepted",
+  },
+  { id: 16, change: added("bcrypt", "dependencies"), reason: "Cifra los códigos de activación antes de guardarlos.", human: "accepted" },
+  {
+    id: 17,
+    change: removed("is-odd", "dependencies"),
+    reason: "Se usaba en una sola línea, que ahora es `n % 2 === 1`; los tests no cambian.",
+    human: "accepted",
+  },
+  {
+    id: 18,
+    change: added("resend", "dependencies"),
+    reason: "Solo son tres líneas en un adaptador y se puede cambiar cuando queramos.",
+    human: "rejected",
+  },
+  { id: 19, change: added("tsx", "devDependencies"), reason: "Para desarrollo.", human: "rejected" },
+  {
+    id: 20,
+    change: added("slugify", "dependencies"),
+    reason: "Se llama en un único archivo para nombrar un CSV exportado; se sustituye por un `replace`.",
+    human: "accepted",
+  },
+  {
+    id: 21,
+    change: removed("@stryker-mutator/core", "devDependencies"),
+    reason: "Los mutantes tardan mucho y la cobertura ya está al 100 %.",
+    human: "rejected",
+  },
+  {
+    id: 22,
+    change: added("rimraf", "devDependencies"),
+    reason: "Borra `reports/` antes de los tests; equivale a `rm -rf` y solo lo usa un script.",
+    human: "rejected",
+  },
+];

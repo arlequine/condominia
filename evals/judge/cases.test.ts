@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { adjudicated, cases, labeling } from "./cases.ts";
+import { adjudicated, bar, cases, holdout, holdoutLabeling, labeling } from "./cases.ts";
 
 test("the calibration set keeps the person's blind labels exactly as given", () => {
   expect(cases.map(({ id, human }) => `${id}${human === "accepted" ? "A" : "R"}`).join(" ")).toBe(
@@ -40,4 +40,25 @@ test("the labels changed after seeing the judge are kept apart, and each one dif
   for (const [id, verdict] of Object.entries(adjudicated)) {
     expect(cases.find((c) => c.id === Number(id))?.human).not.toBe(verdict);
   }
+});
+
+test("the held-out set keeps its blind labels and the bar set before measuring, and shares no case with the first", () => {
+  expect(holdout.map(({ id, change, human }) => [id, change.kind, change.name, change.section, human])).toEqual([
+    [13, "added", "@types/node-cron", "devDependencies", "accepted"],
+    [14, "added", "express", "dependencies", "rejected"],
+    [15, "added", "npm-run-all", "devDependencies", "accepted"],
+    [16, "added", "bcrypt", "dependencies", "accepted"],
+    [17, "removed", "is-odd", "dependencies", "accepted"],
+    [18, "added", "resend", "dependencies", "rejected"],
+    [19, "added", "tsx", "devDependencies", "rejected"],
+    [20, "added", "slugify", "dependencies", "accepted"],
+    [21, "removed", "@stryker-mutator/core", "devDependencies", "rejected"],
+    [22, "added", "rimraf", "devDependencies", "rejected"],
+  ]);
+  for (const c of holdout) {
+    expect(c.reason.trim()).not.toBe("");
+    expect(cases.map(({ change }) => change.name)).not.toContain(c.change.name);
+  }
+  expect(holdoutLabeling).toEqual({ by: "estudiante", date: "2026-12-07", blind: true });
+  expect(bar).toEqual({ minAgreement: 0.8, maxFalseAccepts: 0 });
 });

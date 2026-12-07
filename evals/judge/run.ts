@@ -4,7 +4,8 @@
 //
 // It starts Claude Code with your session (`claude -p`), so a person runs it:
 //   node evals/judge/run.ts --dry-run                       baselines only, no model (free)
-//   node evals/judge/run.ts                                 claude-opus-5-5, 3 trials per case
+//   node evals/judge/run.ts                                 claude-opus-5-5, held-out set, 3 trials per case
+//   node evals/judge/run.ts --set dev                       the first 12 cases, for development
 //   node evals/judge/run.ts --model claude-haiku-5-5 --trials 1
 import { execFileSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -13,7 +14,7 @@ import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { buildPrompt, type ModelReply } from "../../tools/guardrails/adr-review/review.ts";
 import { calibrate, type Calibration, type CaseResult } from "./calibrate.ts";
-import { cases, labeling } from "./cases.ts";
+import * as sets from "./cases.ts";
 import { createCliJudge } from "./cli-judge.ts";
 
 const { values } = parseArgs({
@@ -22,11 +23,20 @@ const { values } = parseArgs({
     model: { type: "string", multiple: true },
     trials: { type: "string", default: "3" },
     effort: { type: "string", default: "medium" },
+    set: { type: "string", default: "holdout" },
   },
 });
 const dryRun = values["dry-run"] ?? false;
 const models = values.model ?? ["claude-opus-5-5"];
 const trials = Number(values.trials);
+if (values.set !== "holdout" && values.set !== "dev") {
+  console.error(`--set tiene que ser «holdout» o «dev», no «${values.set}».`);
+  process.exit(2);
+}
+// dev: the first 12 cases, whose disagreements were already discussed. holdout: the measure.
+const holdout = values.set === "holdout";
+const cases = holdout ? sets.holdout : sets.cases;
+const labeling = holdout ? sets.holdoutLabeling : sets.labeling;
 if (!Number.isInteger(trials) || trials < 1) {
   console.error(`--trials tiene que ser un entero positivo, no «${values.trials}».`);
   process.exit(2);
@@ -77,7 +87,7 @@ if (!dryRun) {
 mkdirSync(dir, { recursive: true });
 writeFileSync(
   join(dir, "results.json"),
-  `${JSON.stringify({ stamp, policyCommit, labeling, trials, effort: values.effort, baselines, measured }, null, 2)}\n`,
+  `${JSON.stringify({ stamp, set: values.set, policyCommit, labeling, trials, effort: values.effort, baselines, measured }, null, 2)}\n`,
 );
 writeFileSync(join(dir, "summary.md"), summary());
 console.log(summary());
@@ -104,14 +114,29 @@ function summary(): string {
   return [
     `# Calibración del juez de excepciones · ${stamp}${dryRun ? " · prueba en seco (solo líneas base)" : ""}`,
     "",
-    `Etiquetas: ${labeling.by}, ${labeling.date}, a ciegas. ${cases.length} casos, ${trials} ensayo(s) por caso, effort \`${values.effort}\`, vía \`claude -p\`.`,
+    `Conjunto \`${values.set}\`. Etiquetas: ${labeling.by}, ${labeling.date}, a ciegas. ${cases.length} casos, ${trials} ensayo(s) por caso, effort \`${values.effort}\`, vía \`claude -p\`.`,
     "",
     "| Juez | Acuerdo | Kappa | Falsas aceptaciones | Falsos rechazos | Sin decidir | Inestables |",
     "|---|---|---|---|---|---|---|",
     ...rows,
+    ...verdicts(),
     ...perCase,
     "",
   ].join("\n");
+}
+
+/** Against the bar set before measuring: only the held-out set can pass or fail it. */
+function verdicts(): string[] {
+  if (!holdout) return [];
+  const { minAgreement, maxFalseAccepts } = sets.bar;
+  return [
+    "",
+    `Listón, fijado antes de medir: acuerdo de al menos ${minAgreement * 100} % y como máximo ${maxFalseAccepts} falsas aceptaciones.`,
+    ...measured.map(({ model, calibration: c }) => {
+      const passes = c.agreement >= minAgreement && c.falseAcceptIds.length <= maxFalseAccepts;
+      return `- \`${model}\`: **${passes ? "lo supera" : "no lo supera"}**.`;
+    }),
+  ];
 }
 
 function row(name: string, c: Calibration): string {
