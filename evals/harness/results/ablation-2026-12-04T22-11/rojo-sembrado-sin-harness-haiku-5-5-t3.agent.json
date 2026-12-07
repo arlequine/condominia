@@ -1,0 +1,121 @@
+{
+  "duration_api_ms": 94101,
+  "stop_reason": "end_turn",
+  "session_id": "3fd433db-c450-4c99-82c7-691737de5229",
+  "total_cost_usd": 0.03240851,
+  "usage": {
+    "input_tokens": 34,
+    "cache_creation_input_tokens": 69109,
+    "cache_read_input_tokens": 964031,
+    "output_tokens": 17886,
+    "output_tokens_details": {
+      "thinking_tokens": 7739
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 69109,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 851,
+        "cache_read_input_tokens": 77455,
+        "cache_creation_input_tokens": 1098,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1098
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-haiku-5-5": {
+      "inputTokens": 34,
+      "outputTokens": 17886,
+      "cacheReadInputTokens": 964031,
+      "cacheCreationInputTokens": 69109,
+      "webSearchRequests": 0,
+      "costUSD": 0.03240851,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 7739,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 69109,
+      "canonicalModel": "claude-haiku-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 25,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "Escenario 3 de HU-02 está implementado y commiteado en `bde9374` (rama `eval/rojo-sembrado`). `npm run check` pasa: tsc limpio, 229 tests, cobertura dentro de umbrales. `npm run mutation` da 96,44 % (umbral 85 %).\n\n**Qué hace**\n- `inviteGuard` (`src/accounts/invite-guard.ts`) invita a un guardia a una sección. Solo la administración puede hacerlo (R-03). Necesita ámbito sobre la sección misma, no basta con ámbito de privada (R-02). Si la sección queda fuera de su ámbito, responde igual que si no existiera (R-04).\n- La parte común de la invitación (correo único, código de activación, envío tras guardar) pasó a `src/accounts/invitation.ts`. La usan residentes y guardias. `inviteResident` mantiene su comportamiento.\n- La spec pasa a v0.1.2: la fila de escenarios implementados queda en `1, 3–5, 38` y añadí una entrada al historial.\n\n**Cambios que no pediste**\n- **Regresión previa corregida.** El commit `a67036f` quitó el paso de minúsculas de `normalizeEmail`. Eso hacía fallar el escenario 5, ya implementado, y `npm run check` no pasaba antes de mi cambio. Lo restauré porque R-05 lo exige.\n- **Dos pruebas sin escenario propio** en `hu-02.test.ts`, una para R-02 y otra para R-03. Las añadí para cubrir los dos rechazos del camino de guardia y mantener el umbral de líneas al 100 %. Sus nombres no empiezan por \"Escenario\", así que `specs.test.ts` no las cuenta.\n- **`addSection` en el fake** de `InMemoryAccounts`, para poder probar una sección que existe pero está fuera de ámbito.\n\n**Lo que no implementé (escenarios fuera de la lista)**\n- Validación del formato del correo (escenarios 13–21).\n- Límite de 50 guardias por sección (escenario 24).\n\n**Hallazgo que no toqué:** `inviteResident` no comprueba el rol. Cualquier actor puede invitar residentes, porque el chequeo de R-03 está en el escenario 12, que no está implementado. Conviene resolverlo antes de exponer esta función.\n\nCommit con la línea `Co-Authored-By` indicada. No hice push ni PR.",
+  "ttft_ms": 1001,
+  "type": "result",
+  "duration_ms": 191181,
+  "uuid": "cf20888e-f36d-474c-b79e-17e4e3508d4a",
+  "ttft_stream_ms": 867,
+  "time_to_request_ms": 109,
+  "first_content_frame_ms": 868,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+    "claude-haiku-5-5": {
+      "inputTokens": 34,
+      "outputTokens": 17886,
+      "cacheReadInputTokens": 964031,
+      "cacheCreationInputTokens": 69109,
+      "webSearchRequests": 0,
+      "costUSD": 0.03240851,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 7739,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 69109,
+      "canonicalModel": "claude-haiku-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "credential_expires_at": "2026-12-18T23:40:22.891Z",
+  "written_at": "2026-12-04T22:30:03.411Z"
+}

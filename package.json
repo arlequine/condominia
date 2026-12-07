@@ -6,6 +6,7 @@
     "node": ">=24"
   },
   "scripts": {
+    "prepare": "git config core.hooksPath .githooks || true",
     "typecheck": "tsc",
     "test": "vitest run",
     "coverage": "vitest run --coverage",
@@ -21,6 +22,7 @@
     "vitest": "^5.1.1"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.17.0",
     "@modelcontextprotocol/sdk": "^1.32.2",
     "fast-xml-parser": "^5.12.1",
     "parse5": "^8.1.1",

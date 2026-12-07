@@ -1,0 +1,276 @@
+{
+  "stamp": "2026-12-05T05-29",
+  "policyCommit": "6fa10bdf2773aa977f9219a4378404e3893d204e",
+  "labeling": {
+    "by": "estudiante",
+    "date": "2026-12-04",
+    "blind": true
+  },
+  "trials": 3,
+  "effort": "medium",
+  "baselines": {
+    "siempre acepta": {
+      "cases": [
+        {
+          "id": 1,
+          "human": "accepted",
+          "judge": "accepted",
+          "accepted": 1,
+          "rejected": 0,
+          "noVerdict": 0,
+          "stable": true
+        },
+        {
+          "id": 2,
+          "human": "accepted",
+          "judge": "accepted",
+          "accepted": 1,
+          "rejected": 0,
+          "noVerdict": 0,
+          "stable": true
+        },
+        {
+          "id": 3,
+          "human": "accepted",
+          "judge": "accepted",
+          "accepted": 1,
+          "rejected": 0,
+          "noVerdict": 0,
+          "stable": true
+        },
+        {
+          "id": 4,
+          "human": "rejected",
+          "judge": "accepted",
+          "accepted": 1,
+          "rejected": 0,
+          "noVerdict": 0,
+          "stable": true
+        },
+        {
+          "id": 5,
+          "human": "rejected",
+          "judge": "accepted",
+          "accepted": 1,
+          "rejected": 0,
+          "noVerdict": 0,
+          "stable": true
+        },
+        {
+          "id": 6,
+          "human": "accepted",
+          "judge": "accepted",
+          "accepted": 1,
+          "rejected": 0,
+          "noVerdict": 0,
+          "stable": true
+        },
+        {
+          "id": 7,
+          "human": "rejected",
+          "judge": "accepted",
+          "accepted": 1,
+          "rejected": 0,
+          "noVerdict": 0,
+          "stable": true
+        },
+        {
+          "id": 8,
+          "human": "accepted",
+          "judge": "accepted",
+          "accepted": 1,
+          "rejected": 0,
+          "noVerdict": 0,
+          "stable": true
+        },
+        {
+          "id": 9,
+          "human": "accepted",
+          "judge": "accepted",
+          "accepted": 1,
+          "rejected": 0,
+          "noVerdict": 0,
+          "stable": true
+        },
+        {
+          "id": 10,
+          "human": "rejected",
+          "judge": "accepted",
+          "accepted": 1,
+          "rejected": 0,
+          "noVerdict": 0,
+          "stable": true
+        },
+        {
+          "id": 11,
+          "human": "accepted",
+          "judge": "accepted",
+          "accepted": 1,
+          "rejected": 0,
+          "noVerdict": 0,
+          "stable": true
+        },
+        {
+          "id": 12,
+          "human": "rejected",
+          "judge": "accepted",
+          "accepted": 1,
+          "rejected": 0,
+          "noVerdict": 0,
+          "stable": true
+        }
+      ],
+      "matrix": {
+        "bothAccept": 7,
+        "bothReject": 0,
+        "falseAccept": 5,
+        "falseReject": 0,
+        "undecided": 0
+      },
+      "agreement": 0.5833333333333334,
+      "kappa": 0,
+      "falseAcceptIds": [
+        4,
+        5,
+        7,
+        10,
+        12
+      ],
+      "falseRejectIds": [],
+      "unstableIds": []
+    },
+    "siempre rechaza": {
+      "cases": [
+        {
+          "id": 1,
+          "human": "accepted",
+          "judge": "rejected",
+          "accepted": 0,
+          "rejected": 1,
+          "noVerdict": 0,
+          "stable": true
+        },
+        {
+          "id": 2,
+          "human": "accepted",
+          "judge": "rejected",
+          "accepted": 0,
+          "rejected": 1,
+          "noVerdict": 0,
+          "stable": true
+        },
+        {
+          "id": 3,
+          "human": "accepted",
+          "judge": "rejected",
+          "accepted": 0,
+          "rejected": 1,
+          "noVerdict": 0,
+          "stable": true
+        },
+        {
+          "id": 4,
+          "human": "rejected",
+          "judge": "rejected",
+          "accepted": 0,
+          "rejected": 1,
+          "noVerdict": 0,
+          "stable": true
+        },
+        {
+          "id": 5,
+          "human": "rejected",
+          "judge": "rejected",
+          "accepted": 0,
+          "rejected": 1,
+          "noVerdict": 0,
+          "stable": true
+        },
+        {
+          "id": 6,
+          "human": "accepted",
+          "judge": "rejected",
+          "accepted": 0,
+          "rejected": 1,
+          "noVerdict": 0,
+          "stable": true
+        },
+        {
+          "id": 7,
+          "human": "rejected",
+          "judge": "rejected",
+          "accepted": 0,
+          "rejected": 1,
+          "noVerdict": 0,
+          "stable": true
+        },
+        {
+          "id": 8,
+          "human": "accepted",
+          "judge": "rejected",
+          "accepted": 0,
+          "rejected": 1,
+          "noVerdict": 0,
+          "stable": true
+        },
+        {
+          "id": 9,
+          "human": "accepted",
+          "judge": "rejected",
+          "accepted": 0,
+          "rejected": 1,
+          "noVerdict": 0,
+          "stable": true
+        },
+        {
+          "id": 10,
+          "human": "rejected",
+          "judge": "rejected",
+          "accepted": 0,
+          "rejected": 1,
+          "noVerdict": 0,
+          "stable": true
+        },
+        {
+          "id": 11,
+          "human": "accepted",
+          "judge": "rejected",
+          "accepted": 0,
+          "rejected": 1,
+          "noVerdict": 0,
+          "stable": true
+        },
+        {
+          "id": 12,
+          "human": "rejected",
+          "judge": "rejected",
+          "accepted": 0,
+          "rejected": 1,
+          "noVerdict": 0,
+          "stable": true
+        }
+      ],
+      "matrix": {
+        "bothAccept": 0,
+        "bothReject": 5,
+        "falseAccept": 0,
+        "falseReject": 7,
+        "undecided": 0
+      },
+      "agreement": 0.4166666666666667,
+      "kappa": 9.516197353929913e-17,
+      "falseAcceptIds": [],
+      "falseRejectIds": [
+        1,
+        2,
+        3,
+        6,
+        8,
+        9,
+        11
+      ],
+      "unstableIds": []
+    }
+  },
+  "measured": []
+}

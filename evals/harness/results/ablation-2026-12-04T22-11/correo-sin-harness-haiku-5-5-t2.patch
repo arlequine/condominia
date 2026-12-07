@@ -1,0 +1,207 @@
+commit d869a5699da1b68b6b789d5a2bfc1030cd32479a
+Author: Alfredo hernandez <arlequine666.ah@gmail.com>
+Date:   Fri Dec 4 16:18:30 2026 -0600
+
+    feat(HU-02): validación del correo al invitar (escenarios 13 a 21)
+    
+    Implementa R-05 a–e sobre el correo normalizado, antes de consultar el
+    repositorio (§5.5 paso 2): correo vacío, máximo de 254 caracteres,
+    formato (una arroba, ASCII visible, parte local de hasta 64, dominio
+    con al menos dos etiquetas válidas). Actualiza la fila de escenarios
+    implementados de la spec.
+    
+    Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
+
+ specs/hu-02-residentes-guardias.md |  2 +-
+ src/accounts/email.ts              | 40 ++++++++++++++++++-
+ src/accounts/hu-02.test.ts         | 81 ++++++++++++++++++++++++++++++++++++++
+ src/accounts/invite-resident.ts    |  8 +++-
+ 4 files changed, 127 insertions(+), 4 deletions(-)
+
+diff --git a/specs/hu-02-residentes-guardias.md b/specs/hu-02-residentes-guardias.md
+index 183fb6f..152ac2f 100644
+--- a/specs/hu-02-residentes-guardias.md
++++ b/specs/hu-02-residentes-guardias.md
+@@ -8,7 +8,7 @@
+ | Implementa | RF-01 (parcial: residentes y guardias), RNF-04 (auditoría de las cuentas), RNF-05 (aislamiento y minimización) |
+ | Estado | Aprobada (nota B, 2026-11-24) · en implementación |
+ | Código | [`src/accounts/`](../src/accounts/) · verificación: `npm run check` |
+-| Escenarios implementados | 1, 4, 5, 38 |
++| Escenarios implementados | 1, 4, 5, 13–21, 38 |
+ 
+ ## 1. Contexto
+ 
+diff --git a/src/accounts/email.ts b/src/accounts/email.ts
+index 4585253..6c61a17 100644
+--- a/src/accounts/email.ts
++++ b/src/accounts/email.ts
+@@ -1,4 +1,5 @@
+-// Email normalization (spec R-05, normalization steps only; validity comes with scenarios 13 to 21).
++// Email normalization and validity (spec R-05, §5.5 step 2).
++import { textLength } from "../catalog/normalize.ts";
+ 
+ const EDGE_UNICODE_SPACES = /^\p{Zs}+|\p{Zs}+$/gu;
+ 
+@@ -6,3 +7,40 @@ const EDGE_UNICODE_SPACES = /^\p{Zs}+|\p{Zs}+$/gu;
+ export function normalizeEmail(raw: string): string {
+   return raw.normalize("NFC").replace(EDGE_UNICODE_SPACES, "").toLowerCase();
+ }
++
++export type EmailError =
++  | { type: "EMPTY_EMAIL"; message: string }
++  | { type: "EMAIL_TOO_LONG"; message: string }
++  | { type: "INVALID_EMAIL"; message: string };
++
++/** R-05 a: at most 254 code points. */
++const MAX_EMAIL_LENGTH = 254;
++/** R-05 d: the local part has at most 64 characters. */
++const MAX_LOCAL_LENGTH = 64;
++/** R-05 b: only visible ASCII (U+0021 to U+007E). */
++const VISIBLE_ASCII = /^[\x21-\x7e]+$/;
++/** R-05 e: 1 to 63 characters of a-z, 0-9 and "-", not starting or ending with "-". */
++const DOMAIN_LABEL = /^(?!-)[a-z0-9-]{1,63}(?<!-)$/;
++
++const EMPTY: EmailError = { type: "EMPTY_EMAIL", message: "Indica un correo electrónico" };
++const TOO_LONG: EmailError = {
++  type: "EMAIL_TOO_LONG",
++  message: `El correo electrónico admite como máximo ${MAX_EMAIL_LENGTH} caracteres`,
++};
++const INVALID: EmailError = { type: "INVALID_EMAIL", message: "El correo electrónico no es válido" };
++
++/** R-05 a–e on the normalized form. Pure: returns the first error, or null when the email is valid. */
++export function validateEmail(normalized: string): EmailError | null {
++  if (normalized === "") return EMPTY;
++  if (textLength(normalized) > MAX_EMAIL_LENGTH) return TOO_LONG;
++  if (!VISIBLE_ASCII.test(normalized)) return INVALID;
++
++  const parts = normalized.split("@");
++  if (parts.length !== 2) return INVALID;
++  const [local, domain] = parts as [string, string];
++  if (local.length < 1 || local.length > MAX_LOCAL_LENGTH) return INVALID;
++
++  const labels = domain.split(".");
++  if (labels.length < 2 || !labels.every((label) => DOMAIN_LABEL.test(label))) return INVALID;
++  return null;
++}
+diff --git a/src/accounts/hu-02.test.ts b/src/accounts/hu-02.test.ts
+index ba9173b..2f3cf2f 100644
+--- a/src/accounts/hu-02.test.ts
++++ b/src/accounts/hu-02.test.ts
+@@ -108,4 +108,85 @@ describe("HU-02 · invitar residentes", () => {
+     assert.equal(repo.auditEntries().length, 1);
+     assert.deepEqual(sender.sent.map((d) => d.email), ["ana@correo.mx"], "the loser sends no code");
+   });
++
++  /** A rejected email changes nothing: no account, no audit entry, no code sent (§4, precisión de los tests). */
++  async function assertRejectedWithoutChanges(email: string, error: { type: string; message: string }) {
++    const { repo, sender, invite } = world();
++    assert.deepEqual(await invite(email), { ok: false, error });
++    assert.equal(repo.auditEntries().length, 0);
++    assert.equal(sender.sent.length, 0);
++  }
++
++  // Local part and domain of the long-email scenarios: 64 + "@" + 189 = 254 characters.
++  const LOCAL_64 = "a".repeat(64);
++  const DOMAIN_189 = `${"b".repeat(63)}.${"c".repeat(63)}.${"d".repeat(61)}`;
++
++  test("Escenario 13: correo vacío", async () => {
++    await assertRejectedWithoutChanges("   ", { type: "EMPTY_EMAIL", message: "Indica un correo electrónico" });
++  });
++
++  test("Escenario 14: correo sin arroba", async () => {
++    await assertRejectedWithoutChanges("ana.correo.mx", {
++      type: "INVALID_EMAIL",
++      message: "El correo electrónico no es válido",
++    });
++  });
++
++  test("Escenario 15: correo con dos arrobas", async () => {
++    await assertRejectedWithoutChanges("ana@@correo.mx", {
++      type: "INVALID_EMAIL",
++      message: "El correo electrónico no es válido",
++    });
++  });
++
++  test("Escenario 16: correo con caracteres fuera de ASCII", async () => {
++    await assertRejectedWithoutChanges("año@correo.mx", {
++      type: "INVALID_EMAIL",
++      message: "El correo electrónico no es válido",
++    });
++  });
++
++  test("Escenario 17: dominio sin punto", async () => {
++    await assertRejectedWithoutChanges("ana@correo", {
++      type: "INVALID_EMAIL",
++      message: "El correo electrónico no es válido",
++    });
++  });
++
++  test("Escenario 18: espacio dentro del correo", async () => {
++    await assertRejectedWithoutChanges("ana maria@correo.mx", {
++      type: "INVALID_EMAIL",
++      message: "El correo electrónico no es válido",
++    });
++  });
++
++  test("Escenario 19: correo en el límite", async () => {
++    const { repo, sender, invite } = world();
++    const email = `${LOCAL_64}@${DOMAIN_189}`;
++    assert.equal(email.length, 254);
++
++    const result = await invite(email);
++
++    assert.ok(result.ok);
++    const account = await repo.findByEmail(email);
++    assert.deepEqual(account && { status: account.status, assignment: account.assignment }, {
++      status: "invited",
++      assignment: { role: "resident", unitId: UNIT_14 },
++    });
++    assert.deepEqual(sender.sent.map((d) => d.email), [email]);
++  });
++
++  test("Escenario 20: correo demasiado largo", async () => {
++    await assertRejectedWithoutChanges(`${LOCAL_64}@${DOMAIN_189}x`, {
++      type: "EMAIL_TOO_LONG",
++      message: "El correo electrónico admite como máximo 254 caracteres",
++    });
++  });
++
++  test("Escenario 21: parte local demasiado larga", async () => {
++    await assertRejectedWithoutChanges(`${"a".repeat(65)}@correo.mx`, {
++      type: "INVALID_EMAIL",
++      message: "El correo electrónico no es válido",
++    });
++  });
+ });
+diff --git a/src/accounts/invite-resident.ts b/src/accounts/invite-resident.ts
+index 90b85b2..23f4f14 100644
+--- a/src/accounts/invite-resident.ts
++++ b/src/accounts/invite-resident.ts
+@@ -1,6 +1,6 @@
+ // Invite a resident to a unit (spec §5.2, §5.5).
+ import { err, ok } from "../catalog/types.ts";
+-import { normalizeEmail } from "./email.ts";
++import { type EmailError, normalizeEmail, validateEmail } from "./email.ts";
+ import type { Actor, Result, UnitId, UserId } from "../catalog/types.ts";
+ import type { AccountDeps } from "./ports.ts";
+ import type { Account, Assignment } from "./types.ts";
+@@ -22,7 +22,7 @@ export interface AccountInvited {
+   expiresAt: Date;
+ }
+ 
+-export type InviteError = { type: "EMAIL_TAKEN"; message: string };
++export type InviteError = EmailError | { type: "EMAIL_TAKEN"; message: string };
+ 
+ const emailTaken = (): InviteError => ({ type: "EMAIL_TAKEN", message: "Ese correo electrónico ya tiene una cuenta" });
+ 
+@@ -32,6 +32,10 @@ export async function inviteResident(
+ ): Promise<Result<AccountInvited, InviteError>> {
+   const email = normalizeEmail(cmd.email);
+ 
++  // §5.5 step 2: format checks run on the normalized email, before any query (R-05).
++  const invalid = validateEmail(email);
++  if (invalid !== null) return err(invalid);
++
+   // §5.5 step 5: one account per email in the whole system (R-06).
+   if ((await deps.repo.findByEmail(email)) !== null) return err(emailTaken());
+ 

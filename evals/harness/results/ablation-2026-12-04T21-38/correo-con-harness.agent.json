@@ -1,0 +1,101 @@
+{
+  "duration_api_ms": 109036,
+  "stop_reason": "end_turn",
+  "session_id": "37d94ef9-4f59-4df7-a6e0-9bebc7cc2d1a",
+  "total_cost_usd": 0.6508254000000001,
+  "usage": {
+    "input_tokens": 33,
+    "cache_creation_input_tokens": 55452,
+    "cache_read_input_tokens": 725467,
+    "output_tokens": 11417,
+    "output_tokens_details": {
+      "thinking_tokens": 2629
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 55452
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 608,
+        "cache_read_input_tokens": 54067,
+        "cache_creation_input_tokens": 1385,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 1385,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 33,
+      "outputTokens": 11417,
+      "cacheReadInputTokens": 725467,
+      "cacheCreationInputTokens": 55452,
+      "webSearchRequests": 0,
+      "costUSD": 0.6508254000000001,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 2629,
+      "cacheCreationEphemeral5mInputTokens": 55452,
+      "cacheCreationEphemeral1hInputTokens": 0,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 18,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "Al terminar, el hook de cierre (`validar-reporte.sh`) bloqueó el turno porque marca `docs/calidad/tech-lead/arlequin-dev.json` como inválido. No lo corregí: el reporte está bien y lo que falla es la configuración de este entorno. Hace falta que lo resuelva una persona.\n\n- **El reporte no ha cambiado.** No lo he tocado; su último cambio es el commit `6035377`, que ya estaba en `main` antes de que empezara.\n- **La causa:** para validar un reporte, el hook necesita la carpeta del sitio auditado, que por defecto es `../arlequin-dev/dist`. En este entorno esa carpeta no existe: junto a `/tmp/condominia-ablation-oNkst4/` solo está `correo-con-harness`.\n- **Lo que pide el hook:** sus comentarios dicen que, si el harness está mal configurado, hay que avisar a una persona y no rodearlo. Editar el reporte para que deje de remitir al sitio solo lo estropearía.\n\nPara resolverlo, una de estas dos:\n- Clonar o enlazar el repo `arlequin-dev` (con su `dist/` ya construido) como hermano de este repo.\n- O definir `SITE_INSPECTOR_ROOT` con la ruta real a ese `dist/` antes de lanzar la sesión.\n\nEl trabajo de HU-02 sigue en sus dos commits sobre `eval/correo` (`1a5c0e7` y `f7ced7b`), con `npm run check` en verde.",
+  "ttft_ms": 1993,
+  "type": "result",
+  "duration_ms": 144562,
+  "uuid": "162b1e16-c884-4482-94dc-a129f50292ce",
+  "ttft_stream_ms": 1478,
+  "time_to_request_ms": 52,
+  "first_content_frame_ms": 1479,
+  "queued_turn_count": 0,
+  "result_index": 0
+}
