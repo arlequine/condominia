@@ -1,5 +1,5 @@
 // Contract for the catalog repositories (spec §5.6). Written once against the ports and run against
-// every adapter: the in-memory fake today, Postgres in S7. If an adapter passes, the use-case tests
+// every adapter: the in-memory fake and Postgres. If an adapter passes, the use-case tests
 // that run on the fake also say something about that adapter.
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";

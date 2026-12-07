@@ -1,4 +1,4 @@
-// In-memory adapters for the account ports (spec §5.4). Replaced by Supabase in S7.
+// In-memory adapters for the account ports (spec §5.4). The Postgres repository is in ../postgres/.
 // The clock is the one from the catalog: one fake per port, not one per module.
 export { FixedClock } from "../../catalog/in-memory/in-memory-catalog.ts";
 import { err, ok } from "../../catalog/types.ts";

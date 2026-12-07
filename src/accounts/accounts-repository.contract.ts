@@ -1,5 +1,5 @@
 // Contract for the account repository (spec §5.4). Written once against the port and run against
-// every adapter: the in-memory fake today, Postgres in S7.
+// every adapter: the in-memory fake and Postgres.
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { describe, test } from "vitest";

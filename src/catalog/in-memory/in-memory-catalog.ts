@@ -1,4 +1,4 @@
-// In-memory adapters for the ports (spec §5.6). Used to verify the spec in S3; replaced by Supabase in S7.
+// In-memory adapters for the ports (spec §5.6). The Postgres ones are in ../postgres/.
 import type { Clock, IdGenerator, SubdivisionRepository, UnitRepository } from "../ports.ts";
 import { err, ok } from "../types.ts";
 import type {

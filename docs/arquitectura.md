@@ -34,7 +34,7 @@ flowchart LR
     direction TB
     imc["InMemoryCatalog"]
     ima["InMemoryAccounts<br/>FakeActivationCodes<br/>RecordingSender"]
-    pg["Postgres / Supabase<br/>(S7)"]:::later
+    pg["PostgresCatalog<br/>PostgresAccounts"]
   end
 
   pc -. implementa .- imc
@@ -42,7 +42,6 @@ flowchart LR
   pc -. implementa .- pg
   pa -. implementa .- pg
 
-  classDef later stroke-dasharray: 5 5
 ```
 
 `inviteResident` normaliza el correo, rechaza los correos que ya tienen cuenta y solo envía el código después de guardar (escenarios 1, 4, 5 y 38 de HU-02). Todavía no comprueba rol, ámbito ni formato del correo: ningún escenario implementado lo pide aún (escenarios 8, 12 y 13 a 21). Cuando lo haga, reutilizará `canManageSubdivision` de `catalog`.
@@ -58,6 +57,8 @@ Supabase local ([ADR-0010](adr/0010-supabase-local.md)). El esquema se cambia so
 
 - **Cerrada por defecto:** todas las tablas tienen RLS y los usuarios de la app no tienen ningún privilegio hasta que una migración lo conceda.
 - **La normalización vive en el dominio:** la base guarda la forma normalizada y garantiza que no se repita.
+
+Los adaptadores están en `src/<módulo>/postgres/` y comparten `src/postgres/database.ts` ([ADR-0011](adr/0011-adaptadores-pg.md)). De las cuentas, solo el repositorio: los códigos y el envío de invitaciones siguen siendo dobles.
 
 ## Herramientas del harness (`tools/`)
 
@@ -115,7 +116,7 @@ flowchart LR
 ```mermaid
 flowchart TB
   e2e["E2E · Playwright<br/>(S8)"]:::later
-  int["Integración real · Postgres con RLS<br/>(S7)"]:::later
+  int["Integración · Postgres"]
   contract["Contrato · *.contract.ts<br/>el mismo comportamiento para cada adaptador"]
   acc["Aceptación · hu-NN.test.ts<br/>un test por escenario de la spec"]
   unit["Unidad · authorization, normalize"]
@@ -131,7 +132,8 @@ flowchart TB
 |---|---|---|
 | Unidad | `authorization.test.ts`, `normalize.test.ts` | Las funciones puras, sin el caso de uso que las tape |
 | Aceptación | `hu-01.test.ts`, `hu-02.test.ts` | Cada escenario implementado de la spec, con su mismo nombre |
-| Contrato | `catalog-repository.contract.ts`, `accounts-repository.contract.ts` | Que el doble se comporta como dice el puerto; en la S7, que Postgres también |
+| Contrato | `catalog-repository.contract.ts`, `accounts-repository.contract.ts` | Que el doble y Postgres se comportan como dice el puerto |
+| Integración | `src/**/*.integration.test.ts` | Los contratos contra Postgres y la concurrencia real: `npm run test:integration`. Necesita Supabase arrancado; todavía no corre en `npm run check` ni en la CI |
 | Base de datos | `supabase/tests/database/*.test.sql` | Las restricciones del esquema, con pgTAP: `npm run test:db`. Necesita Supabase arrancado; todavía no corre en `npm run check` ni en la CI |
 | Sincronía | `specs.test.ts` | Que specs y tests no se separan |
 

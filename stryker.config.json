@@ -7,6 +7,7 @@
     "!src/**/types.ts",
     "!src/**/ports.ts",
     "!src/**/*.contract.ts",
+    "!src/**/postgres/*.ts",
     "tools/**/*.ts",
     "!tools/**/*.test.ts",
     "!tools/**/test-support.ts",
