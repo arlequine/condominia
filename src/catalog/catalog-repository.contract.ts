@@ -2,6 +2,7 @@
 // every adapter: the in-memory fake today, Postgres in S7. If an adapter passes, the use-case tests
 // that run on the fake also say something about that adapter.
 import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
 import { describe, test } from "vitest";
 import type { SubdivisionRepository, UnitRepository } from "./ports.ts";
 import { err, ok } from "./types.ts";
@@ -25,24 +26,26 @@ export interface CatalogFixture {
   auditEntries(): Promise<AuditEntry[]>;
 }
 
-const RESIDENTIAL = "residential-1" as ResidentialId;
-const NORTE = "section-norte" as SectionId;
-const SUR = "section-sur" as SectionId;
+// UUIDs, because Postgres stores ids as such. The "ghost" ids are not UUIDs on purpose: an id comes from
+// outside, and a malformed one is simply not found.
+const id = <T extends string>() => randomUUID() as string as T;
+
+const RESIDENTIAL = id<ResidentialId>();
+const NORTE = id<SectionId>();
+const SUR = id<SectionId>();
+const ACTOR = id<UserId>();
 const AT = new Date("2026-11-24T10:00:00");
 
-let next = 0;
-const id = <T extends string>(prefix: string) => `${prefix}-contract-${++next}` as T;
-
 const subdivisionIn = (sectionId: SectionId, normalizedName: string): Subdivision => ({
-  id: id<SubdivisionId>("subdivision"),
+  id: id<SubdivisionId>(),
   sectionId,
   name: normalizedName,
   normalizedName,
 });
 
 const subdivisionAudit = (s: Subdivision): AuditEntry => ({
-  id: id<AuditEntryId>("audit"),
-  actorId: "user-contract" as UserId,
+  id: id<AuditEntryId>(),
+  actorId: ACTOR,
   occurredAt: AT,
   action: "SUBDIVISION_CREATED",
   subdivisionId: s.id,
@@ -51,11 +54,11 @@ const subdivisionAudit = (s: Subdivision): AuditEntry => ({
 });
 
 const unitsIn = (subdivisionId: SubdivisionId, labels: string[]): Unit[] =>
-  labels.map((label) => ({ id: id<UnitId>("unit"), subdivisionId, label, normalizedLabel: label }));
+  labels.map((label) => ({ id: id<UnitId>(), subdivisionId, label, normalizedLabel: label }));
 
 const batchAudit = (subdivisionId: SubdivisionId, units: Unit[]): AuditEntry => ({
-  id: id<AuditEntryId>("audit"),
-  actorId: "user-contract" as UserId,
+  id: id<AuditEntryId>(),
+  actorId: ACTOR,
   occurredAt: AT,
   action: "UNIT_BATCH_CREATED",
   subdivisionId,
@@ -82,6 +85,7 @@ export function describeCatalogRepositoryContract(adapter: string, makeFixture: 
     test("findSection returns null for an unknown section", async () => {
       const { repo } = await setUp();
       assert.equal(await repo.findSection("section-ghost" as SectionId), null);
+      assert.equal(await repo.findSection(id<SectionId>()), null);
     });
 
     test("findSection returns where the section sits", async () => {
@@ -129,6 +133,7 @@ export function describeCatalogRepositoryContract(adapter: string, makeFixture: 
     test("findSubdivision returns null for an unknown subdivision", async () => {
       const { repo } = await setUp();
       assert.equal(await repo.findSubdivision("subdivision-ghost" as SubdivisionId), null);
+      assert.equal(await repo.findSubdivision(id<SubdivisionId>()), null);
     });
 
     test("findSubdivision returns where the subdivision sits", async () => {
