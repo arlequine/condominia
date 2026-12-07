@@ -19,7 +19,7 @@ mkdir "$TMPDIR"
 # También es roja si hereda el entorno de git o no encuentra las dependencias.
 read -r -d '' check <<'JS'
 import { existsSync, readFileSync } from "node:fs";
-const leaked = ["GIT_DIR", "GIT_INDEX_FILE", "GIT_WORK_TREE", "GIT_PREFIX"].filter((v) => v in process.env);
+const leaked = Object.keys(process.env).filter((v) => v.startsWith("GIT_"));
 if (leaked.length > 0) { console.log("fuga de entorno: " + leaked); process.exit(1); }
 if (!existsSync("node_modules/dep")) { console.log("sin dependencias"); process.exit(1); }
 const read = (f) => (existsSync(f) ? readFileSync(f, "utf8").trim() : "");

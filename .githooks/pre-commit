@@ -23,8 +23,8 @@ trap 'rm -rf "$tmp"' EXIT
 git checkout-index --all --prefix="$tmp/" || exit 1
 
 # Desde aquí, sin él: con GIT_DIR o GIT_INDEX_FILE, los tests que crean repos
-# temporales trabajarían sobre este repo.
-unset $(git rev-parse --local-env-vars)
+# temporales trabajarían sobre este repo; con GIT_AUTHOR_NAME, firmarían con este autor.
+unset "${!GIT_@}"
 git init -q "$tmp" || exit 1 # check-green.sh exige un repo
 [[ -d "$repo/node_modules" ]] && ln -s "$repo/node_modules" "$tmp/node_modules"
 

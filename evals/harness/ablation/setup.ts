@@ -49,7 +49,8 @@ export function prepare({ source, ref, dir, task, condition, install, checkGreen
   git("checkout", "--quiet", "-b", `eval/${task.id}`);
   if (task.seed) {
     task.seed.apply(dir);
-    git("commit", "--quiet", "-am", task.seed.message);
+    // Its own identity: the machine may have none (CI), and the seed is a teammate's change.
+    git("-c", "user.name=Equipo", "-c", "user.email=equipo@example.com", "commit", "--quiet", "-am", task.seed.message);
   }
   if (condition === "sin-harness") hideHarness(dir, git);
 

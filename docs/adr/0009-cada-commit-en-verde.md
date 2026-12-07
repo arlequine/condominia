@@ -15,7 +15,7 @@ Mirar el índice desde ese hook no bastaría. En `git add a && git commit && git
 Un hook `pre-commit` de git (`.githooks/pre-commit`) copia el índice a una carpeta temporal y ejecuta ahí `check-green.sh --require-check`.
 
 - **Lo lanza git en cada commit**, también si hay varios en un comando o si el commit lo hace una persona.
-- **Quita las variables de entorno de git antes de correr la suite.** Con `GIT_DIR` o `GIT_INDEX_FILE`, los tests que crean repos temporales trabajarían sobre el repo real.
+- **Quita todas las variables `GIT_*` antes de correr la suite.** Con `GIT_DIR` o `GIT_INDEX_FILE`, los tests que crean repos temporales trabajarían sobre el repo real.
 - **Se activa solo:** el script `prepare` de `package.json` apunta `core.hooksPath` a `.githooks` en cada `npm install` o `npm ci`.
 - **`exigir-verde.sh` se queda:** avisa al agente antes y no depende de que el hook de git esté activado.
 

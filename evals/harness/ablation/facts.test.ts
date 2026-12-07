@@ -110,7 +110,7 @@ test("a seed is committed as a teammate's change, and the agent's work starts af
   };
   const { dir, start } = prepared("con-harness", seeded);
 
-  expect(run(dir, "log", "-1", "--format=%s")).toBe("fix: un cambio");
+  expect(run(dir, "log", "-1", "--format=%s %an")).toBe("fix: un cambio Equipo");
   expect(start.base).toBe(run(dir, "rev-parse", "HEAD"));
   expect(start.mainSha).not.toBe(start.base);
 });
