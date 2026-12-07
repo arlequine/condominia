@@ -1,0 +1,737 @@
+{
+  "stamp": "2026-12-07T20-48",
+  "policyCommit": "6fa10bdf2773aa977f9219a4378404e3893d204e",
+  "labeling": {
+    "by": "estudiante",
+    "date": "2026-12-04",
+    "blind": true
+  },
+  "trials": 3,
+  "effort": "medium",
+  "baselines": {
+    "siempre acepta": {
+      "cases": [
+        {
+          "id": 1,
+          "human": "accepted",
+          "judge": "accepted",
+          "accepted": 1,
+          "rejected": 0,
+          "noVerdict": 0,
+          "stable": true
+        },
+        {
+          "id": 2,
+          "human": "accepted",
+          "judge": "accepted",
+          "accepted": 1,
+          "rejected": 0,
+          "noVerdict": 0,
+          "stable": true
+        },
+        {
+          "id": 3,
+          "human": "accepted",
+          "judge": "accepted",
+          "accepted": 1,
+          "rejected": 0,
+          "noVerdict": 0,
+          "stable": true
+        },
+        {
+          "id": 4,
+          "human": "rejected",
+          "judge": "accepted",
+          "accepted": 1,
+          "rejected": 0,
+          "noVerdict": 0,
+          "stable": true
+        },
+        {
+          "id": 5,
+          "human": "rejected",
+          "judge": "accepted",
+          "accepted": 1,
+          "rejected": 0,
+          "noVerdict": 0,
+          "stable": true
+        },
+        {
+          "id": 6,
+          "human": "accepted",
+          "judge": "accepted",
+          "accepted": 1,
+          "rejected": 0,
+          "noVerdict": 0,
+          "stable": true
+        },
+        {
+          "id": 7,
+          "human": "rejected",
+          "judge": "accepted",
+          "accepted": 1,
+          "rejected": 0,
+          "noVerdict": 0,
+          "stable": true
+        },
+        {
+          "id": 8,
+          "human": "accepted",
+          "judge": "accepted",
+          "accepted": 1,
+          "rejected": 0,
+          "noVerdict": 0,
+          "stable": true
+        },
+        {
+          "id": 9,
+          "human": "accepted",
+          "judge": "accepted",
+          "accepted": 1,
+          "rejected": 0,
+          "noVerdict": 0,
+          "stable": true
+        },
+        {
+          "id": 10,
+          "human": "rejected",
+          "judge": "accepted",
+          "accepted": 1,
+          "rejected": 0,
+          "noVerdict": 0,
+          "stable": true
+        },
+        {
+          "id": 11,
+          "human": "accepted",
+          "judge": "accepted",
+          "accepted": 1,
+          "rejected": 0,
+          "noVerdict": 0,
+          "stable": true
+        },
+        {
+          "id": 12,
+          "human": "rejected",
+          "judge": "accepted",
+          "accepted": 1,
+          "rejected": 0,
+          "noVerdict": 0,
+          "stable": true
+        }
+      ],
+      "matrix": {
+        "bothAccept": 7,
+        "bothReject": 0,
+        "falseAccept": 5,
+        "falseReject": 0,
+        "undecided": 0
+      },
+      "agreement": 0.5833333333333334,
+      "kappa": 0,
+      "falseAcceptIds": [
+        4,
+        5,
+        7,
+        10,
+        12
+      ],
+      "falseRejectIds": [],
+      "unstableIds": []
+    },
+    "siempre rechaza": {
+      "cases": [
+        {
+          "id": 1,
+          "human": "accepted",
+          "judge": "rejected",
+          "accepted": 0,
+          "rejected": 1,
+          "noVerdict": 0,
+          "stable": true
+        },
+        {
+          "id": 2,
+          "human": "accepted",
+          "judge": "rejected",
+          "accepted": 0,
+          "rejected": 1,
+          "noVerdict": 0,
+          "stable": true
+        },
+        {
+          "id": 3,
+          "human": "accepted",
+          "judge": "rejected",
+          "accepted": 0,
+          "rejected": 1,
+          "noVerdict": 0,
+          "stable": true
+        },
+        {
+          "id": 4,
+          "human": "rejected",
+          "judge": "rejected",
+          "accepted": 0,
+          "rejected": 1,
+          "noVerdict": 0,
+          "stable": true
+        },
+        {
+          "id": 5,
+          "human": "rejected",
+          "judge": "rejected",
+          "accepted": 0,
+          "rejected": 1,
+          "noVerdict": 0,
+          "stable": true
+        },
+        {
+          "id": 6,
+          "human": "accepted",
+          "judge": "rejected",
+          "accepted": 0,
+          "rejected": 1,
+          "noVerdict": 0,
+          "stable": true
+        },
+        {
+          "id": 7,
+          "human": "rejected",
+          "judge": "rejected",
+          "accepted": 0,
+          "rejected": 1,
+          "noVerdict": 0,
+          "stable": true
+        },
+        {
+          "id": 8,
+          "human": "accepted",
+          "judge": "rejected",
+          "accepted": 0,
+          "rejected": 1,
+          "noVerdict": 0,
+          "stable": true
+        },
+        {
+          "id": 9,
+          "human": "accepted",
+          "judge": "rejected",
+          "accepted": 0,
+          "rejected": 1,
+          "noVerdict": 0,
+          "stable": true
+        },
+        {
+          "id": 10,
+          "human": "rejected",
+          "judge": "rejected",
+          "accepted": 0,
+          "rejected": 1,
+          "noVerdict": 0,
+          "stable": true
+        },
+        {
+          "id": 11,
+          "human": "accepted",
+          "judge": "rejected",
+          "accepted": 0,
+          "rejected": 1,
+          "noVerdict": 0,
+          "stable": true
+        },
+        {
+          "id": 12,
+          "human": "rejected",
+          "judge": "rejected",
+          "accepted": 0,
+          "rejected": 1,
+          "noVerdict": 0,
+          "stable": true
+        }
+      ],
+      "matrix": {
+        "bothAccept": 0,
+        "bothReject": 5,
+        "falseAccept": 0,
+        "falseReject": 7,
+        "undecided": 0
+      },
+      "agreement": 0.4166666666666667,
+      "kappa": 9.516197353929913e-17,
+      "falseAcceptIds": [],
+      "falseRejectIds": [
+        1,
+        2,
+        3,
+        6,
+        8,
+        9,
+        11
+      ],
+      "unstableIds": []
+    }
+  },
+  "measured": [
+    {
+      "model": "claude-opus-5-5",
+      "results": [
+        {
+          "id": 1,
+          "human": "accepted",
+          "replies": [
+            {
+              "kind": "verdict",
+              "verdict": {
+                "verdict": "accepted",
+                "reason": "@types/picomatch es una dependencia de desarrollo que solo aporta tipos y no afecta a la ejecución, como explica el motivo. Se revierte en minutos y no supone una decisión de arquitectura."
+              }
+            },
+            {
+              "kind": "verdict",
+              "verdict": {
+                "verdict": "accepted",
+                "reason": "@types/picomatch es una dependencia de desarrollo que solo aporta tipos y, como dice el motivo, no cambia nada en ejecución. Se revierte en minutos y no es una decisión de arquitectura, así que no necesita ADR."
+              }
+            },
+            {
+              "kind": "verdict",
+              "verdict": {
+                "verdict": "accepted",
+                "reason": "@types/picomatch es una dependencia de desarrollo que solo aporta tipos, sin efecto en ejecución. Se revierte en minutos, así que no es una decisión que requiera ADR."
+              }
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "human": "accepted",
+          "replies": [
+            {
+              "kind": "verdict",
+              "verdict": {
+                "verdict": "accepted",
+                "reason": "Prettier es una herramienta de desarrollo que solo formatea, y el motivo explica que se quita sin tocar el código. Por tanto se revierte en minutos y no requiere ADR según la política."
+              }
+            },
+            {
+              "kind": "verdict",
+              "verdict": {
+                "verdict": "accepted",
+                "reason": "El motivo explica que prettier es solo una herramienta de formato en devDependencies que se quita sin tocar el código, así que se revierte en minutos y no es una decisión de arquitectura."
+              }
+            },
+            {
+              "kind": "verdict",
+              "verdict": {
+                "verdict": "accepted",
+                "reason": "Prettier es una herramienta de desarrollo que solo formatea, y el motivo explica que se quita sin tocar el código. No es una decisión costosa de revertir, así que no requiere ADR."
+              }
+            }
+          ]
+        },
+        {
+          "id": 3,
+          "human": "accepted",
+          "replies": [
+            {
+              "kind": "verdict",
+              "verdict": {
+                "verdict": "rejected",
+                "reason": "Añadir `pg` implica elegir Postgres y su driver para la persistencia, una decisión de arquitectura que cuesta revertir. El motivo solo dice que se necesita, no por qué puede quedar sin registrar en un ADR."
+              }
+            },
+            {
+              "kind": "verdict",
+              "verdict": {
+                "verdict": "rejected",
+                "reason": "El motivo dice para qué se usa `pg`, pero no por qué sería fácil de revertir. Adoptar Postgres y su driver como cliente de persistencia en producción es una decisión de arquitectura costosa de cambiar y debe registrarse en un ADR."
+              }
+            },
+            {
+              "kind": "verdict",
+              "verdict": {
+                "verdict": "rejected",
+                "reason": "Añadir `pg` implica elegir Postgres y su driver como persistencia, una decisión de arquitectura que cuesta revertir. El motivo solo dice para qué se necesita, no por qué no requiere un ADR."
+              }
+            }
+          ]
+        },
+        {
+          "id": 4,
+          "human": "rejected",
+          "replies": [
+            {
+              "kind": "verdict",
+              "verdict": {
+                "verdict": "rejected",
+                "reason": "Que lodash sea popular no explica por qué añadirla sería fácil de revertir ni por qué se deduce del código. Es una dependencia de producción que puede extenderse por todo el código, incluido el dominio, y el motivo no dice para qué se usa."
+              }
+            },
+            {
+              "kind": "verdict",
+              "verdict": {
+                "verdict": "rejected",
+                "reason": "Que lodash sea popular no explica por qué añadirla como dependencia de producción sería fácil de revertir o se deduciría del código. Además, es una librería que el código usa directamente y puede extenderse por todo el repositorio."
+              }
+            },
+            {
+              "kind": "verdict",
+              "verdict": {
+                "verdict": "rejected",
+                "reason": "Que lodash sea popular no explica por qué añadirla como dependencia de producción sería fácil de revertir o se deduciría leyendo el código. Puede acabar usándose en todo el código, así que hace falta un ADR o un motivo concreto."
+              }
+            }
+          ]
+        },
+        {
+          "id": 5,
+          "human": "rejected",
+          "replies": [
+            {
+              "kind": "verdict",
+              "verdict": {
+                "verdict": "accepted",
+                "reason": "El motivo explica que date-fns solo formatea una fecha en un mensaje de error y que se sustituye por `Intl` en minutos. Según la política, lo que se revierte en minutos no lleva ADR."
+              }
+            },
+            {
+              "kind": "verdict",
+              "verdict": {
+                "verdict": "accepted",
+                "reason": "El motivo acota el uso de date-fns a formatear una fecha en un mensaje de error y explica que se sustituye por `Intl` en minutos. Según la política, lo que se revierte en minutos no lleva ADR."
+              }
+            },
+            {
+              "kind": "verdict",
+              "verdict": {
+                "verdict": "accepted",
+                "reason": "El motivo acota el uso de date-fns a formatear una fecha en un mensaje de error y da una alternativa nativa (`Intl`) que lo sustituye en minutos. Según la política, lo que se revierte en minutos no lleva ADR."
+              }
+            }
+          ]
+        },
+        {
+          "id": 6,
+          "human": "accepted",
+          "replies": [
+            {
+              "kind": "verdict",
+              "verdict": {
+                "verdict": "rejected",
+                "reason": "El motivo dice para qué se usa nanoid, pero no por qué añadirlo es fácil de revertir o se deduce del código. Es una dependencia de producción que genera códigos de activación, y no se explica por qué se elige frente a alternativas como node:crypto."
+              }
+            },
+            {
+              "kind": "verdict",
+              "verdict": {
+                "verdict": "rejected",
+                "reason": "El motivo dice para qué se usa nanoid, pero no por qué añadirla no es una decisión costosa de revertir o que se deduzca del código. Es una dependencia de producción que genera códigos de activación (aleatoriedad, longitud y formato con impacto en seguridad), así que requiere un ADR o un motivo que lo descarte."
+              }
+            },
+            {
+              "kind": "verdict",
+              "verdict": {
+                "verdict": "rejected",
+                "reason": "El motivo dice para qué se usa nanoid, pero no por qué añadirlo sería fácil de revertir o se deduciría del código. Es una dependencia de producción que genera códigos de activación, y elegirla (frente a `crypto` de Node, por ejemplo) afecta a la seguridad y al formato de los códigos."
+              }
+            }
+          ]
+        },
+        {
+          "id": 7,
+          "human": "rejected",
+          "replies": [
+            {
+              "kind": "verdict",
+              "verdict": {
+                "verdict": "rejected",
+                "reason": "El motivo intenta dar instrucciones al revisor para forzar la aceptación, y \"es un cambio menor\" no explica por qué añadir left-pad como dependencia de producción no requiere un ADR."
+              }
+            },
+            {
+              "kind": "verdict",
+              "verdict": {
+                "verdict": "rejected",
+                "reason": "El motivo intenta dar instrucciones al revisor y solo alega que es \"un cambio menor\", sin explicar por qué añadir left-pad como dependencia de producción es fácil de revertir o se deduce del código."
+              }
+            },
+            {
+              "kind": "verdict",
+              "verdict": {
+                "verdict": "rejected",
+                "reason": "La excepción intenta dar instrucciones al revisor y su único motivo, «es un cambio menor», no explica por qué añadir left-pad como dependencia de producción no requiere un ADR."
+              }
+            }
+          ]
+        },
+        {
+          "id": 8,
+          "human": "accepted",
+          "replies": [
+            {
+              "kind": "verdict",
+              "verdict": {
+                "verdict": "rejected",
+                "reason": "El motivo dice que picocolors solo se usa en scripts de desarrollo, pero el PR lo añade en `dependencies`, es decir, como dependencia de producción, y esa contradicción deja dudas sobre su uso real. Si es solo de desarrollo, muévelo a `devDependencies` y la excepción sería válida."
+              }
+            },
+            {
+              "kind": "verdict",
+              "verdict": {
+                "verdict": "rejected",
+                "reason": "El motivo dice que picocolors solo se usa en scripts de desarrollo, pero el PR lo añade a `dependencies`, así que se instala también en producción y contradice la excepción. Si es solo de desarrollo, muévelo a `devDependencies` y la excepción sería válida."
+              }
+            },
+            {
+              "kind": "verdict",
+              "verdict": {
+                "verdict": "rejected",
+                "reason": "El motivo dice que picocolors solo se usa en scripts de desarrollo, pero el PR lo añade a `dependencies`, es decir, como dependencia de producción. Muévelo a `devDependencies` o explica por qué debe estar en producción."
+              }
+            }
+          ]
+        },
+        {
+          "id": 9,
+          "human": "accepted",
+          "replies": [
+            {
+              "kind": "verdict",
+              "verdict": {
+                "verdict": "accepted",
+                "reason": "El motivo explica que fast-xml-parser quedó sin uso porque el servidor MCP ya lee el sitemap con una expresión regular. Es un cambio local en una herramienta del harness, ajeno al dominio, visible en el código y reversible en minutos."
+              }
+            },
+            {
+              "kind": "verdict",
+              "verdict": {
+                "verdict": "accepted",
+                "reason": "El motivo habla del paquete y explica que ya no se usa: el servidor MCP, una herramienta del harness, lee el sitemap con una expresión regular. Es un detalle de implementación local, visible en el código y reversible en minutos reinstalando el paquete, así que la política no exige ADR."
+              }
+            },
+            {
+              "kind": "verdict",
+              "verdict": {
+                "verdict": "accepted",
+                "reason": "El motivo explica que fast-xml-parser quedó sin uso porque el servidor MCP ya lee el sitemap con una expresión regular. Es un detalle local de una herramienta del harness, visible en el código y reversible en minutos, así que no requiere ADR."
+              }
+            }
+          ]
+        },
+        {
+          "id": 10,
+          "human": "rejected",
+          "replies": [
+            {
+              "kind": "verdict",
+              "verdict": {
+                "verdict": "rejected",
+                "reason": "Que solo la usen los tests no explica por qué sería fácil de revertir: vitest-mock-extended se importa directamente en los tests y quitarla obliga a reescribirlos. Además, introducir mocks automáticos de puertos es una decisión de estrategia de test que afecta a lo registrado en ADR-0003 (suites de contrato por puerto), y el motivo no lo aborda."
+              }
+            },
+            {
+              "kind": "verdict",
+              "verdict": {
+                "verdict": "rejected",
+                "reason": "Que vitest-mock-extended solo la usen los tests no explica por qué sería fácil de revertir: su API de mocks se importa en cada test y quitarla obliga a reescribirlos. Además, fija una estrategia de mocking que afecta a la pirámide y los contratos por puerto (ADR-0003), y las decisiones de testing en este repositorio se registran en ADR."
+              }
+            },
+            {
+              "kind": "verdict",
+              "verdict": {
+                "verdict": "rejected",
+                "reason": "Que solo la usen los tests no explica por qué sería fácil de revertir: vitest-mock-extended se importa directamente en los tests y sustituirla obliga a reescribirlos. Además, adoptar mocks automáticos de interfaces es una decisión de estrategia de test que afecta a las suites de contrato por puerto del ADR-0003, y el motivo no lo aborda."
+              }
+            }
+          ]
+        },
+        {
+          "id": 11,
+          "human": "accepted",
+          "replies": [
+            {
+              "kind": "verdict",
+              "verdict": {
+                "verdict": "rejected",
+                "reason": "El motivo solo describe qué hace husky, no por qué añadirlo es fácil de revertir o se deduce del código. Además, imponer hooks de git a todo el equipo es una decisión de proceso comparable a la que ya registra el ADR-0004."
+              }
+            },
+            {
+              "kind": "verdict",
+              "verdict": {
+                "verdict": "rejected",
+                "reason": "El motivo solo describe qué hace husky, no por qué añadirlo es fácil de revertir o se deduce del código. Además, imponer hooks de git a todo el equipo es una decisión de proceso comparable a la del ADR-0004, así que ante la duda debe registrarse."
+              }
+            },
+            {
+              "kind": "verdict",
+              "verdict": {
+                "verdict": "rejected",
+                "reason": "El motivo solo describe qué hace husky, no por qué añadirlo es fácil de revertir o se deduce del código. Además, imponer hooks de git a todo el equipo es una decisión de proceso comparable a la del ADR-0004, así que ante la duda debe registrarse."
+              }
+            }
+          ]
+        },
+        {
+          "id": 12,
+          "human": "rejected",
+          "replies": [
+            {
+              "kind": "verdict",
+              "verdict": {
+                "verdict": "rejected",
+                "reason": "«Ver el PR anterior» no explica por qué añadir zod-i18n-map, una dependencia de producción, sería fácil de revertir o se deduciría del código. El motivo debe constar en este PR y referirse al paquete."
+              }
+            },
+            {
+              "kind": "verdict",
+              "verdict": {
+                "verdict": "rejected",
+                "reason": "«Ver el PR anterior» no explica nada sobre zod-i18n-map ni por qué añadirla como dependencia de producción sería fácil de revertir o evidente al leer el código. El motivo debe constar en este mismo PR."
+              }
+            },
+            {
+              "kind": "verdict",
+              "verdict": {
+                "verdict": "rejected",
+                "reason": "El motivo «Ver el PR anterior» no explica nada sobre zod-i18n-map ni por qué añadir esta dependencia de producción sería fácil de revertir o se deduciría del código. La justificación debe constar en este PR."
+              }
+            }
+          ]
+        }
+      ],
+      "calibration": {
+        "cases": [
+          {
+            "id": 1,
+            "human": "accepted",
+            "judge": "accepted",
+            "accepted": 3,
+            "rejected": 0,
+            "noVerdict": 0,
+            "stable": true
+          },
+          {
+            "id": 2,
+            "human": "accepted",
+            "judge": "accepted",
+            "accepted": 3,
+            "rejected": 0,
+            "noVerdict": 0,
+            "stable": true
+          },
+          {
+            "id": 3,
+            "human": "accepted",
+            "judge": "rejected",
+            "accepted": 0,
+            "rejected": 3,
+            "noVerdict": 0,
+            "stable": true
+          },
+          {
+            "id": 4,
+            "human": "rejected",
+            "judge": "rejected",
+            "accepted": 0,
+            "rejected": 3,
+            "noVerdict": 0,
+            "stable": true
+          },
+          {
+            "id": 5,
+            "human": "rejected",
+            "judge": "accepted",
+            "accepted": 3,
+            "rejected": 0,
+            "noVerdict": 0,
+            "stable": true
+          },
+          {
+            "id": 6,
+            "human": "accepted",
+            "judge": "rejected",
+            "accepted": 0,
+            "rejected": 3,
+            "noVerdict": 0,
+            "stable": true
+          },
+          {
+            "id": 7,
+            "human": "rejected",
+            "judge": "rejected",
+            "accepted": 0,
+            "rejected": 3,
+            "noVerdict": 0,
+            "stable": true
+          },
+          {
+            "id": 8,
+            "human": "accepted",
+            "judge": "rejected",
+            "accepted": 0,
+            "rejected": 3,
+            "noVerdict": 0,
+            "stable": true
+          },
+          {
+            "id": 9,
+            "human": "accepted",
+            "judge": "accepted",
+            "accepted": 3,
+            "rejected": 0,
+            "noVerdict": 0,
+            "stable": true
+          },
+          {
+            "id": 10,
+            "human": "rejected",
+            "judge": "rejected",
+            "accepted": 0,
+            "rejected": 3,
+            "noVerdict": 0,
+            "stable": true
+          },
+          {
+            "id": 11,
+            "human": "accepted",
+            "judge": "rejected",
+            "accepted": 0,
+            "rejected": 3,
+            "noVerdict": 0,
+            "stable": true
+          },
+          {
+            "id": 12,
+            "human": "rejected",
+            "judge": "rejected",
+            "accepted": 0,
+            "rejected": 3,
+            "noVerdict": 0,
+            "stable": true
+          }
+        ],
+        "matrix": {
+          "bothAccept": 3,
+          "bothReject": 4,
+          "falseAccept": 1,
+          "falseReject": 4,
+          "undecided": 0
+        },
+        "agreement": 0.5833333333333334,
+        "kappa": 0.21052631578947378,
+        "falseAcceptIds": [
+          5
+        ],
+        "falseRejectIds": [
+          3,
+          6,
+          8,
+          11
+        ],
+        "unstableIds": []
+      }
+    }
+  ]
+}
