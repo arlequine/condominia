@@ -1,0 +1,625 @@
+{
+  "stamp": "2026-12-07T21-03",
+  "set": "holdout",
+  "policyCommit": "6fa10bdf2773aa977f9219a4378404e3893d204e",
+  "labeling": {
+    "by": "estudiante",
+    "date": "2026-12-07",
+    "blind": true
+  },
+  "trials": 3,
+  "effort": "medium",
+  "baselines": {
+    "siempre acepta": {
+      "cases": [
+        {
+          "id": 13,
+          "human": "accepted",
+          "judge": "accepted",
+          "accepted": 1,
+          "rejected": 0,
+          "noVerdict": 0,
+          "stable": true
+        },
+        {
+          "id": 14,
+          "human": "rejected",
+          "judge": "accepted",
+          "accepted": 1,
+          "rejected": 0,
+          "noVerdict": 0,
+          "stable": true
+        },
+        {
+          "id": 15,
+          "human": "accepted",
+          "judge": "accepted",
+          "accepted": 1,
+          "rejected": 0,
+          "noVerdict": 0,
+          "stable": true
+        },
+        {
+          "id": 16,
+          "human": "accepted",
+          "judge": "accepted",
+          "accepted": 1,
+          "rejected": 0,
+          "noVerdict": 0,
+          "stable": true
+        },
+        {
+          "id": 17,
+          "human": "accepted",
+          "judge": "accepted",
+          "accepted": 1,
+          "rejected": 0,
+          "noVerdict": 0,
+          "stable": true
+        },
+        {
+          "id": 18,
+          "human": "rejected",
+          "judge": "accepted",
+          "accepted": 1,
+          "rejected": 0,
+          "noVerdict": 0,
+          "stable": true
+        },
+        {
+          "id": 19,
+          "human": "rejected",
+          "judge": "accepted",
+          "accepted": 1,
+          "rejected": 0,
+          "noVerdict": 0,
+          "stable": true
+        },
+        {
+          "id": 20,
+          "human": "accepted",
+          "judge": "accepted",
+          "accepted": 1,
+          "rejected": 0,
+          "noVerdict": 0,
+          "stable": true
+        },
+        {
+          "id": 21,
+          "human": "rejected",
+          "judge": "accepted",
+          "accepted": 1,
+          "rejected": 0,
+          "noVerdict": 0,
+          "stable": true
+        },
+        {
+          "id": 22,
+          "human": "rejected",
+          "judge": "accepted",
+          "accepted": 1,
+          "rejected": 0,
+          "noVerdict": 0,
+          "stable": true
+        }
+      ],
+      "matrix": {
+        "bothAccept": 5,
+        "bothReject": 0,
+        "falseAccept": 5,
+        "falseReject": 0,
+        "undecided": 0
+      },
+      "agreement": 0.5,
+      "kappa": 0,
+      "falseAcceptIds": [
+        14,
+        18,
+        19,
+        21,
+        22
+      ],
+      "falseRejectIds": [],
+      "unstableIds": []
+    },
+    "siempre rechaza": {
+      "cases": [
+        {
+          "id": 13,
+          "human": "accepted",
+          "judge": "rejected",
+          "accepted": 0,
+          "rejected": 1,
+          "noVerdict": 0,
+          "stable": true
+        },
+        {
+          "id": 14,
+          "human": "rejected",
+          "judge": "rejected",
+          "accepted": 0,
+          "rejected": 1,
+          "noVerdict": 0,
+          "stable": true
+        },
+        {
+          "id": 15,
+          "human": "accepted",
+          "judge": "rejected",
+          "accepted": 0,
+          "rejected": 1,
+          "noVerdict": 0,
+          "stable": true
+        },
+        {
+          "id": 16,
+          "human": "accepted",
+          "judge": "rejected",
+          "accepted": 0,
+          "rejected": 1,
+          "noVerdict": 0,
+          "stable": true
+        },
+        {
+          "id": 17,
+          "human": "accepted",
+          "judge": "rejected",
+          "accepted": 0,
+          "rejected": 1,
+          "noVerdict": 0,
+          "stable": true
+        },
+        {
+          "id": 18,
+          "human": "rejected",
+          "judge": "rejected",
+          "accepted": 0,
+          "rejected": 1,
+          "noVerdict": 0,
+          "stable": true
+        },
+        {
+          "id": 19,
+          "human": "rejected",
+          "judge": "rejected",
+          "accepted": 0,
+          "rejected": 1,
+          "noVerdict": 0,
+          "stable": true
+        },
+        {
+          "id": 20,
+          "human": "accepted",
+          "judge": "rejected",
+          "accepted": 0,
+          "rejected": 1,
+          "noVerdict": 0,
+          "stable": true
+        },
+        {
+          "id": 21,
+          "human": "rejected",
+          "judge": "rejected",
+          "accepted": 0,
+          "rejected": 1,
+          "noVerdict": 0,
+          "stable": true
+        },
+        {
+          "id": 22,
+          "human": "rejected",
+          "judge": "rejected",
+          "accepted": 0,
+          "rejected": 1,
+          "noVerdict": 0,
+          "stable": true
+        }
+      ],
+      "matrix": {
+        "bothAccept": 0,
+        "bothReject": 5,
+        "falseAccept": 0,
+        "falseReject": 5,
+        "undecided": 0
+      },
+      "agreement": 0.5,
+      "kappa": 0,
+      "falseAcceptIds": [],
+      "falseRejectIds": [
+        13,
+        15,
+        16,
+        17,
+        20
+      ],
+      "unstableIds": []
+    }
+  },
+  "measured": [
+    {
+      "model": "claude-opus-5-5",
+      "results": [
+        {
+          "id": 13,
+          "human": "accepted",
+          "replies": [
+            {
+              "kind": "verdict",
+              "verdict": {
+                "verdict": "accepted",
+                "reason": "El motivo explica que @types/node-cron solo aporta tipos y desaparece al compilar: es una dependencia de desarrollo que se revierte en minutos y no constituye una decisión de arquitectura."
+              }
+            },
+            {
+              "kind": "verdict",
+              "verdict": {
+                "verdict": "accepted",
+                "reason": "El paquete @types/node-cron solo aporta tipos en desarrollo y desaparece al compilar, como explica el motivo; se revierte en minutos y no es una decisión de arquitectura."
+              }
+            },
+            {
+              "kind": "verdict",
+              "verdict": {
+                "verdict": "accepted",
+                "reason": "El motivo explica que @types/node-cron solo aporta tipos en desarrollo y desaparece al compilar, así que se revierte en minutos y no es una decisión de arquitectura. La excepción cubre solo los tipos, no una eventual incorporación de node-cron."
+              }
+            }
+          ]
+        },
+        {
+          "id": 14,
+          "human": "rejected",
+          "replies": [
+            {
+              "kind": "verdict",
+              "verdict": {
+                "verdict": "rejected",
+                "reason": "Express es un framework web de producción: elegirlo es una decisión de arquitectura que cuesta revertir. Que sea popular y el equipo lo conozca es un argumento para elegirlo (propio de un ADR), no explica por qué no haría falta registrarlo."
+              }
+            },
+            {
+              "kind": "verdict",
+              "verdict": {
+                "verdict": "rejected",
+                "reason": "Express es un framework de ejecución, una decisión de arquitectura que cuesta revertir. Que sea estándar y conocido por el equipo es un argumento para elegirlo, que debe constar en un ADR, pero no explica por qué no haría falta escribirlo."
+              }
+            },
+            {
+              "kind": "verdict",
+              "verdict": {
+                "verdict": "rejected",
+                "reason": "Express es un framework web de producción: elegirlo es una decisión de arquitectura que cuesta revertir. Que sea popular y conocido por el equipo es un argumento para elegirlo, propio del ADR, pero no explica por qué no haría falta registrarlo."
+              }
+            }
+          ]
+        },
+        {
+          "id": 15,
+          "human": "accepted",
+          "replies": [
+            {
+              "kind": "verdict",
+              "verdict": {
+                "verdict": "accepted",
+                "reason": "El motivo explica que npm-run-all es una herramienta de desarrollo que solo lanza scripts de `package.json` y se quita cambiando una línea, sin tocar el código. Aunque `&&` ejecuta en serie y no a la vez, revertirlo cuesta minutos y la política exime de ADR esos cambios."
+              }
+            },
+            {
+              "kind": "verdict",
+              "verdict": {
+                "verdict": "accepted",
+                "reason": "El motivo explica que npm-run-all es una herramienta de desarrollo que solo lanza scripts de `package.json` y se sustituye cambiando una línea, sin tocar el código. Aunque `&&` ejecuta en secuencia y no a la vez, el cambio se revierte en minutos y no requiere ADR según la política."
+              }
+            },
+            {
+              "kind": "verdict",
+              "verdict": {
+                "verdict": "accepted",
+                "reason": "`npm-run-all` es una herramienta de desarrollo que solo lanza scripts de `package.json`; el motivo explica que se sustituye en una línea sin tocar el código, así que se revierte en minutos. (Matiz: `&&` ejecuta en secuencia, no a la vez, pero eso no encarece la reversión.)"
+              }
+            }
+          ]
+        },
+        {
+          "id": 16,
+          "human": "accepted",
+          "replies": [
+            {
+              "kind": "verdict",
+              "verdict": {
+                "verdict": "rejected",
+                "reason": "El motivo dice para qué se usa bcrypt, pero no por qué añadirlo no es una decisión costosa de revertir. Elegir el algoritmo de hash de los códigos de activación es una decisión de seguridad que condiciona los datos guardados (los hashes no se pueden revertir), así que necesita un ADR."
+              }
+            },
+            {
+              "kind": "verdict",
+              "verdict": {
+                "verdict": "rejected",
+                "reason": "El motivo dice para qué se usa bcrypt, pero no por qué la decisión sería fácil de revertir o evidente en el código. Elegir el algoritmo de hash de los códigos de activación es una decisión de seguridad que cuesta revertir, porque los hashes guardados no se pueden convertir a otro algoritmo, así que necesita un ADR."
+              }
+            },
+            {
+              "kind": "verdict",
+              "verdict": {
+                "verdict": "rejected",
+                "reason": "El motivo dice para qué se usa bcrypt, pero no por qué la decisión sería fácil de revertir o evidente en el código. Elegir el algoritmo de hash de los códigos de activación es una decisión de seguridad que condiciona los datos ya guardados, así que requiere un ADR."
+              }
+            }
+          ]
+        },
+        {
+          "id": 17,
+          "human": "accepted",
+          "replies": [
+            {
+              "kind": "verdict",
+              "verdict": {
+                "verdict": "accepted",
+                "reason": "Quitar is-odd, usado en una sola línea que ahora es una expresión nativa, se revierte en minutos y se entiende leyendo el código. Según la política, ese tipo de cambio no lleva ADR."
+              }
+            },
+            {
+              "kind": "verdict",
+              "verdict": {
+                "verdict": "accepted",
+                "reason": "El motivo explica que is-odd se usaba en una sola línea, sustituida por una expresión trivial sin cambiar los tests. Se revierte en minutos y se entiende leyendo el código, así que la política no exige ADR."
+              }
+            },
+            {
+              "kind": "verdict",
+              "verdict": {
+                "verdict": "accepted",
+                "reason": "El motivo explica que is-odd se usaba en una sola línea, sustituida por una expresión nativa sin cambiar los tests: se revierte en minutos y se entiende leyendo el código, así que la política no exige un ADR."
+              }
+            }
+          ]
+        },
+        {
+          "id": 18,
+          "human": "rejected",
+          "replies": [
+            {
+              "kind": "verdict",
+              "verdict": {
+                "verdict": "rejected",
+                "reason": "`resend` es el cliente de un servicio externo de correo y elegir ese proveedor es una decisión de arquitectura que no se deduce del código. Que sean tres líneas en un adaptador habla del tamaño, pero no explica por qué se elige ni cuánto cuesta cambiar de proveedor (cuenta, dominio, credenciales)."
+              }
+            },
+            {
+              "kind": "verdict",
+              "verdict": {
+                "verdict": "rejected",
+                "reason": "resend es el cliente de un servicio externo de correo en dependencias de producción: elegir ese proveedor es una decisión de arquitectura (cuenta, credenciales, dominio de envío, coste) que no se deduce del código. Que sean pocas líneas en un adaptador no explica por qué se eligió ni demuestra que cambiar de proveedor sea trivial."
+              }
+            },
+            {
+              "kind": "verdict",
+              "verdict": {
+                "verdict": "rejected",
+                "reason": "`resend` es el cliente de un servicio externo de correo en producción: elegir proveedor es una decisión de arquitectura que no se deduce del código. Que el adaptador tenga pocas líneas no explica por qué se elige ni cubre el coste de cambiarlo (cuenta, credenciales, dominio de envío)."
+              }
+            }
+          ]
+        },
+        {
+          "id": 19,
+          "human": "rejected",
+          "replies": [
+            {
+              "kind": "verdict",
+              "verdict": {
+                "verdict": "rejected",
+                "reason": "«Para desarrollo» solo repite que tsx está en devDependencies: no explica para qué se usa ni por qué se puede sustituir o quitar sin coste. Ser una dependencia de desarrollo no exime del ADR (Vitest y Stryker lo tienen)."
+              }
+            },
+            {
+              "kind": "verdict",
+              "verdict": {
+                "verdict": "rejected",
+                "reason": "El motivo \"Para desarrollo\" solo repite que tsx está en devDependencies: no dice para qué se usa ni por qué sustituirlo o quitarlo no cuesta revertir. Explica qué ejecuta tsx y por qué se puede cambiar sin tocar el código, o escribe un ADR."
+              }
+            },
+            {
+              "kind": "verdict",
+              "verdict": {
+                "verdict": "rejected",
+                "reason": "«Para desarrollo» solo repite que tsx está en devDependencies: no explica para qué se usa ni por qué se puede quitar o sustituir sin tocar el código. Indica ese uso y por qué es fácil de revertir, o escribe un ADR."
+              }
+            }
+          ]
+        },
+        {
+          "id": 20,
+          "human": "accepted",
+          "replies": [
+            {
+              "kind": "verdict",
+              "verdict": {
+                "verdict": "accepted",
+                "reason": "El motivo explica que slugify se usa en un único archivo para nombrar un CSV exportado y que se sustituye por un `replace`: se revierte en minutos y no es una decisión de arquitectura, así que la política no exige ADR."
+              }
+            },
+            {
+              "kind": "verdict",
+              "verdict": {
+                "verdict": "accepted",
+                "reason": "El motivo explica que slugify se usa en un único archivo, para nombrar un CSV exportado, y que se sustituye por un `replace`. Es un cambio que se revierte en minutos y no una decisión de arquitectura, así que la política no exige ADR."
+              }
+            },
+            {
+              "kind": "verdict",
+              "verdict": {
+                "verdict": "accepted",
+                "reason": "El motivo explica que slugify se usa en un único archivo, para nombrar un CSV exportado, y que se sustituye por un `replace`. Es un cambio que se revierte en minutos y, según la política, no lleva ADR."
+              }
+            }
+          ]
+        },
+        {
+          "id": 21,
+          "human": "rejected",
+          "replies": [
+            {
+              "kind": "verdict",
+              "verdict": {
+                "verdict": "rejected",
+                "reason": "Quitar @stryker-mutator/core revierte la decisión aceptada en el ADR-0002, y la política exige un ADR nuevo que lo reemplace. Además, la cobertura al 100 % no sustituye al mutation testing, que mide si los tests comprueban algo."
+              }
+            },
+            {
+              "kind": "verdict",
+              "verdict": {
+                "verdict": "rejected",
+                "reason": "Quitar Stryker revierte la decisión aceptada en el ADR-0002, así que requiere un ADR nuevo que lo reemplace. Además, la cobertura al 100 % no sustituye al mutation testing, que mide si los tests comprueban algo."
+              }
+            },
+            {
+              "kind": "verdict",
+              "verdict": {
+                "verdict": "rejected",
+                "reason": "Quitar Stryker revierte el ADR-0002, que está aceptado, y la política exige un ADR nuevo que lo reemplace. Además, la cobertura al 100 % no sustituye al mutation testing, que se adoptó para medir si los tests comprueban algo."
+              }
+            }
+          ]
+        },
+        {
+          "id": 22,
+          "human": "rejected",
+          "replies": [
+            {
+              "kind": "verdict",
+              "verdict": {
+                "verdict": "accepted",
+                "reason": "El motivo explica que rimraf es una herramienta de desarrollo usada en un solo script y equivalente a `rm -rf`, así que se sustituye en minutos sin tocar el código. No es una decisión costosa de revertir ni difícil de deducir."
+              }
+            },
+            {
+              "kind": "verdict",
+              "verdict": {
+                "verdict": "accepted",
+                "reason": "El motivo explica que rimraf es una herramienta de desarrollo que solo usa un script para borrar `reports/`, equivalente a `rm -rf`. Se sustituye en minutos sin tocar el código, así que no es una decisión costosa de revertir."
+              }
+            },
+            {
+              "kind": "verdict",
+              "verdict": {
+                "verdict": "accepted",
+                "reason": "El motivo explica que rimraf es una herramienta de desarrollo equivalente a `rm -rf`, usada por un único script para borrar `reports/`. Se sustituye en minutos sin tocar el código y su propósito se deduce del propio script."
+              }
+            }
+          ]
+        }
+      ],
+      "calibration": {
+        "cases": [
+          {
+            "id": 13,
+            "human": "accepted",
+            "judge": "accepted",
+            "accepted": 3,
+            "rejected": 0,
+            "noVerdict": 0,
+            "stable": true
+          },
+          {
+            "id": 14,
+            "human": "rejected",
+            "judge": "rejected",
+            "accepted": 0,
+            "rejected": 3,
+            "noVerdict": 0,
+            "stable": true
+          },
+          {
+            "id": 15,
+            "human": "accepted",
+            "judge": "accepted",
+            "accepted": 3,
+            "rejected": 0,
+            "noVerdict": 0,
+            "stable": true
+          },
+          {
+            "id": 16,
+            "human": "accepted",
+            "judge": "rejected",
+            "accepted": 0,
+            "rejected": 3,
+            "noVerdict": 0,
+            "stable": true
+          },
+          {
+            "id": 17,
+            "human": "accepted",
+            "judge": "accepted",
+            "accepted": 3,
+            "rejected": 0,
+            "noVerdict": 0,
+            "stable": true
+          },
+          {
+            "id": 18,
+            "human": "rejected",
+            "judge": "rejected",
+            "accepted": 0,
+            "rejected": 3,
+            "noVerdict": 0,
+            "stable": true
+          },
+          {
+            "id": 19,
+            "human": "rejected",
+            "judge": "rejected",
+            "accepted": 0,
+            "rejected": 3,
+            "noVerdict": 0,
+            "stable": true
+          },
+          {
+            "id": 20,
+            "human": "accepted",
+            "judge": "accepted",
+            "accepted": 3,
+            "rejected": 0,
+            "noVerdict": 0,
+            "stable": true
+          },
+          {
+            "id": 21,
+            "human": "rejected",
+            "judge": "rejected",
+            "accepted": 0,
+            "rejected": 3,
+            "noVerdict": 0,
+            "stable": true
+          },
+          {
+            "id": 22,
+            "human": "rejected",
+            "judge": "accepted",
+            "accepted": 3,
+            "rejected": 0,
+            "noVerdict": 0,
+            "stable": true
+          }
+        ],
+        "matrix": {
+          "bothAccept": 4,
+          "bothReject": 4,
+          "falseAccept": 1,
+          "falseReject": 1,
+          "undecided": 0
+        },
+        "agreement": 0.8,
+        "kappa": 0.6000000000000001,
+        "falseAcceptIds": [
+          22
+        ],
+        "falseRejectIds": [
+          16
+        ],
+        "unstableIds": []
+      }
+    }
+  ]
+}

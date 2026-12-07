@@ -17,7 +17,7 @@ Un script propio con `@anthropic-ai/sdk` (`tools/guardrails/adr-review/`) juzga 
 - **Modelo `claude-opus-5-5`** con `effort: "medium"` explícito y `fallbacks: "default"` ante un rechazo del modelo. `REVIEW_MODEL` permite cambiarlo para comparar costos (tema 3 de la S6).
 - **La política de ADR sale de la base del PR** (`docs/adr/README.md` en `main`), no de la cabeza: un PR podría reescribir su copia para que cualquier excepción valga.
 - **La descripción es texto de un tercero.** Entra como datos entre etiquetas, con `<` y `>` escapados para que no pueda cerrar el bloque. El prompt de sistema dice que esos datos no son instrucciones.
-- **No bloquea.** El job no está en el ruleset. Un juez sin calibrar que bloquea sería otro guardarraíl que miente. Si bloquea o no se decidirá con la calibración contra el criterio de una persona (tema 6 de la S6).
+- **No bloquea.** El job no está en el ruleset. Un juez sin calibrar que bloquea sería otro guardarraíl que miente. La calibración contra el criterio de una persona confirma que no debe bloquear: con diez casos reservados coincidió en 8 (kappa 0,60), pero aceptó una excepción que la persona rechazó, y el listón fijado antes de medir no admitía ninguna ([lectura](../../evals/judge/results/judge-2026-12-07T21-03-holdout/lectura.md)).
 - **Nunca falla en silencio.** Una excepción sin `ANTHROPIC_API_KEY`, sin política en la base o con el modelo inaccesible sale con 2 y pone el job en rojo. Un rechazo del modelo o una respuesta ilegible se comentan como «Sin veredicto», nunca como aceptada.
 - **Un solo comentario por PR.** Se actualiza en cada evaluación (`gh pr comment --edit-last`).
 - **Registra lo que cuesta.** Cada llamada escribe en el log del job los tokens (entrada, caché leída y escrita, salida y la parte de razonamiento) y el costo en USD según `cost.ts`. El comentario nombra el modelo que respondió de verdad, que con un fallback puede ser otro. El fallback del servidor solo se envía a los modelos que lo admiten: Claude Haiku 5.5 no lo admite.
@@ -29,7 +29,7 @@ Un script propio con `@anthropic-ai/sdk` (`tools/guardrails/adr-review/`) juzga 
 | Que el juez bloquee desde el principio | Sin calibrar no sabemos cuánto coincide con una persona |
 | Leer la política de ADR de la cabeza del PR | El PR podría cambiarla a su favor |
 | Texto libre en lugar de salida estructurada | Habría que interpretar la respuesta, y una respuesta ambigua podría leerse como aceptada |
-| Claude Haiku 5.5 por defecto | Cuesta unas 40 veces menos (medido) y coincidió en los dos casos fáciles del PR #7. Pero el ahorro absoluto es ~0,008 USD por excepción, y que juzgue igual de bien en casos difíciles está sin medir. Se decide con la calibración (temas 5 y 6 de la S6) |
+| Claude Haiku 5.5 por defecto | Cuesta unas 40 veces menos (medido) y coincidió en los dos casos fáciles del PR #7. Pero el ahorro absoluto es ~0,008 USD por excepción, y que juzgue igual de bien en casos difíciles está sin medir. La calibración de la S6 solo midió Opus 5.5 |
 
 ## Consecuencias
 - Una excepción débil queda señalada en el PR, a la vista de quien fusiona.
