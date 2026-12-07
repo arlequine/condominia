@@ -25,6 +25,8 @@ export const runClaude: RunCli = (args, input, cwd) => {
 };
 
 export function cliArgs(system: string, model: string, effort: string): string[] {
+  // Claude Code's validator does not know the draft zod names in $schema and rejects it.
+  const { $schema: _draft, ...schema } = z.toJSONSchema(verdictSchema);
   return [
     "-p",
     "--model",
@@ -35,7 +37,7 @@ export function cliArgs(system: string, model: string, effort: string): string[]
     "--system-prompt",
     system,
     "--json-schema",
-    JSON.stringify(z.toJSONSchema(verdictSchema)),
+    JSON.stringify(schema),
     // No tools, no project or user settings, no MCP: a single answer, like the API call.
     "--tools",
     "",

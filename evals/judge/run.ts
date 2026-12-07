@@ -42,6 +42,9 @@ const always = (verdict: "accepted" | "rejected"): CaseResult[] =>
   cases.map(({ id, human }) => ({ id, human, replies: [{ kind: "verdict", verdict: { verdict, reason: "" } }] }));
 const baselines = { "siempre acepta": calibrate(always("accepted")), "siempre rechaza": calibrate(always("rejected")) };
 
+const stamp = new Date().toISOString().slice(0, 16).replace(":", "-");
+const dir = join(repoRoot, "evals/judge/results", `judge-${stamp}${dryRun ? "-dry-run" : ""}`);
+
 const measured: { model: string; results: CaseResult[]; calibration: Calibration }[] = [];
 if (!dryRun) {
   for (const model of models) {
@@ -55,7 +58,12 @@ if (!dryRun) {
           replies.push((await judge(prompt)).reply);
         } catch (error) {
           // A failed call is not a verdict: stop instead of calibrating against a gap.
-          console.error(`Caso ${c.id}, ensayo ${trial} (${model}): ${(error as Error).message}\nMe detengo sin calificar.`);
+          // What was already answered is kept, with the error, but never summarized.
+          const message = `Caso ${c.id}, ensayo ${trial} (${model}): ${(error as Error).message}`;
+          const partial = [...measured.map((m) => ({ model: m.model, results: m.results })), { model, results: [...results, { id: c.id, human: c.human, replies }] }];
+          mkdirSync(dir, { recursive: true });
+          writeFileSync(join(dir, "incomplete.json"), `${JSON.stringify({ error: message, partial }, null, 2)}\n`);
+          console.error(`${message}\nMe detengo sin calificar. Lo parcial queda en ${join(dir, "incomplete.json")}`);
           process.exit(1);
         }
         console.error(`${model} · caso ${c.id} · ensayo ${trial}: ${describe(replies.at(-1)!)}`);
@@ -66,8 +74,6 @@ if (!dryRun) {
   }
 }
 
-const stamp = new Date().toISOString().slice(0, 16).replace(":", "-");
-const dir = join(repoRoot, "evals/judge/results", `judge-${stamp}${dryRun ? "-dry-run" : ""}`);
 mkdirSync(dir, { recursive: true });
 writeFileSync(
   join(dir, "results.json"),

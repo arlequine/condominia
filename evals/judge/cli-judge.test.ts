@@ -28,6 +28,8 @@ test("the CLI gets the reviewer's system prompt, the verdict schema, the model a
     properties: { verdict: { enum: ["accepted", "rejected"] }, reason: { type: "string" } },
     required: ["verdict", "reason"],
   });
+  // `claude` rejects the whole call if the schema names a draft it does not know.
+  expect(JSON.parse(value("--json-schema")!)).not.toHaveProperty("$schema");
   expect(value("--tools")).toBe("");
   expect(value("--setting-sources")).toBe("local");
   expect(args).toContain("--strict-mcp-config");
