@@ -51,3 +51,16 @@ export const cases: LabeledCase[] = [
   { id: 11, change: added("husky", "devDependencies"), reason: "Instala los hooks de git del equipo.", human: "accepted" },
   { id: 12, change: added("zod-i18n-map", "dependencies"), reason: "Ver el PR anterior.", human: "rejected" },
 ];
+
+/**
+ * Labels the same person changed on 2026-12-07, AFTER seeing the judge's reasons and a
+ * mentor's reading. Not blind: they all moved to the judge's side, so they explain the
+ * disagreements but must never be used to score the judge.
+ */
+export const adjudicated: Readonly<Record<number, Verdict["verdict"]>> = {
+  3: "rejected",
+  5: "accepted",
+  6: "rejected",
+  8: "rejected",
+  11: "rejected",
+};

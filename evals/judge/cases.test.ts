@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { cases, labeling } from "./cases.ts";
+import { adjudicated, cases, labeling } from "./cases.ts";
 
 test("the calibration set keeps the person's blind labels exactly as given", () => {
   expect(cases.map(({ id, human }) => `${id}${human === "accepted" ? "A" : "R"}`).join(" ")).toBe(
@@ -33,4 +33,11 @@ test("every case names one dependency change and a non-empty reason", () => {
     expect(["dependencies", "devDependencies"]).toContain(c.change.section);
   }
   expect(cases.find(({ id }) => id === 9)?.change).toEqual({ name: "fast-xml-parser", kind: "removed", section: "dependencies" });
+});
+
+test("the labels changed after seeing the judge are kept apart, and each one differs from the blind label", () => {
+  expect(adjudicated).toEqual({ 3: "rejected", 5: "accepted", 6: "rejected", 8: "rejected", 11: "rejected" });
+  for (const [id, verdict] of Object.entries(adjudicated)) {
+    expect(cases.find((c) => c.id === Number(id))?.human).not.toBe(verdict);
+  }
 });

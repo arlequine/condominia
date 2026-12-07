@@ -11,6 +11,12 @@ Sesión 6, tema 6. Datos: [`summary.md`](summary.md) y [`results.json`](results.
 
 El juez **sigue sin bloquear** (ADR-0008). No se cambian el prompt ni las etiquetas a partir de esta tabla: ajustarlos a estos 12 casos y volver a medir con ellos daría un acuerdo alto y falso.
 
+## Arbitraje (2026-12-07)
+
+El estudiante releyó los cinco desacuerdos contra la política y cambió las cinco etiquetas: 3, 6, 8 y 11 a rechazada, y 5 a aceptada.
+
+**El acuerdo publicado sigue siendo 7 de 12.** Con las etiquetas nuevas sería 12 de 12, pero no es una medida válida: se cambiaron después de ver las razones del juez y la lectura del mentor, y todas hacia el lado del juez (anclaje). Estos 12 casos pasan a ser de desarrollo.
+
 ## Pendiente
 
-Arbitrar los cinco desacuerdos contra la política escrita (`docs/adr/README.md`): error del juez, error de la etiqueta o política ambigua. Las etiquetas originales, a ciegas, se conservan.
+Medir con casos nuevos, etiquetados a ciegas.
