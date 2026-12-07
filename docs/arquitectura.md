@@ -54,8 +54,9 @@ Supabase local ([ADR-0010](adr/0010-supabase-local.md)). El esquema se cambia so
 |---|---|
 | `*_catalog.sql` | HU-01: `residentials`, `sections`, `subdivisions`, `units` y `audit_entries` (solo inserción) |
 | `*_accounts.sql` | HU-02: `accounts` y `admin_scopes` (los ámbitos de `Actor.scopes`) |
+| `*_rls.sql` | RNF-05: rol `condominia_app`, permisos y políticas ([ADR-0012](adr/0012-rls-con-rol-propio.md)) |
 
-- **Cerrada por defecto:** todas las tablas tienen RLS y los usuarios de la app no tienen ningún privilegio hasta que una migración lo conceda.
+- **Cerrada por defecto:** todas las tablas tienen RLS y nadie tiene privilegios hasta que una migración los concede a `condominia_app`. La API pública de Supabase no accede a ninguna.
 - **La normalización vive en el dominio:** la base guarda la forma normalizada y garantiza que no se repita.
 
 Los adaptadores están en `src/<módulo>/postgres/` y comparten `src/postgres/database.ts` ([ADR-0011](adr/0011-adaptadores-pg.md)). De las cuentas, solo el repositorio: los códigos y el envío de invitaciones siguen siendo dobles.
@@ -116,7 +117,7 @@ flowchart LR
 ```mermaid
 flowchart TB
   e2e["E2E · Playwright<br/>(S8)"]:::later
-  int["Integración · Postgres"]
+  int["Integración · Postgres con RLS"]
   contract["Contrato · *.contract.ts<br/>el mismo comportamiento para cada adaptador"]
   acc["Aceptación · hu-NN.test.ts<br/>un test por escenario de la spec"]
   unit["Unidad · authorization, normalize"]
@@ -133,8 +134,8 @@ flowchart TB
 | Unidad | `authorization.test.ts`, `normalize.test.ts` | Las funciones puras, sin el caso de uso que las tape |
 | Aceptación | `hu-01.test.ts`, `hu-02.test.ts` | Cada escenario implementado de la spec, con su mismo nombre |
 | Contrato | `catalog-repository.contract.ts`, `accounts-repository.contract.ts` | Que el doble y Postgres se comportan como dice el puerto |
-| Integración | `src/**/*.integration.test.ts` | Los contratos contra Postgres y la concurrencia real: `npm run test:integration`. Necesita Supabase arrancado; todavía no corre en `npm run check` ni en la CI |
-| Base de datos | `supabase/tests/database/*.test.sql` | Las restricciones del esquema, con pgTAP: `npm run test:db`. Necesita Supabase arrancado; todavía no corre en `npm run check` ni en la CI |
+| Integración | `src/**/*.integration.test.ts` | Los contratos contra Postgres, bajo RLS, y la concurrencia real: `npm run test:integration`. Necesita Supabase arrancado: corre en la CI, no en `npm run check` |
+| Base de datos | `supabase/tests/database/*.test.sql` | Las restricciones del esquema y el aislamiento entre usuarios, con pgTAP: `npm run test:db`. Necesita Supabase arrancado: corre en la CI, no en `npm run check` |
 | Sincronía | `specs.test.ts` | Que specs y tests no se separan |
 
 ## Guardarraíles
@@ -147,6 +148,7 @@ flowchart TB
 | `.claude/hooks/` | Commit solo en verde; test antes que código; no debilitar tests | [0004](adr/0004-guardarrailes-tdd.md) |
 | `.githooks/pre-commit` | Cada commit en verde por sí solo: copia el índice a una carpeta temporal y corre ahí `check-green.sh`. Lo lanza git y se activa con `npm install` | [0009](adr/0009-cada-commit-en-verde.md) |
 | `.github/workflows/guardrails-green.yml` | G2 en cada PR a `main`: el mismo `check-green.sh` del hook, ahora sin depender de la máquina ni del agente. Origen: [`harness/auditoria-reglas.md`](harness/auditoria-reglas.md) | [0007](adr/0007-guardarrailes-en-ci.md) |
+| `.github/workflows/database.yml` | Esquema, RLS y adaptadores contra un Supabase real en cada PR a `main`. Todavía no es obligatorio en el ruleset | [0012](adr/0012-rls-con-rol-propio.md) |
 | `.github/workflows/guardrails-adr.yml` | G3 en cada PR a `main`, también al editar la descripción. La descripción entra solo por `env:` | [0007](adr/0007-guardarrailes-en-ci.md) |
 | Job «Revisor de excepciones (no bloquea)» en `guardrails-adr.yml` | Comenta en el PR si un «Sin ADR» se sostiene. No está en el ruleset | [0008](adr/0008-revisor-de-excepciones.md) |
 | Ruleset «main · guardarraíles» (GitHub) | G2 y G3 obligatorios y atados a GitHub Actions; PR obligatorio; sin borrado ni force-push; sin excepciones | [0007](adr/0007-guardarrailes-en-ci.md) |

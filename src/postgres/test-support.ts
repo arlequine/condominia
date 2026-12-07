@@ -3,13 +3,13 @@
 import { randomUUID } from "node:crypto";
 import { Client, Pool } from "pg";
 import { onTestFinished } from "vitest";
-import type { ResidentialId, SectionId } from "../catalog/types.ts";
+import type { ResidentialId, SectionId, UserId } from "../catalog/types.ts";
 import type { Queryable, Transact } from "./database.ts";
 
 const LOCAL_DATABASE = "postgresql://postgres:postgres@127.0.0.1:54322/postgres";
 
-export function localPool(): Pool {
-  return new Pool({ connectionString: LOCAL_DATABASE });
+export function localPool(max = 10): Pool {
+  return new Pool({ connectionString: LOCAL_DATABASE, max });
 }
 
 /**
@@ -29,6 +29,8 @@ export async function emptyDatabase(): Promise<{ client: Client; transact: Trans
     try {
       const value = await work(client);
       await client.query("release savepoint work");
+      // `asUser` changes role until the transaction ends, and here it does not end yet.
+      await client.query("reset role");
       return value;
     } catch (error) {
       await client.query("rollback to savepoint work");
@@ -44,6 +46,12 @@ export async function insertSection(db: Queryable, sectionId: SectionId, residen
     "insert into public.sections (id, residential_id, name, normalized_name) values ($1, $2, $3, $3) on conflict do nothing",
     [sectionId, residentialId, `SECTION ${randomUUID()}`],
   );
+}
+
+/** Makes the user an admin of the residential. */
+export async function insertScope(db: Queryable, userId: UserId, residentialId: ResidentialId): Promise<void> {
+  await db.query("insert into auth.users (id) values ($1) on conflict do nothing", [userId]);
+  await db.query("insert into public.admin_scopes (user_id, residential_id) values ($1, $2) on conflict do nothing", [userId, residentialId]);
 }
 
 /** The audit log as the domain sees it, in insertion order. */

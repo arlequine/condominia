@@ -25,4 +25,4 @@ Desarrollamos y probamos contra un Supabase local, en contenedores de Docker. La
 - Pertenecer al grupo `docker` equivale a tener permisos de administrador en la máquina.
 
 ## Cómo se verifica
-Todavía nada falla si se incumple. Lo harán los tests de integración contra Postgres de esta sesión.
+`.github/workflows/database.yml` arranca Supabase con la CLI del proyecto en cada PR.

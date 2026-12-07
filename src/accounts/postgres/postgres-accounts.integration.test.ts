@@ -4,18 +4,19 @@ import { randomUUID } from "node:crypto";
 import { describe, onTestFinished, test } from "vitest";
 import { err, ok } from "../../catalog/types.ts";
 import type { AuditEntryId, ResidentialId, SectionId, UserId } from "../../catalog/types.ts";
-import { poolTransact } from "../../postgres/database.ts";
-import { emptyDatabase, insertSection, localPool, readAudit } from "../../postgres/test-support.ts";
+import { asUser, poolTransact } from "../../postgres/database.ts";
+import { emptyDatabase, insertScope, insertSection, localPool, readAudit } from "../../postgres/test-support.ts";
 import { describeAccountRepositoryContract } from "../accounts-repository.contract.ts";
 import type { Account, AccountAuditEntry } from "../types.ts";
 import { PostgresAccounts } from "./postgres-accounts.ts";
 
-describeAccountRepositoryContract("PostgresAccounts", async () => {
+describeAccountRepositoryContract("PostgresAccounts under RLS", async (admin) => {
   const { client, transact } = await emptyDatabase();
   return {
-    repo: new PostgresAccounts(transact),
+    repo: new PostgresAccounts(asUser(transact, admin)),
     addUnit: async ({ unitId, subdivisionId, sectionId, residentialId }) => {
       await insertSection(client, sectionId, residentialId);
+      await insertScope(client, admin, residentialId);
       await client.query(
         "insert into public.subdivisions (id, section_id, name, normalized_name) values ($1, $2, $3, $3) on conflict do nothing",
         [subdivisionId, sectionId, `SUBDIVISION ${subdivisionId}`],

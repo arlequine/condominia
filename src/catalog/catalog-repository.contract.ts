@@ -18,7 +18,7 @@ import type {
   UserId,
 } from "./types.ts";
 
-/** What each adapter provides: the repository under test, plus setup and inspection outside the ports. */
+/** What each adapter provides for the admin who acts: the repository under test, plus setup and inspection outside the ports. */
 export interface CatalogFixture {
   repo: SubdivisionRepository & UnitRepository;
   /** Sections come from outside this story (S-01); each adapter seeds them its own way. */
@@ -65,9 +65,9 @@ const batchAudit = (subdivisionId: SubdivisionId, units: Unit[]): AuditEntry => 
   labels: units.map((u) => u.label),
 });
 
-export function describeCatalogRepositoryContract(adapter: string, makeFixture: () => Promise<CatalogFixture>): void {
+export function describeCatalogRepositoryContract(adapter: string, makeFixture: (actor: UserId) => Promise<CatalogFixture>): void {
   async function setUp() {
-    const fixture = await makeFixture();
+    const fixture = await makeFixture(ACTOR);
     await fixture.addSection(NORTE, RESIDENTIAL);
     await fixture.addSection(SUR, RESIDENTIAL);
     return fixture;

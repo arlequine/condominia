@@ -1,6 +1,7 @@
 // What the Postgres adapters share. Business outcomes are values; any other database error is thrown.
 import { DatabaseError } from "pg";
 import type { ClientBase, Pool } from "pg";
+import type { UserId } from "../catalog/types.ts";
 
 export type Queryable = Pick<ClientBase, "query">;
 
@@ -31,6 +32,21 @@ export function poolTransact(pool: Pool): Transact {
       client.release(broken);
     }
   };
+}
+
+/**
+ * The same transactions, on behalf of a user: RLS decides what they see and change (specs/rnf-05-aislamiento.md).
+ * The connection itself bypasses RLS, so whatever serves a user's request must go through here.
+ */
+export function asUser(transact: Transact, userId: UserId): Transact {
+  return (work) =>
+    transact(async (db) => {
+      // `true`: only until the transaction ends, so the next user of the connection does not inherit it.
+      await db.query("select set_config('request.jwt.claims', $1, true), set_config('role', 'condominia_app', true)", [
+        JSON.stringify({ sub: userId }),
+      ]);
+      return work(db);
+    });
 }
 
 const UNIQUE_VIOLATION = "23505";

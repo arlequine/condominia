@@ -8,7 +8,7 @@ import type { AuditEntryId, ResidentialId, SectionId, SubdivisionId, UnitId, Use
 import type { AccountRepository } from "./ports.ts";
 import type { Account, AccountAuditEntry, AccountStatus, Assignment, UnitLocation } from "./types.ts";
 
-/** What each adapter provides: the repository under test, plus setup and inspection outside the port. */
+/** What each adapter provides for the admin who acts: the repository under test, plus setup and inspection outside the port. */
 export interface AccountsFixture {
   repo: AccountRepository;
   /** Units and sections come from HU-01 (S-01); each adapter seeds them its own way. */
@@ -68,9 +68,9 @@ const deactivated = (account: Account): AccountAuditEntry => ({
   accountId: account.id,
 });
 
-export function describeAccountRepositoryContract(adapter: string, makeFixture: () => Promise<AccountsFixture>): void {
+export function describeAccountRepositoryContract(adapter: string, makeFixture: (actor: UserId) => Promise<AccountsFixture>): void {
   async function setUp() {
-    const fixture = await makeFixture();
+    const fixture = await makeFixture(ADMIN);
     for (const location of [unit14, unit15, unit3]) await fixture.addUnit(location);
     return fixture;
   }

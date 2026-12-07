@@ -3,18 +3,21 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import type { Pool } from "pg";
 import { describe, onTestFinished, test, vi } from "vitest";
-import { poolTransact } from "../../postgres/database.ts";
-import { emptyDatabase, insertSection, localPool, readAudit } from "../../postgres/test-support.ts";
+import { asUser, poolTransact } from "../../postgres/database.ts";
+import { emptyDatabase, insertScope, insertSection, localPool, readAudit } from "../../postgres/test-support.ts";
 import { describeCatalogRepositoryContract } from "../catalog-repository.contract.ts";
 import { err, ok } from "../types.ts";
 import type { AuditEntry, AuditEntryId, ResidentialId, SectionId, Subdivision, SubdivisionId, Unit, UnitId, UserId } from "../types.ts";
 import { PostgresCatalog } from "./postgres-catalog.ts";
 
-describeCatalogRepositoryContract("PostgresCatalog", async () => {
+describeCatalogRepositoryContract("PostgresCatalog under RLS", async (admin) => {
   const { client, transact } = await emptyDatabase();
   return {
-    repo: new PostgresCatalog(transact),
-    addSection: (sectionId, residentialId) => insertSection(client, sectionId, residentialId),
+    repo: new PostgresCatalog(asUser(transact, admin)),
+    addSection: async (sectionId, residentialId) => {
+      await insertSection(client, sectionId, residentialId);
+      await insertScope(client, admin, residentialId);
+    },
     auditEntries: () => readAudit<AuditEntry>(client),
   };
 });
