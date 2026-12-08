@@ -1,0 +1,34 @@
+# Pruebas que necesitan una base de datos real (sesión 7): esquema, RLS y
+# adaptadores de Postgres. Aparte de G2, que corre sin Docker en cada commit.
+name: database
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: database-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  database:
+    name: "Base de datos · RLS e integración"
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      # Solo lo que usan las pruebas. Aplica todas las migraciones desde cero.
+      - run: npx supabase start -x realtime,storage-api,imgproxy,mailpit,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
+      - run: npm run test:db
+      - run: npm run test:integration

@@ -1,13 +1,14 @@
 // Contract for the account repository (spec §5.4). Written once against the port and run against
-// every adapter: the in-memory fake today, Postgres in S7.
+// every adapter: the in-memory fake and Postgres.
 import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
 import { describe, test } from "vitest";
 import { err, ok } from "../catalog/types.ts";
 import type { AuditEntryId, ResidentialId, SectionId, SubdivisionId, UnitId, UserId } from "../catalog/types.ts";
 import type { AccountRepository } from "./ports.ts";
 import type { Account, AccountAuditEntry, AccountStatus, Assignment, UnitLocation } from "./types.ts";
 
-/** What each adapter provides: the repository under test, plus setup and inspection outside the port. */
+/** What each adapter provides for the admin who acts: the repository under test, plus setup and inspection outside the port. */
 export interface AccountsFixture {
   repo: AccountRepository;
   /** Units and sections come from HU-01 (S-01); each adapter seeds them its own way. */
@@ -15,33 +16,34 @@ export interface AccountsFixture {
   auditEntries(): Promise<AccountAuditEntry[]>;
 }
 
-const RESIDENTIAL = "residential-1" as ResidentialId;
-const NORTE = "section-norte" as SectionId;
-const SUR = "section-sur" as SectionId;
-const UNIT_14 = "unit-14" as UnitId;
-const UNIT_15 = "unit-15" as UnitId;
-const UNIT_3 = "unit-3" as UnitId;
+// UUIDs, because Postgres stores ids as such. The "ghost" ids are not UUIDs on purpose: an id comes from
+// outside, and a malformed one is simply not found.
+const id = <T extends string>() => randomUUID() as string as T;
+
+const RESIDENTIAL = id<ResidentialId>();
+const NORTE = id<SectionId>();
+const SUR = id<SectionId>();
+const UNIT_14 = id<UnitId>();
+const UNIT_15 = id<UnitId>();
+const UNIT_3 = id<UnitId>();
+const ADMIN = id<UserId>();
 const AT = new Date("2026-11-24T10:00:00");
 
 const unit14: UnitLocation = {
   unitId: UNIT_14,
-  subdivisionId: "subdivision-los-robles" as SubdivisionId,
+  subdivisionId: id<SubdivisionId>(),
   sectionId: NORTE,
   residentialId: RESIDENTIAL,
 };
 const unit15: UnitLocation = { ...unit14, unitId: UNIT_15 };
-const unit3: UnitLocation = { ...unit14, unitId: UNIT_3, subdivisionId: "subdivision-las-lomas" as SubdivisionId, sectionId: SUR };
-
-let next = 0;
-const accountId = () => `user-contract-${++next}` as UserId;
-const auditId = () => `audit-contract-${++next}` as AuditEntryId;
+const unit3: UnitLocation = { ...unit14, unitId: UNIT_3, subdivisionId: id<SubdivisionId>(), sectionId: SUR };
 
 const resident = (unitId: UnitId): Assignment => ({ role: "resident", unitId });
 const guard = (sectionId: SectionId): Assignment => ({ role: "guard", sectionId });
 
 function accountFor(email: string, assignment: Assignment, status: AccountStatus = "invited"): Account {
   return {
-    id: accountId(),
+    id: id<UserId>(),
     email,
     assignment,
     status,
@@ -50,8 +52,8 @@ function accountFor(email: string, assignment: Assignment, status: AccountStatus
 }
 
 const invited = (account: Account): AccountAuditEntry => ({
-  id: auditId(),
-  actorId: "user-admin" as UserId,
+  id: id<AuditEntryId>(),
+  actorId: ADMIN,
   occurredAt: AT,
   action: "ACCOUNT_INVITED",
   accountId: account.id,
@@ -59,16 +61,16 @@ const invited = (account: Account): AccountAuditEntry => ({
 });
 
 const deactivated = (account: Account): AccountAuditEntry => ({
-  id: auditId(),
-  actorId: "user-admin" as UserId,
+  id: id<AuditEntryId>(),
+  actorId: ADMIN,
   occurredAt: AT,
   action: "ACCOUNT_DEACTIVATED",
   accountId: account.id,
 });
 
-export function describeAccountRepositoryContract(adapter: string, makeFixture: () => Promise<AccountsFixture>): void {
+export function describeAccountRepositoryContract(adapter: string, makeFixture: (actor: UserId) => Promise<AccountsFixture>): void {
   async function setUp() {
-    const fixture = await makeFixture();
+    const fixture = await makeFixture(ADMIN);
     for (const location of [unit14, unit15, unit3]) await fixture.addUnit(location);
     return fixture;
   }
@@ -82,12 +84,14 @@ export function describeAccountRepositoryContract(adapter: string, makeFixture: 
     test("findUnit returns null for an unknown unit and the location of a known one", async () => {
       const { repo } = await setUp();
       assert.equal(await repo.findUnit("unit-ghost" as UnitId), null);
+      assert.equal(await repo.findUnit(id<UnitId>()), null);
       assert.deepEqual(await repo.findUnit(UNIT_3), unit3);
     });
 
     test("findSection returns null for an unknown section and the location of a known one", async () => {
       const { repo } = await setUp();
       assert.equal(await repo.findSection("section-ghost" as SectionId), null);
+      assert.equal(await repo.findSection(id<SectionId>()), null);
       assert.deepEqual(await repo.findSection(SUR), { sectionId: SUR, residentialId: RESIDENTIAL });
     });
 
@@ -103,6 +107,7 @@ export function describeAccountRepositoryContract(adapter: string, makeFixture: 
       const { repo } = await setUp();
       await seed(repo, accountFor("ana@correo.mx", resident(UNIT_14)));
       assert.equal(await repo.findById("user-ghost" as UserId), null);
+      assert.equal(await repo.findById(id<UserId>()), null);
       assert.equal(await repo.findByEmail("nadie@correo.mx"), null);
     });
 

@@ -19,5 +19,9 @@ Mientras su PR no está fusionado, un ADR se corrige en el mismo PR. Ya fusionad
 | [0007](0007-guardarrailes-en-ci.md) | Las reglas que un script puede comprobar las impone la CI, con checks obligatorios en `main` | Aceptado |
 | [0008](0008-revisor-de-excepciones.md) | Un modelo juzga las excepciones de G3 y lo comenta en el PR, sin bloquear | Aceptado |
 | [0009](0009-cada-commit-en-verde.md) | Cada commit se comprueba por sí solo, con un hook `pre-commit` de git | Aceptado |
+| [0010](0010-supabase-local.md) | Supabase corre en local con Docker, desde una CLI fijada en el proyecto | Aceptado |
+| [0011](0011-adaptadores-pg.md) | Los adaptadores hablan con Postgres mediante `pg`, con una transacción por operación | Aceptado |
+| [0012](0012-rls-con-rol-propio.md) | RLS aísla los datos, con un rol de Postgres propio de la aplicación | Aceptado |
+| [0013](0013-web-con-nextjs.md) | La web es Next.js 16: lee y escribe desde el servidor, y Supabase solo identifica al usuario | Aceptado |
 
 Para uno nuevo, copia [`plantilla.md`](plantilla.md) con el siguiente número.

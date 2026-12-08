@@ -1,6 +1,6 @@
 # Arquitectura
 
-Estado en la S5. Este documento se actualiza en el mismo PR que cambia un módulo, un puerto o un adaptador. Las decisiones detrás de él están en [`docs/adr/`](adr/README.md).
+Estado en la S7 (en curso). Este documento se actualiza en el mismo PR que cambia un módulo, un puerto o un adaptador. Las decisiones detrás de él están en [`docs/adr/`](adr/README.md).
 
 ## Módulos, puertos y adaptadores
 
@@ -34,7 +34,7 @@ flowchart LR
     direction TB
     imc["InMemoryCatalog"]
     ima["InMemoryAccounts<br/>FakeActivationCodes<br/>RecordingSender"]
-    pg["Postgres / Supabase<br/>(S7)"]:::later
+    pg["PostgresCatalog<br/>PostgresAccounts"]
   end
 
   pc -. implementa .- imc
@@ -42,10 +42,43 @@ flowchart LR
   pc -. implementa .- pg
   pa -. implementa .- pg
 
-  classDef later stroke-dasharray: 5 5
 ```
 
 `inviteResident` normaliza el correo, rechaza los correos que ya tienen cuenta y solo envía el código después de guardar (escenarios 1, 4, 5 y 38 de HU-02). Todavía no comprueba rol, ámbito ni formato del correo: ningún escenario implementado lo pide aún (escenarios 8, 12 y 13 a 21). Cuando lo haga, reutilizará `canManageSubdivision` de `catalog`.
+
+## Base de datos (`supabase/`)
+
+Supabase local ([ADR-0010](adr/0010-supabase-local.md)). El esquema se cambia solo con migraciones; `npx supabase db reset` lo reconstruye desde cero y `npx supabase migration up` aplica solo lo nuevo, sin borrar datos.
+
+| Migración | Contenido |
+|---|---|
+| `*_catalog.sql` | HU-01: `residentials`, `sections`, `subdivisions`, `units` y `audit_entries` (solo inserción) |
+| `*_accounts.sql` | HU-02: `accounts` y `admin_scopes` (los ámbitos de `Actor.scopes`) |
+| `*_rls.sql` | RNF-05: rol `condominia_app`, permisos y políticas ([ADR-0012](adr/0012-rls-con-rol-propio.md)) |
+| `*_close_service_role.sql` | RNF-05: la llave secreta tampoco da acceso a las tablas |
+| `*_own_account.sql` | Acceso: cada persona puede saber el estado de su cuenta |
+
+- **Datos de prueba:** usuarios y contraseñas en [`datos-de-prueba.md`](datos-de-prueba.md).
+- **Cerrada por defecto:** todas las tablas tienen RLS y nadie tiene privilegios hasta que una migración los concede a `condominia_app`. La API de Supabase no accede a ninguna.
+- **La normalización vive en el dominio:** la base guarda la forma normalizada y garantiza que no se repita.
+
+Los adaptadores están en `src/<módulo>/postgres/` y comparten `src/postgres/database.ts` ([ADR-0011](adr/0011-adaptadores-pg.md)). De las cuentas, solo el repositorio: los códigos y el envío de invitaciones siguen siendo dobles.
+
+## Web (`src/app/`)
+
+Next.js 16 ([ADR-0013](adr/0013-web-con-nextjs.md)). Para abrirla en local: `npx supabase start`, copiar `.env.example` a `.env.local` y `npm run dev`.
+
+```mermaid
+flowchart LR
+  form["Formulario<br/>Client Component"] -- "Server Action" --> act["actions.ts"]
+  page["page.tsx<br/>Server Component"] --> q["catalog-queries"]
+  act --> uc["createSubdivision<br/>logIn"]
+  page & act --> acc["requireAccess<br/>¿quién es y qué puede hacer?"]
+  q & uc & acc --> as["transactAs(userId)"]
+  as --> db[("Postgres<br/>con RLS")]
+```
+
+`src/access/` decide el acceso de cada persona ([`specs/acceso.md`](../specs/acceso.md)); `src/web/` conecta la sesión y la base.
 
 ## Herramientas del harness (`tools/`)
 
@@ -103,7 +136,7 @@ flowchart LR
 ```mermaid
 flowchart TB
   e2e["E2E · Playwright<br/>(S8)"]:::later
-  int["Integración real · Postgres con RLS<br/>(S7)"]:::later
+  int["Integración · Postgres con RLS"]
   contract["Contrato · *.contract.ts<br/>el mismo comportamiento para cada adaptador"]
   acc["Aceptación · hu-NN.test.ts<br/>un test por escenario de la spec"]
   unit["Unidad · authorization, normalize"]
@@ -119,7 +152,9 @@ flowchart TB
 |---|---|---|
 | Unidad | `authorization.test.ts`, `normalize.test.ts` | Las funciones puras, sin el caso de uso que las tape |
 | Aceptación | `hu-01.test.ts`, `hu-02.test.ts` | Cada escenario implementado de la spec, con su mismo nombre |
-| Contrato | `catalog-repository.contract.ts`, `accounts-repository.contract.ts` | Que el doble se comporta como dice el puerto; en la S7, que Postgres también |
+| Contrato | `catalog-repository.contract.ts`, `accounts-repository.contract.ts` | Que el doble y Postgres se comportan como dice el puerto |
+| Integración | `src/**/*.integration.test.ts` | Los contratos contra Postgres, bajo RLS, y la concurrencia real: `npm run test:integration`. Necesita Supabase arrancado: corre en la CI, no en `npm run check` |
+| Base de datos | `supabase/tests/database/*.test.sql` | Las restricciones del esquema y el aislamiento entre usuarios, con pgTAP: `npm run test:db`. Necesita Supabase arrancado: corre en la CI, no en `npm run check` |
 | Sincronía | `specs.test.ts` | Que specs y tests no se separan |
 
 ## Guardarraíles
@@ -132,6 +167,8 @@ flowchart TB
 | `.claude/hooks/` | Commit solo en verde; test antes que código; no debilitar tests | [0004](adr/0004-guardarrailes-tdd.md) |
 | `.githooks/pre-commit` | Cada commit en verde por sí solo: copia el índice a una carpeta temporal y corre ahí `check-green.sh`. Lo lanza git y se activa con `npm install` | [0009](adr/0009-cada-commit-en-verde.md) |
 | `.github/workflows/guardrails-green.yml` | G2 en cada PR a `main`: el mismo `check-green.sh` del hook, ahora sin depender de la máquina ni del agente. Origen: [`harness/auditoria-reglas.md`](harness/auditoria-reglas.md) | [0007](adr/0007-guardarrailes-en-ci.md) |
+| `.github/workflows/database.yml` | Esquema, RLS y adaptadores contra un Supabase real en cada PR a `main`. Todavía no es obligatorio en el ruleset | [0012](adr/0012-rls-con-rol-propio.md) |
+| `.github/workflows/web.yml` | La web compila, en cada PR a `main`. Todavía no es obligatorio en el ruleset | [0013](adr/0013-web-con-nextjs.md) |
 | `.github/workflows/guardrails-adr.yml` | G3 en cada PR a `main`, también al editar la descripción. La descripción entra solo por `env:` | [0007](adr/0007-guardarrailes-en-ci.md) |
 | Job «Revisor de excepciones (no bloquea)» en `guardrails-adr.yml` | Comenta en el PR si un «Sin ADR» se sostiene. No está en el ruleset | [0008](adr/0008-revisor-de-excepciones.md) |
 | Ruleset «main · guardarraíles» (GitHub) | G2 y G3 obligatorios y atados a GitHub Actions; PR obligatorio; sin borrado ni force-push; sin excepciones | [0007](adr/0007-guardarrailes-en-ci.md) |

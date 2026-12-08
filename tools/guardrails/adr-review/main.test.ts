@@ -6,7 +6,7 @@ import { expect, test } from "vitest";
 const main = fileURLToPath(new URL("./main.ts", import.meta.url));
 
 test("the CLI process forwards runReview()'s exit code and output", () => {
-  const cli = spawnSync(process.execPath, [main], { encoding: "utf8", env: { PATH: process.env["PATH"] } });
+  const cli = spawnSync(process.execPath, [main], { encoding: "utf8", env: { PATH: process.env["PATH"], NODE_ENV: "test" } });
 
   expect(cli.status).toBe(2);
   expect(cli.stdout).toBe("");

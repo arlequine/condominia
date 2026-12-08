@@ -598,7 +598,7 @@ interface UnitDeps        { repo: UnitRepository;        ids: IdGenerator; clock
 | P-01 | ¿`"014"` y `"14"` son la misma vivienda? **Sí**: se eliminan los ceros a la izquierda (R-02, escenario 8). | Resuelta |
 | P-02 | La jerarquía residencial → sección → privada **no está en el PRD v0.3**. Hay que reflejarla en el PRD (§3 y RF-01). | Cambio pendiente del PRD |
 | P-03 | Renombrar o dar de baja una vivienda, con su registro en la bitácora. Está decidido. La v0.3 se dedicó a los hallazgos de la revisión de código, así que esto pasa a la v0.4. | Planificada (v0.4) |
-| P-04 | Autenticación (login, activación y recuperación de acceso): ninguna historia la especifica. | Cambio pendiente del PRD |
+| P-04 | Autenticación (login, activación y recuperación de acceso): ninguna historia la especifica. Iniciar sesión ya está en [`acceso.md`](acceso.md). | Cambio pendiente del PRD |
 | P-05 | ¿Se registran también los intentos **rechazados** (por ejemplo, fuera de ámbito) como señal de seguridad? En esta versión, no. | Abierta (S13) |
 | P-06 | ¿Hace falta un límite de operaciones por actor y por tiempo? | Abierta (S13) |
 | P-07 | Los ámbitos de la administración (`AdminScope`) y quién los asigna tienen que aparecer en HU-02 y en el PRD. | Cambio pendiente del PRD |
