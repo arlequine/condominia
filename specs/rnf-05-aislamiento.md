@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Versión | 0.2 |
+| Versión | 0.3 |
 | Fecha | 2026-12-07 |
 | Historia | Transversal: afecta a [HU-01](hu-01-alta-privada-viviendas.md), [HU-02](hu-02-residentes-guardias.md) y a toda historia que guarde datos · Tickets T-01 y T-02 |
 | Implementa | RNF-05 (parcial: aislamiento del catálogo y las cuentas), RNF-04 (parcial: auditoría de solo escritura) |
@@ -33,7 +33,7 @@ Los términos son los de HU-01 y HU-02. **Ver** una fila es que una consulta la 
 
 | ID | Regla | Origen |
 |---|---|---|
-| A-01 | Una persona sin sesión, sin cuenta ni ámbitos, o con su cuenta invitada o desactivada, nunca ve ni cambia ninguna fila. | RNF-05 · HU-02 R-11 |
+| A-01 | Una persona sin sesión, sin cuenta ni ámbitos, o con su cuenta invitada o desactivada, nunca ve ni cambia ninguna fila. Solo puede saber el estado de su propia cuenta, para poder decirle "Cuenta desactivada". | RNF-05 · HU-02 R-11 |
 | A-02 | Una administración ve exactamente lo que cubren sus ámbitos: secciones, privadas, viviendas, cuentas y registros de auditoría. También ve sus propios ámbitos y la sección y la residencial en las que están. Las cuentas de guardias solo las ve quien cubre su sección (HU-02 R-02). | RNF-05 · HU-01 R-14 |
 | A-03 | Un residente activo ve exactamente su cuenta, su vivienda y la privada, la sección y la residencial en las que está. | RNF-05 · Spec |
 | A-04 | Un guardia activo ve exactamente su cuenta, su sección, la residencial en la que está y las privadas y viviendas de su sección. | RNF-05 · Spec |
@@ -126,5 +126,6 @@ La aplicación abre una transacción, fija el usuario y el rol `condominia_app`,
 
 | Versión | Fecha | Cambio |
 |---|---|---|
+| 0.3 | 2026-12-07 | A-01: cada persona puede saber el estado de su propia cuenta ([acceso](acceso.md), L-03) |
 | 0.2 | 2026-12-07 | A-07 y el escenario 10 incluyen la llave secreta (`service_role`), hallado al inspeccionar el esquema |
 | 0.1 | 2026-12-07 | Primera versión. El estudiante aprobó los permisos por rol. `revisar-spec`: nota B, con los huecos en P-01 a P-03 |
