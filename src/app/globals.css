@@ -3,53 +3,15 @@
 /* The theme is the class of <html> (src/app/layout.tsx), not the one of the system. */
 @custom-variant dark (&:is(.dark, .dark *));
 
-/* Tokens: named after their use, never after their color. A rebrand only changes this block. */
+/* Tokens: named after their use, never after their color. A rebrand only changes these three blocks.
+   Brand colors: #ffffff, #009dae, #71dfe7, #c2fff9. White text on #009dae is hard to read (3.26, below the 4.5 of
+   WCAG AA): the text on primary is dark. */
 :root {
-  color-scheme: light;
   --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
 }
 
-/* Dark theme: same names, other values. It follows the system, like Tailwind's dark: classes. */
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: oklch(0.145 0 0);
-    --foreground: oklch(0.985 0 0);
-    --card: oklch(0.205 0 0);
-    --card-foreground: oklch(0.985 0 0);
-    --primary: oklch(0.922 0 0);
-    --primary-foreground: oklch(0.205 0 0);
-    --secondary: oklch(0.269 0 0);
-    --secondary-foreground: oklch(0.985 0 0);
-    --muted: oklch(0.269 0 0);
-    --muted-foreground: oklch(0.708 0 0);
-    --accent: oklch(0.269 0 0);
-    --accent-foreground: oklch(0.985 0 0);
-    --destructive: oklch(0.704 0.191 22.216);
-    --border: oklch(1 0 0 / 10%);
-    --input: oklch(1 0 0 / 15%);
-    --ring: oklch(0.556 0 0);
-  }
-}
-
-/* Brand colors: #ffffff, #009dae, #71dfe7, #c2fff9. White text on #009dae is hard to read (3.26, below the 4.5 of
-   WCAG AA): the text on primary is dark.
-   <html> always has one of these classes, and they win over what comes before. The same tokens with other values: components do not know which theme they are in. */
+/* <html> always has one of these two classes. Both name the same tokens: components do not know which theme they
+   are in. */
 .light {
   color-scheme: light;
   --background: #f4fbfb;
