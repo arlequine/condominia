@@ -1,6 +1,6 @@
 # Arquitectura
 
-Estado en la S7 (en curso). Este documento se actualiza en el mismo PR que cambia un módulo, un puerto o un adaptador. Las decisiones detrás de él están en [`docs/adr/`](adr/README.md).
+Estado en la S8 (en curso). Este documento se actualiza en el mismo PR que cambia un módulo, un puerto o un adaptador. Las decisiones detrás de él están en [`docs/adr/`](adr/README.md).
 
 ## Módulos, puertos y adaptadores
 
@@ -71,14 +71,20 @@ Next.js 16 ([ADR-0013](adr/0013-web-con-nextjs.md)). Para abrirla en local: `npx
 ```mermaid
 flowchart LR
   form["Formulario<br/>Client Component"] -- "Server Action" --> act["actions.ts"]
-  page["page.tsx<br/>Server Component"] --> q["catalog-queries"]
-  act --> uc["createSubdivision<br/>logIn"]
+  page["page.tsx<br/>Server Component"] --> q["catalog-queries<br/>dashboard-queries"]
+  act --> uc["createSubdivision<br/>createUnitBatch<br/>logIn"]
   page & act --> acc["requireAccess<br/>¿quién es y qué puede hacer?"]
   q & uc & acc --> as["transactAs(userId)"]
   as --> db[("Postgres<br/>con RLS")]
 ```
 
 `src/access/` decide el acceso de cada persona ([`specs/acceso.md`](../specs/acceso.md)); `src/web/` conecta la sesión y la base.
+
+Las páginas con sesión están en `src/app/(app)/`, dentro de un armazón con menú. El menú no autoriza: lo hace `Guarded` en cada página.
+
+`src/dashboards/` decide qué pantallas abre cada rol y lee lo que muestran ([`specs/consultas.md`](../specs/consultas.md)). Todas las tablas son `DataTable`.
+
+`src/ui/` es el catálogo de componentes, con los tokens en `src/app/globals.css` ([ADR-0014](adr/0014-design-system.md)). Para añadir uno: `npx shadcn@latest add <componente>`.
 
 ## Herramientas del harness (`tools/`)
 
