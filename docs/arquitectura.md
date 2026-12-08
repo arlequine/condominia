@@ -84,7 +84,7 @@ Las páginas con sesión están en `src/app/(app)/`, dentro de un armazón con m
 
 `src/dashboards/` decide qué pantallas abre cada rol y lee lo que muestran ([`specs/consultas.md`](../specs/consultas.md)). Todas las tablas son `DataTable`.
 
-`src/ui/` es el catálogo de componentes, con los tokens en `src/app/globals.css` ([ADR-0014](adr/0014-design-system.md)). Para añadir uno: `npx shadcn@latest add <componente>`.
+`src/ui/` es el catálogo de componentes, con los tokens en `src/app/globals.css` ([ADR-0014](adr/0014-design-system.md)). Para añadir uno: `npx shadcn@latest add <componente>`, y su historia. Se ve con `npm run storybook`, y `src/design-system.test.ts` obliga a usarlo ([ADR-0015](adr/0015-storybook.md)).
 
 ## Herramientas del harness (`tools/`)
 

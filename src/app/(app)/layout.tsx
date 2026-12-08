@@ -57,7 +57,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
 
   const menu = (
     <>
-      <p className="flex items-center gap-2 px-3 text-lg font-semibold text-white">
+      <p className="flex items-center gap-2 px-3 text-lg font-semibold text-sidebar-foreground">
         <Building2Icon className="size-5 text-sidebar-primary" aria-hidden="true" />
         CondominIA
       </p>

@@ -22,7 +22,7 @@ export function NavLinks({ groups }: { groups: NavGroup[] }) {
               key={href}
               href={href}
               aria-current={pathname === href ? "page" : undefined}
-              className="flex items-center gap-3 rounded-md px-3 py-2 text-sm hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-sidebar-primary aria-[current=page]:bg-sidebar-primary aria-[current=page]:text-sidebar-primary-foreground [&_svg]:size-4"
+              className="flex items-center gap-3 rounded-md px-3 py-2 text-sm hover:bg-sidebar-foreground/10 focus-visible:outline-2 focus-visible:outline-sidebar-primary aria-[current=page]:bg-sidebar-primary aria-[current=page]:text-sidebar-primary-foreground [&_svg]:size-4"
             >
               {icon}
               {label}

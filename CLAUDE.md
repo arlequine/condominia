@@ -18,6 +18,7 @@ Repositorio de la aplicación **CondominIA**: producto, specs y código. El segu
 ## Código
 - TypeScript estricto. Verificación: `npm run check` (tsc + Vitest con umbrales de cobertura). La cobertura es un piso, no una prueba: `npm run mutation` (Stryker) muestra si los tests comprueban algo.
 - Dominio puro en `src/<módulo>/`; los adaptadores van en subcarpetas (por ejemplo, `in-memory/`). Los errores de negocio son valores (`Result`), no excepciones.
+- Interfaz: antes de escribir una pantalla, busca la pieza en `src/ui/` y su ejemplo en `*.stories.tsx`; toda tabla es `DataTable`. Si falta una pieza, se añade al catálogo con su historia, no en la pantalla. Los colores, solo de los tokens de `src/app/globals.css`. Lo verifica `src/design-system.test.ts`.
 - Solo se construye lo de la sesión en curso. Si algo pertenece a otra sesión, se avisa y se anota.
 
 ## Git

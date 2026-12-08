@@ -38,4 +38,4 @@ La web de la S7 es HTML sin estilos. El temario pide Tailwind y Shadcn/UI, y que
 - Cada pantalla tiene que verse bien en los dos temas, y nadie puede elegir uno distinto al de su sistema.
 
 ## Cómo se verifica
-`npm run build` falla si un componente no compila. **Nada falla todavía si una pantalla usa un color suelto o un `<button>` propio.**
+`npm run build` falla si un componente no compila. Que las pantallas usen el catálogo y los tokens lo comprueba un test ([ADR-0015](0015-storybook.md)).
