@@ -1,7 +1,7 @@
 -- Data isolation: specs/rnf-05-aislamiento.md, one block per scenario. Run with: npm run test:db
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(61);
+select plan(64);
 
 -- ---------------------------------------------------------------- Helpers
 
@@ -83,6 +83,19 @@ select is(pg_temp.sees_all(pg_temp.id('stranger')), '- | - | - | - | - | - | -',
 select is(pg_temp.sees_all(pg_temp.id('eva')), '- | - | - | - | - | - | -', 'E1: invited resident');
 select is(pg_temp.sees_all(pg_temp.id('dan')), '- | - | - | - | - | - | -', 'E1: deactivated resident');
 select is(pg_temp.sees_all(pg_temp.id('gil')), '- | - | - | - | - | - | -', 'E1: deactivated guard');
+
+-- …salvo el estado de su propia cuenta (A-01)
+create function pg_temp.own_status(who uuid) returns text language plpgsql as $$
+declare found text;
+begin
+  perform pg_temp.login(who);
+  select string_agg(role || ' ' || status, ', ') into found from private.own_account();
+  perform set_config('role', 'none', true);
+  return coalesce(found, '-');
+end $$;
+select is(pg_temp.own_status(null), '-', 'E1: no session, no status');
+select is(pg_temp.own_status(pg_temp.id('dan')), 'resident deactivated', 'E1: one knows their own status');
+select is(pg_temp.own_status(pg_temp.id('admin-uno')), '-', 'E1: not even an admin gets the status of others');
 
 -- Escenario 2: la administración de una residencial no ve otra
 select is(pg_temp.sees(pg_temp.id('admin-uno'), 'residentials'), 'Uno', 'E2: residential');
