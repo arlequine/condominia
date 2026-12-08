@@ -16,6 +16,7 @@
     "erasableSyntaxOnly": true,
     "noUncheckedIndexedAccess": true,
     "exactOptionalPropertyTypes": true,
+    "paths": { "@/*": ["./src/*"] },
     "types": ["node"],
     "skipLibCheck": true,
     "plugins": [{ "name": "next" }]
