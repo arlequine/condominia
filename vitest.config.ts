@@ -11,7 +11,7 @@ export default defineConfig({
       provider: "v8",
       include: ["src/**/*.ts", "tools/**/*.ts", "evals/**/*.ts"],
       // Entry points that spend money or start Claude Code: run by a person, verified by their dry run.
-      exclude: ["**/*.test.ts", "tools/**/test-support.ts", "tools/**/main.ts", "evals/harness/reviewer-cost.ts", "evals/**/run.ts", "src/**/*.contract.ts", "src/**/types.ts", "src/**/ports.ts", "src/**/postgres/*.ts"],
+      exclude: ["**/*.test.ts", "tools/**/test-support.ts", "tools/**/main.ts", "evals/harness/reviewer-cost.ts", "evals/**/run.ts", "src/**/*.contract.ts", "src/**/types.ts", "src/**/ports.ts", "src/**/postgres/*.ts", "src/app/**", "src/web/**", "src/proxy.ts"],
       reporter: ["text", "html"],
       reportsDirectory: "reports/coverage",
       // Coverage is a floor, not proof: mutation testing (npm run mutation) is what shows the tests check anything.

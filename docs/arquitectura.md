@@ -56,12 +56,29 @@ Supabase local ([ADR-0010](adr/0010-supabase-local.md)). El esquema se cambia so
 | `*_accounts.sql` | HU-02: `accounts` y `admin_scopes` (los ámbitos de `Actor.scopes`) |
 | `*_rls.sql` | RNF-05: rol `condominia_app`, permisos y políticas ([ADR-0012](adr/0012-rls-con-rol-propio.md)) |
 | `*_close_service_role.sql` | RNF-05: la llave secreta tampoco da acceso a las tablas |
+| `*_own_account.sql` | Acceso: cada persona puede saber el estado de su cuenta |
 
 - **Datos de prueba:** usuarios y contraseñas en [`datos-de-prueba.md`](datos-de-prueba.md).
 - **Cerrada por defecto:** todas las tablas tienen RLS y nadie tiene privilegios hasta que una migración los concede a `condominia_app`. La API de Supabase no accede a ninguna.
 - **La normalización vive en el dominio:** la base guarda la forma normalizada y garantiza que no se repita.
 
 Los adaptadores están en `src/<módulo>/postgres/` y comparten `src/postgres/database.ts` ([ADR-0011](adr/0011-adaptadores-pg.md)). De las cuentas, solo el repositorio: los códigos y el envío de invitaciones siguen siendo dobles.
+
+## Web (`src/app/`)
+
+Next.js 16 ([ADR-0013](adr/0013-web-con-nextjs.md)). Para abrirla en local: `npx supabase start`, copiar `.env.example` a `.env.local` y `npm run dev`.
+
+```mermaid
+flowchart LR
+  form["Formulario<br/>Client Component"] -- "Server Action" --> act["actions.ts"]
+  page["page.tsx<br/>Server Component"] --> q["catalog-queries"]
+  act --> uc["createSubdivision<br/>logIn"]
+  page & act --> acc["requireAccess<br/>¿quién es y qué puede hacer?"]
+  q & uc & acc --> as["transactAs(userId)"]
+  as --> db[("Postgres<br/>con RLS")]
+```
+
+`src/access/` decide el acceso de cada persona ([`specs/acceso.md`](../specs/acceso.md)); `src/web/` conecta la sesión y la base.
 
 ## Herramientas del harness (`tools/`)
 
@@ -151,6 +168,7 @@ flowchart TB
 | `.githooks/pre-commit` | Cada commit en verde por sí solo: copia el índice a una carpeta temporal y corre ahí `check-green.sh`. Lo lanza git y se activa con `npm install` | [0009](adr/0009-cada-commit-en-verde.md) |
 | `.github/workflows/guardrails-green.yml` | G2 en cada PR a `main`: el mismo `check-green.sh` del hook, ahora sin depender de la máquina ni del agente. Origen: [`harness/auditoria-reglas.md`](harness/auditoria-reglas.md) | [0007](adr/0007-guardarrailes-en-ci.md) |
 | `.github/workflows/database.yml` | Esquema, RLS y adaptadores contra un Supabase real en cada PR a `main`. Todavía no es obligatorio en el ruleset | [0012](adr/0012-rls-con-rol-propio.md) |
+| `.github/workflows/web.yml` | La web compila, en cada PR a `main`. Todavía no es obligatorio en el ruleset | [0013](adr/0013-web-con-nextjs.md) |
 | `.github/workflows/guardrails-adr.yml` | G3 en cada PR a `main`, también al editar la descripción. La descripción entra solo por `env:` | [0007](adr/0007-guardarrailes-en-ci.md) |
 | Job «Revisor de excepciones (no bloquea)» en `guardrails-adr.yml` | Comenta en el PR si un «Sin ADR» se sostiene. No está en el ruleset | [0008](adr/0008-revisor-de-excepciones.md) |
 | Ruleset «main · guardarraíles» (GitHub) | G2 y G3 obligatorios y atados a GitHub Actions; PR obligatorio; sin borrado ni force-push; sin excepciones | [0007](adr/0007-guardarrailes-en-ci.md) |

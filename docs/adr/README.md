@@ -22,5 +22,6 @@ Mientras su PR no está fusionado, un ADR se corrige en el mismo PR. Ya fusionad
 | [0010](0010-supabase-local.md) | Supabase corre en local con Docker, desde una CLI fijada en el proyecto | Aceptado |
 | [0011](0011-adaptadores-pg.md) | Los adaptadores hablan con Postgres mediante `pg`, con una transacción por operación | Aceptado |
 | [0012](0012-rls-con-rol-propio.md) | RLS aísla los datos, con un rol de Postgres propio de la aplicación | Aceptado |
+| [0013](0013-web-con-nextjs.md) | La web es Next.js 16: lee y escribe desde el servidor, y Supabase solo identifica al usuario | Aceptado |
 
 Para uno nuevo, copia [`plantilla.md`](plantilla.md) con el siguiente número.

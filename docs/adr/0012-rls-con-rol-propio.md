@@ -26,7 +26,7 @@
 - El navegador no puede usar `supabase-js` para leer tablas: la interfaz (S8) pasará por el servidor.
 - La llave secreta solo sirve para la autenticación (por ejemplo, crear usuarios).
 - **Una tabla nueva nace cerrada:** necesita sus permisos y sus políticas.
-- **La conexión sigue siendo `postgres`.** Un adaptador creado sin `asUser` se salta RLS. Nada lo impide todavía; en producción (S14) convendrá un usuario de conexión sin ese poder.
+- **La conexión sigue siendo `postgres`.** Un adaptador creado sin `asUser` se salta RLS. La web solo puede usarlo ([ADR-0013](0013-web-con-nextjs.md)), pero en producción (S14) convendrá un usuario de conexión sin ese poder.
 - Las reglas de ámbito están en TypeScript y en SQL. Si cambian, cambian en los dos sitios.
 
 ## Cómo se verifica
