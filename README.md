@@ -22,6 +22,8 @@ Requiere Node 24 o superior.
 ```bash
 npm install
 npm run check      # tsc, tests, cobertura y specs ↔ tests
+npm run test:e2e   # Playwright; necesita `npx supabase start` y reinicia la base local
+npm run storybook  # catálogo de componentes
 npm run mutation   # Stryker: ¿los tests comprueban algo? (corte: 85 %)
 ```
 

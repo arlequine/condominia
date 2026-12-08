@@ -18,9 +18,11 @@
     "test:db": "supabase test db",
     "check": "npm run typecheck && npm run coverage",
     "storybook": "storybook dev -p 6006 --no-open",
-    "build-storybook": "storybook build"
+    "build-storybook": "storybook build",
+    "test:e2e": "playwright test"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.2",
     "@storybook/addon-a11y": "^11.0.3",
     "@storybook/nextjs-vite": "^11.0.3",
     "@stryker-mutator/core": "^10.1.1",
