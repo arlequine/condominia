@@ -68,8 +68,6 @@ export async function createSubdivisionAction(_previous: FormState, form: FormDa
   return done(`Privada ${result.value.name} creada`);
 }
 
-const MAX_PROBLEMS_SHOWN = 5;
-
 /** One unit per line; empty lines do not count. */
 export async function createUnitBatchAction(_previous: FormState, form: FormData): Promise<FormState> {
   const access = await requireAccess();
@@ -81,11 +79,8 @@ export async function createUnitBatchAction(_previous: FormState, form: FormData
   const result = await createUnitBatch({ actor, subdivisionId: values.subdivisionId as SubdivisionId, labels }, catalogDeps(actor));
   if (!result.ok) {
     if (result.error.type !== "BATCH_REJECTED") return failed(result.error.message, values);
-    const problems = result.error.problems.map((problem) => problem.message);
-    const hidden = problems.length - MAX_PROBLEMS_SHOWN;
-    const shown = problems.slice(0, MAX_PROBLEMS_SHOWN);
-    if (hidden > 0) shown.push(`Y ${hidden} más`);
-    return failed(shown.join("\n"), values);
+    // All of them (HU-01 R-06).
+    return failed(result.error.problems.map((problem) => problem.message).join("\n"), values);
   }
   revalidatePath("/", "layout");
   const { length } = result.value.units;
