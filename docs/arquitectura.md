@@ -1,6 +1,6 @@
 # Arquitectura
 
-Estado en la S7 (en curso). Este documento se actualiza en el mismo PR que cambia un módulo, un puerto o un adaptador. Las decisiones detrás de él están en [`docs/adr/`](adr/README.md).
+Estado en la S8 (en curso). Este documento se actualiza en el mismo PR que cambia un módulo, un puerto o un adaptador. Las decisiones detrás de él están en [`docs/adr/`](adr/README.md).
 
 ## Módulos, puertos y adaptadores
 
@@ -71,14 +71,20 @@ Next.js 16 ([ADR-0013](adr/0013-web-con-nextjs.md)). Para abrirla en local: `npx
 ```mermaid
 flowchart LR
   form["Formulario<br/>Client Component"] -- "Server Action" --> act["actions.ts"]
-  page["page.tsx<br/>Server Component"] --> q["catalog-queries"]
-  act --> uc["createSubdivision<br/>logIn"]
+  page["page.tsx<br/>Server Component"] --> q["catalog-queries<br/>dashboard-queries"]
+  act --> uc["createSubdivision<br/>createUnitBatch<br/>logIn"]
   page & act --> acc["requireAccess<br/>¿quién es y qué puede hacer?"]
   q & uc & acc --> as["transactAs(userId)"]
   as --> db[("Postgres<br/>con RLS")]
 ```
 
 `src/access/` decide el acceso de cada persona ([`specs/acceso.md`](../specs/acceso.md)); `src/web/` conecta la sesión y la base.
+
+Las páginas con sesión están en `src/app/(app)/`, dentro de un armazón con menú. El menú no autoriza: lo hace `Guarded` en cada página.
+
+`src/dashboards/` decide qué pantallas abre cada rol y lee lo que muestran ([`specs/consultas.md`](../specs/consultas.md)). Todas las tablas son `DataTable`.
+
+`src/ui/` es el catálogo de componentes, con los tokens en `src/app/globals.css` ([ADR-0014](adr/0014-design-system.md)). Para añadir uno: `npx shadcn@latest add <componente>`, y su historia. Se ve con `npm run storybook`, y `src/design-system.test.ts` obliga a usarlo ([ADR-0015](adr/0015-storybook.md)).
 
 ## Herramientas del harness (`tools/`)
 
@@ -135,7 +141,7 @@ flowchart LR
 
 ```mermaid
 flowchart TB
-  e2e["E2E · Playwright<br/>(S8)"]:::later
+  e2e["E2E · Playwright"]
   int["Integración · Postgres con RLS"]
   contract["Contrato · *.contract.ts<br/>el mismo comportamiento para cada adaptador"]
   acc["Aceptación · hu-NN.test.ts<br/>un test por escenario de la spec"]
@@ -144,8 +150,6 @@ flowchart TB
 
   specs["specs.test.ts<br/>specs ↔ tests"] -. vigila .-> acc
   stryker["Stryker · npm run mutation<br/>¿los tests comprueban algo?"] -. mide .-> unit & acc & contract
-
-  classDef later stroke-dasharray: 5 5
 ```
 
 | Nivel | Archivos | Qué demuestra |
@@ -155,6 +159,7 @@ flowchart TB
 | Contrato | `catalog-repository.contract.ts`, `accounts-repository.contract.ts` | Que el doble y Postgres se comportan como dice el puerto |
 | Integración | `src/**/*.integration.test.ts` | Los contratos contra Postgres, bajo RLS, y la concurrencia real: `npm run test:integration`. Necesita Supabase arrancado: corre en la CI, no en `npm run check` |
 | Base de datos | `supabase/tests/database/*.test.sql` | Las restricciones del esquema y el aislamiento entre usuarios, con pgTAP: `npm run test:db`. Necesita Supabase arrancado: corre en la CI, no en `npm run check` |
+| E2E | `e2e/*.spec.ts` | Los flujos principales en un navegador real, con la web compilada: acceso, aislamiento, altas y tablas. `npm run test:e2e`. Necesita Supabase arrancado y **reinicia la base local**: corre antes de cada push y en la CI |
 | Sincronía | `specs.test.ts` | Que specs y tests no se separan |
 
 ## Guardarraíles
@@ -168,7 +173,8 @@ flowchart TB
 | `.githooks/pre-commit` | Cada commit en verde por sí solo: copia el índice a una carpeta temporal y corre ahí `check-green.sh`. Lo lanza git y se activa con `npm install` | [0009](adr/0009-cada-commit-en-verde.md) |
 | `.github/workflows/guardrails-green.yml` | G2 en cada PR a `main`: el mismo `check-green.sh` del hook, ahora sin depender de la máquina ni del agente. Origen: [`harness/auditoria-reglas.md`](harness/auditoria-reglas.md) | [0007](adr/0007-guardarrailes-en-ci.md) |
 | `.github/workflows/database.yml` | Esquema, RLS y adaptadores contra un Supabase real en cada PR a `main`. Todavía no es obligatorio en el ruleset | [0012](adr/0012-rls-con-rol-propio.md) |
-| `.github/workflows/web.yml` | La web compila, en cada PR a `main`. Todavía no es obligatorio en el ruleset | [0013](adr/0013-web-con-nextjs.md) |
+| `.githooks/pre-push` | Los E2E pasan antes de subir | [0016](adr/0016-e2e-playwright.md) |
+| `.github/workflows/web.yml` | La web compila y pasa los E2E, en cada PR a `main`. Todavía no es obligatorio en el ruleset | [0013](adr/0013-web-con-nextjs.md) |
 | `.github/workflows/guardrails-adr.yml` | G3 en cada PR a `main`, también al editar la descripción. La descripción entra solo por `env:` | [0007](adr/0007-guardarrailes-en-ci.md) |
 | Job «Revisor de excepciones (no bloquea)» en `guardrails-adr.yml` | Comenta en el PR si un «Sin ADR» se sostiene. No está en el ruleset | [0008](adr/0008-revisor-de-excepciones.md) |
 | Ruleset «main · guardarraíles» (GitHub) | G2 y G3 obligatorios y atados a GitHub Actions; PR obligatorio; sin borrado ni force-push; sin excepciones | [0007](adr/0007-guardarrailes-en-ci.md) |

@@ -5,3 +5,4 @@ reports/
 next-env.d.ts
 *.tsbuildinfo
 .env*.local
+storybook-static/

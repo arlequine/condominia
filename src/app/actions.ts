@@ -7,15 +7,19 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { logIn } from "../access/log-in.ts";
 import { createSubdivision } from "../catalog/create-subdivision.ts";
+import { createUnitBatch } from "../catalog/create-unit-batch.ts";
 import { PostgresCatalog } from "../catalog/postgres/postgres-catalog.ts";
-import type { AuditEntryId, SectionId, SubdivisionId, UnitId } from "../catalog/types.ts";
+import type { Actor, AuditEntryId, SectionId, SubdivisionId, UnitId } from "../catalog/types.ts";
 import { transactAs } from "../web/database.ts";
 import { authenticate, endSession, requireAccess } from "../web/session.ts";
+import { saveTheme, toTheme } from "../web/theme.ts";
 
 /** What a form shows after being sent. `at` tells one answer from the next, even if they say the same. */
-export type FormState = { ok: boolean; message: string; at: number } | null;
+export type FormState = { ok: boolean; message: string; at: number; values: Record<string, string> } | null;
 
-const answer = (ok: boolean, message: string): FormState => ({ ok, message, at: Date.now() });
+// React empties a form after each answer: `values` is what to write back, so a mistake does not erase the rest.
+const done = (message: string): FormState => ({ ok: true, message, at: Date.now(), values: {} });
+const failed = (message: string, values: Record<string, string>): FormState => ({ ok: false, message, at: Date.now(), values });
 
 /** A form field can also be missing or a file. */
 function text(form: FormData, field: string): string {
@@ -24,8 +28,10 @@ function text(form: FormData, field: string): string {
 }
 
 export async function logInAction(_previous: FormState, form: FormData): Promise<FormState> {
-  const result = await logIn({ email: text(form, "email"), password: text(form, "password") }, authenticate);
-  if (!result.ok) return answer(false, result.error.message);
+  const email = text(form, "email");
+  const result = await logIn({ email, password: text(form, "password") }, authenticate);
+  // Never the password: it would travel back to the browser.
+  if (!result.ok) return failed(result.error.message, { email });
   redirect("/");
 }
 
@@ -34,11 +40,20 @@ export async function logOutAction(): Promise<void> {
   redirect("/login");
 }
 
+/** Open to anyone, even without a session: it only changes how their own browser sees the page. */
+export async function changeThemeAction(form: FormData): Promise<void> {
+  await saveTheme(toTheme(text(form, "theme")));
+}
+
 const ids = {
   newSubdivisionId: () => randomUUID() as string as SubdivisionId,
   newUnitId: () => randomUUID() as string as UnitId,
   newAuditEntryId: () => randomUUID() as string as AuditEntryId,
 };
+
+function catalogDeps(actor: Actor) {
+  return { repo: new PostgresCatalog(transactAs(actor.id)), ids, clock: { now: () => new Date() } };
+}
 
 export async function createSubdivisionAction(_previous: FormState, form: FormData): Promise<FormState> {
   const access = await requireAccess();
@@ -46,11 +61,28 @@ export async function createSubdivisionAction(_previous: FormState, form: FormDa
   if (access.kind !== "granted") redirect("/");
 
   const { actor } = access;
-  const result = await createSubdivision(
-    { actor, sectionId: text(form, "sectionId") as SectionId, name: text(form, "name") },
-    { repo: new PostgresCatalog(transactAs(actor.id)), ids, clock: { now: () => new Date() } },
-  );
-  if (!result.ok) return answer(false, result.error.message);
-  revalidatePath("/");
-  return answer(true, `Privada ${result.value.name} creada`);
+  const values = { sectionId: text(form, "sectionId"), name: text(form, "name") };
+  const result = await createSubdivision({ actor, sectionId: values.sectionId as SectionId, name: values.name }, catalogDeps(actor));
+  if (!result.ok) return failed(result.error.message, values);
+  revalidatePath("/", "layout");
+  return done(`Privada ${result.value.name} creada`);
+}
+
+/** One unit per line; empty lines do not count. */
+export async function createUnitBatchAction(_previous: FormState, form: FormData): Promise<FormState> {
+  const access = await requireAccess();
+  if (access.kind !== "granted") redirect("/");
+
+  const { actor } = access;
+  const values = { subdivisionId: text(form, "subdivisionId"), labels: text(form, "labels") };
+  const labels = values.labels.split(/\r?\n/).filter((line) => line.trim() !== "");
+  const result = await createUnitBatch({ actor, subdivisionId: values.subdivisionId as SubdivisionId, labels }, catalogDeps(actor));
+  if (!result.ok) {
+    if (result.error.type !== "BATCH_REJECTED") return failed(result.error.message, values);
+    // All of them (HU-01 R-06).
+    return failed(result.error.problems.map((problem) => problem.message).join("\n"), values);
+  }
+  revalidatePath("/", "layout");
+  const { length } = result.value.units;
+  return done(length === 1 ? "1 vivienda agregada" : `${length} viviendas agregadas`);
 }

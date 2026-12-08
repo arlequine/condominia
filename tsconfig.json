@@ -16,10 +16,11 @@
     "erasableSyntaxOnly": true,
     "noUncheckedIndexedAccess": true,
     "exactOptionalPropertyTypes": true,
+    "paths": { "@/*": ["./src/*"] },
     "types": ["node"],
     "skipLibCheck": true,
     "plugins": [{ "name": "next" }]
   },
-  "include": ["src", "tools", "evals", "next.config.ts", "vitest.config.ts", "vitest.integration.config.ts", ".next/types/**/*.ts", ".next/dev/types/**/*.ts"],
+  "include": ["src", "e2e", "playwright.config.ts", ".storybook/*", "tools", "evals", "next.config.ts", "vitest.config.ts", "vitest.integration.config.ts", ".next/types/**/*.ts", ".next/dev/types/**/*.ts"],
   "exclude": ["node_modules"]
 }

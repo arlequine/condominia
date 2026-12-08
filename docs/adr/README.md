@@ -23,5 +23,8 @@ Mientras su PR no está fusionado, un ADR se corrige en el mismo PR. Ya fusionad
 | [0011](0011-adaptadores-pg.md) | Los adaptadores hablan con Postgres mediante `pg`, con una transacción por operación | Aceptado |
 | [0012](0012-rls-con-rol-propio.md) | RLS aísla los datos, con un rol de Postgres propio de la aplicación | Aceptado |
 | [0013](0013-web-con-nextjs.md) | La web es Next.js 16: lee y escribe desde el servidor, y Supabase solo identifica al usuario | Aceptado |
+| [0014](0014-design-system.md) | El design system es Tailwind con componentes de Shadcn/UI copiados al repo | Aceptado |
+| [0015](0015-storybook.md) | El catálogo se muestra con Storybook y un test obliga a usarlo | Aceptado |
+| [0016](0016-e2e-playwright.md) | Los flujos principales se prueban con Playwright antes de cada push | Aceptado |
 
 Para uno nuevo, copia [`plantilla.md`](plantilla.md) con el siguiente número.
