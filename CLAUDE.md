@@ -27,6 +27,7 @@ Repositorio de la aplicación **CondominIA**: producto, specs y código. El segu
 - El harness bloquea los commits en `main` y el borrado de ramas. Si un bloqueo te detiene, no lo rodees: avísame.
 - El harness también bloquea cualquier commit si `npm run check` falla o si hay tests apagados (`.skip`, `.only`, `.todo`): solo se hace commit en verde (`.claude/hooks/exigir-verde.sh`). Cada commit tiene que estar en verde **por sí solo**: lo comprueba git con `.githooks/pre-commit`; no uses `--no-verify`.
 - Al editar, el harness pregunta antes de cambiar código de `src/` sin ningún test, contrato ni spec en curso (`exigir-test-primero.sh`) y antes de quitar aserciones o tests (`no-debilitar-tests.sh`). Si pregunta, explica por qué el cambio es legítimo; no lo rodees.
+- Antes de cada push, git ejecuta los E2E (`.githooks/pre-push`): hace falta `npx supabase start`, y **reinicia la base local**. No uses `--no-verify`.
 - Los PR los aprueba y fusiona el estudiante en GitHub.
 
 ## Idioma
