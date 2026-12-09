@@ -27,3 +27,11 @@ export interface AssistantDeps {
 
 /** From a question to its answer. If the model or the database fail, it rejects. */
 export type AssistantLoop = (cmd: { question: string }, deps: AssistantDeps) => Promise<Result<Answer, AssistantError>>;
+
+export type AssistantErrorCode = "EMPTY_QUESTION" | "QUESTION_TOO_LONG" | AssistantError["type"] | "ASSISTANT_UNAVAILABLE";
+
+export type AssistantEvent =
+  | { type: "text"; text: string } // a new part of the answer
+  | { type: "tool" } // "Consultando…", and what was shown of this turn is withdrawn
+  | { type: "done"; sources: RuleSource[] }
+  | { type: "error"; code: AssistantErrorCode; message: string }; // it replaces whatever was shown

@@ -71,7 +71,7 @@ flowchart LR
 
 ## Asistente (`src/assistant/`)
 
-Responde preguntas sobre los reglamentos ([spec](../specs/asistente-reglamento.md)) con un bucle de LangGraph ([ADR-0018](adr/0018-bucle-con-langgraph.md)). La aplicación usa `create-agent-loop.ts`; `state-graph-loop.ts`, armada a mano, es una referencia. Las dos pasan el mismo contrato. `toolbox.ts` decide qué herramientas recibe cada rol. Todavía no está conectado a la web ni a un modelo real.
+Responde preguntas sobre los reglamentos ([spec](../specs/asistente-reglamento.md)) con un bucle de LangGraph ([ADR-0018](adr/0018-bucle-con-langgraph.md)). La pantalla `/assistant` envía cada pregunta a `src/app/api/assistant/route.ts`, que responde con eventos (`askAssistant`), uno por línea, según llegan; `chat.ts` decide qué muestra cada uno. `src/web/assistant.ts` conecta los servicios reales, y el modelo sale de `ASSISTANT_MODEL` (`model.ts`). La aplicación usa `create-agent-loop.ts`; `state-graph-loop.ts`, armada a mano, es una referencia. Las dos pasan el mismo contrato. `toolbox.ts` decide qué herramientas recibe cada rol. Los E2E no usan un modelo: `e2e/local.ts` nombra uno que no existe.
 
 ```mermaid
 flowchart LR

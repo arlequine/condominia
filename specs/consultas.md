@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Versión | 0.4 |
+| Versión | 0.5 |
 | Fecha | 2026-12-08 |
 | Historia | Transversal: muestra los datos de [HU-01](hu-01-alta-privada-viviendas.md) y [HU-02](hu-02-residentes-guardias.md) · Tickets T-01 y T-02 |
 | Implementa | RF-01 (parcial: consulta); aplica RNF-04 y RNF-05 |
@@ -37,7 +37,7 @@ Los términos son los de HU-01 y HU-02.
 
 | ID | Regla | Origen |
 |---|---|---|
-| C-01 | Entre las personas con acceso ([acceso](acceso.md), L-04), Inicio lo abren todos los roles; privadas y viviendas, solo administración y guardia; cuentas y actividad, solo administración. Quien abre una pantalla que no es de su rol ve "No tienes permiso". Sin sesión o sin acceso se aplica acceso L-04 y L-05. | RNF-05 · HU-11 esc. 4 |
+| C-01 | Entre las personas con acceso ([acceso](acceso.md), L-04), Inicio y Asistente ([asistente](asistente-reglamento.md)) los abren todos los roles; privadas y viviendas, solo administración y guardia; cuentas y actividad, solo administración. Quien abre una pantalla que no es de su rol ve "No tienes permiso". Sin sesión o sin acceso se aplica acceso L-04 y L-05. | RNF-05 · HU-11 esc. 4 |
 | C-02 | El menú muestra exactamente las pantallas que el rol puede abrir. Cada pantalla lo comprueba de nuevo. | Spec |
 | C-03 | Una tabla, una cifra o una búsqueda nunca incluye filas que la persona no ve según RNF-05. | RNF-05 |
 | C-04 | En Cuentas, de cada una se muestran exactamente su correo, rol, lugar y estado. Nunca el código de activación ni su huella. | HU-02 R-12 |
@@ -60,8 +60,8 @@ Datos de todos los escenarios: los [datos de prueba](../docs/datos-de-prueba.md)
 Escenario 1: cada rol abre sus pantallas (C-01, C-02)
   Dado una administración, un guardia y una residente
   Entonces la administración puede abrir todas
-  Y el guardia puede abrir Inicio, Privadas y Viviendas
-  Y la residente solo puede abrir Inicio
+  Y el guardia puede abrir Inicio, Privadas, Viviendas y Asistente
+  Y la residente solo puede abrir Inicio y Asistente
 
 Escenario 2: pantalla sin permiso (C-01, C-02)
   Cuando un guardia escribe la dirección de Cuentas
@@ -195,6 +195,7 @@ Errores: "No tienes permiso" (C-01) y el de C-14. Las consultas reciben un `tran
 
 | Versión | Fecha | Cambio |
 |---|---|---|
+| 0.5 | 2026-12-08 | C-01 y escenario 1: el Asistente lo abren todos los roles |
 | 0.4 | 2026-12-08 | C-11: Actividad muestra también los reglamentos creados y los artículos editados o retirados |
 | 0.3 | 2026-12-08 | C-11: Actividad muestra los artículos publicados ([HU-12](hu-12-reglamento.md)) |
 | 0.2 | 2026-12-08 | Corrige `revisar-spec` (nota C): contenido de cada pantalla (C-09 a C-12), formularios (C-13) y fallos (C-14); C-01 ya no choca con [acceso](acceso.md) |

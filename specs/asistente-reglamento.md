@@ -6,6 +6,7 @@
 | Fecha | 2026-12-08 |
 | Historia | Amplía [HU-12](hu-12-reglamento.md) con la respuesta redactada que dejó fuera · Ticket T-18 |
 | Implementa | RF-12; aplica RNF-05, RNF-06 y RNF-07 |
+| Código | `src/assistant/`, `src/web/assistant.ts`, `src/app/api/assistant/` y `src/app/(app)/assistant/` · escenarios 1–12, 14 y 15 en `src/assistant/*.test.ts`, el 5 también contra Postgres y el 3, el 11 y la pantalla en `e2e/assistant.spec.ts`. Pendientes: 13 y 16, con el modelo real |
 | Estado | v0.3 aprobada por el estudiante (2026-12-08). `revisar-spec`: nota B, con los supuestos S-01 a S-04 y las preguntas de §7 |
 
 ## 1. Contexto
@@ -201,7 +202,7 @@ Toda pregunta termina con exactamente un `done` o un `error`.
 | P-03 | RNF-07 (primera respuesta en < 5 s en el p95) se mide en producción. | Planificada (S14) |
 | P-04 | `site-inspector` se ejecuta como proceso local. ¿Cómo se despliega en Vercel? Mientras tanto, B-07: el asistente funciona sin él. | Abierta (S14) |
 | P-05 | ¿Basta el umbral del escenario 16 (16 de 16 y 22 de 24)? | Resuelta (2026-12-08): sí |
-| P-06 | Consultas C-01 enumera las pantallas de cada rol, sin el asistente. | Cambio pendiente de consultas |
+| P-06 | Consultas C-01 enumera las pantallas de cada rol, sin el asistente. | Resuelta (2026-12-08): consultas v0.5 |
 | P-07 | RF-12 pide encontrar los artículos, no redactar la respuesta. | Cambio pendiente del PRD |
 | P-08 | `buildRulesPrompt` (HU-12) prepara una sola llamada con los fragmentos ya buscados. En el bucle, los fragmentos son el resultado de una herramienta: hay que separar sus instrucciones de su formato. | Cambio pendiente de HU-12 |
 

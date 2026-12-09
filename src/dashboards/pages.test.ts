@@ -6,7 +6,7 @@ import type { Role } from "../catalog/types.ts";
 const pagesOf = (role: Role) => PAGE_PATHS.filter((path) => canOpen(role, path));
 
 test("Escenario 1: cada rol abre sus pantallas", () => {
-  assert.deepEqual(pagesOf("admin"), ["/", "/subdivisions", "/units", "/accounts", "/activity"]);
-  assert.deepEqual(pagesOf("guard"), ["/", "/subdivisions", "/units"]);
-  assert.deepEqual(pagesOf("resident"), ["/"]);
+  assert.deepEqual(pagesOf("admin"), ["/", "/subdivisions", "/units", "/accounts", "/activity", "/assistant"]);
+  assert.deepEqual(pagesOf("guard"), ["/", "/subdivisions", "/units", "/assistant"]);
+  assert.deepEqual(pagesOf("resident"), ["/", "/assistant"]);
 });

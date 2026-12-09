@@ -2,13 +2,13 @@
 // nobody would notice it: these look at all the browser receives, not only at what it shows.
 import { expect, test } from "./test.ts";
 
-const ALL = ["Inicio", "Privadas", "Viviendas", "Cuentas", "Actividad"];
-const PATHS = { Privadas: "/subdivisions", Viviendas: "/units", Cuentas: "/accounts", Actividad: "/activity" };
+const ALL = ["Inicio", "Asistente", "Privadas", "Viviendas", "Cuentas", "Actividad"];
+const PATHS = { Asistente: "/assistant", Privadas: "/subdivisions", Viviendas: "/units", Cuentas: "/accounts", Actividad: "/activity" };
 
 for (const { who, email, opens } of [
   { who: "la administración", email: "admin@valle-real.example", opens: ALL },
-  { who: "un guardia", email: "gus@valle-real.example", opens: ["Inicio", "Privadas", "Viviendas"] },
-  { who: "una residente", email: "ana@valle-real.example", opens: ["Inicio"] },
+  { who: "un guardia", email: "gus@valle-real.example", opens: ["Inicio", "Asistente", "Privadas", "Viviendas"] },
+  { who: "una residente", email: "ana@valle-real.example", opens: ["Inicio", "Asistente"] },
 ]) {
   test(`Escenarios 1 y 2: las pantallas de ${who}`, async ({ as }) => {
     const page = await as(email);

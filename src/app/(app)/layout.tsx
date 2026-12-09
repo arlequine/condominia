@@ -1,5 +1,5 @@
 // The frame of every page behind a session. Hiding a link protects nothing: each page checks the access again.
-import { Building2Icon, DoorClosedIcon, FenceIcon, HistoryIcon, HouseIcon, LogOutIcon, UsersIcon } from "lucide-react";
+import { Building2Icon, DoorClosedIcon, FenceIcon, HistoryIcon, HouseIcon, LogOutIcon, MessageCircleQuestionIcon, UsersIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { listSections } from "../../catalog/postgres/catalog-queries.ts";
 import type { Role } from "../../catalog/types.ts";
@@ -19,7 +19,13 @@ const ROLE_NAMES = { admin: "Administración", guard: "Guardia", resident: "Resi
 
 // Icons go as elements: a function cannot travel from a Server to a Client Component.
 const NAVIGATION: { label: string; links: { href: PagePath; label: string; icon: ReactNode }[] }[] = [
-  { label: "General", links: [{ href: "/", label: "Inicio", icon: <HouseIcon /> }] },
+  {
+    label: "General",
+    links: [
+      { href: "/", label: "Inicio", icon: <HouseIcon /> },
+      { href: "/assistant", label: "Asistente", icon: <MessageCircleQuestionIcon /> },
+    ],
+  },
   {
     label: "Estructura",
     links: [

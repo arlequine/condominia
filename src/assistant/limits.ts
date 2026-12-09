@@ -1,2 +1,3 @@
 export const MAX_TURNS = 5; // B-06
+export const ANSWER_TIMEOUT_MS = 60_000; // B-08
 export const SITE_TIMEOUT_MS = 5000; // B-07

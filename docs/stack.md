@@ -22,6 +22,7 @@ Es un índice: las versiones están en [`package.json`](../package.json), los po
 | Aislamiento | RLS, con un rol propio | Que `condominia_app`, el rol de la app, no vea datos ajenos | Permisos para los roles de la API de Supabase | [0012](adr/0012-rls-con-rol-propio.md) |
 | Vectores | pgvector, extensión de PostgreSQL | Buscar en los reglamentos por su significado | Un índice vectorial: con RLS, descarta resultados válidos | — |
 | Embeddings | API de Voyage AI, con fetch | Convertir textos en vectores | El SDK de Voyage | [0017](adr/0017-embeddings-voyage.md) |
+| Modelo del asistente | `@langchain/anthropic` | Claude, elegido con `ASSISTANT_MODEL` e `initChatModel` | Importar el paquete de un proveedor fuera de `model.ts` | [0018](adr/0018-bucle-con-langgraph.md) |
 | Asistente | `langchain`, `@langchain/langgraph`, `@langchain/core` y `@langchain/mcp-adapters` | El bucle, las herramientas (también las de un servidor MCP) y el modelo, en `src/assistant/` | El SDK de un proveedor; LangChain fuera de `src/assistant/` | [0018](adr/0018-bucle-con-langgraph.md) |
 | Sesión | `@supabase/ssr` y `@supabase/supabase-js` | Identificar al usuario, solo en el servidor | Consultar datos con ellos | [0013](adr/0013-web-con-nextjs.md) |
 
