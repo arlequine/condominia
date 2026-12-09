@@ -59,6 +59,14 @@ describe("Asistente · conversaciones", () => {
     assert.equal((await latestThread(conversations)).threadId, fresh.threadId);
   });
 
+  test("the screen shows every question, though the model receives only the last ones (B-17)", async () => {
+    const { model, conversations, ask } = world([1, 2, 3, 4, 5, 6].map((n) => says(`R${n}`)));
+    const { threadId } = await latestThread(conversations);
+    for (const n of [1, 2, 3, 4, 5, 6]) await ask(`¿${n}?`, threadId);
+    assert.equal(model.calls.at(-1)!.filter((message) => message.type === "human").length, 5);
+    assert.deepEqual((await latestThread(conversations)).exchanges.map(({ question, answer }) => `${question} ${answer}`), ["¿1? R1", "¿2? R2", "¿3? R3", "¿4? R4", "¿5? R5", "¿6? R6"]);
+  });
+
   test("a question that did not end with an answer comes back as such (B-06)", async () => {
     const { conversations, ask } = world(Array.from({ length: 5 }, () => looksFor("alberca")));
     const { threadId } = await latestThread(conversations);

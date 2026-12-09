@@ -3,7 +3,7 @@ import { AIMessage, AIMessageChunk, createAgent, createMiddleware, MiddlewareErr
 import type { BaseMessage } from "langchain";
 import { err } from "../catalog/types.ts";
 import type { Result } from "../catalog/types.ts";
-import { withToolResults } from "./history.ts";
+import { sentToTheModel } from "./history.ts";
 import { instructionsFor } from "./instructions.ts";
 import { MAX_TURNS } from "./limits.ts";
 import { outcomeOf, sourcesOf, thisQuestion } from "./outcome.ts";
@@ -34,10 +34,11 @@ const onlyRejectionsForTheModel = createMiddleware({
   },
 });
 
-// Earlier questions may have ended with tool calls and no result (B-06, B-07): the provider would reject them.
-const answerPendingToolCalls = createMiddleware({
-  name: "AnswerPendingToolCalls",
-  wrapModelCall: (request, handler) => handler({ ...request, messages: withToolResults(request.messages) }),
+// Only the last questions (B-17), and earlier ones that ended with tool calls and no result answered (B-06, B-07):
+// the provider would reject them. Only what is sent: the state keeps it all.
+const onlyWhatTheModelReceives = createMiddleware({
+  name: "OnlyWhatTheModelReceives",
+  wrapModelCall: (request, handler) => handler({ ...request, messages: sentToTheModel(request.messages) }),
 });
 
 // Its name in the graph createAgent builds. The tests of askAssistant fail if it changes.
@@ -52,7 +53,7 @@ export async function* streamAgentLoop(
   { model, tools, site, checkpointer }: AssistantDeps,
   signal?: AbortSignal,
 ): AsyncGenerator<LoopEvent, Result<Answer, AssistantError>> {
-  const agent = createAgent({ model, tools, systemPrompt: instructionsFor(site), middleware: [limitTurns, onlyRejectionsForTheModel, answerPendingToolCalls], checkpointer });
+  const agent = createAgent({ model, tools, systemPrompt: instructionsFor(site), middleware: [limitTurns, onlyRejectionsForTheModel, onlyWhatTheModelReceives], checkpointer });
   let messages: BaseMessage[] = [];
   try {
     const stream = await agent.stream({ messages: [{ role: "user", content: question }] }, { configurable: { thread_id: threadId }, streamMode: ["messages", "updates", "values"], ...(signal && { signal }) });

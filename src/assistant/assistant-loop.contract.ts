@@ -166,6 +166,24 @@ export function describeAssistantLoopContract(name: string, loop: AssistantLoop)
       assert.equal(searched.length - before.searches, 4);
     });
 
+    test("Escenario 21: conversaciones largas", async () => {
+      const answered = [...searchesThenAnswers(1, "P1"), ...[2, 3, 4, 5].flatMap((n) => searchesThenAnswers(0, `P${n}`))];
+      const { model, searched, ask } = world([...answered, ...Array.from({ length: 10 }, () => looksFor("ruido"))]);
+      for (const n of [1, 2, 3, 4, 5]) assert.ok((await ask(`¿${n}?`)).ok);
+      const before = { calls: model.callCount, searches: searched.length };
+
+      assert.deepEqual(await ask("¿6?"), err({ type: "NO_ANSWER", message: messages.noAnswer() }));
+      const [first, last] = [model.calls[before.calls]!.messages, model.calls.at(-1)!.messages];
+      // Never anything of the first question: neither it, nor its search, nor its answer.
+      assert.deepEqual(first.filter((message) => message.type === "human").map((message) => message.text), ["¿2?", "¿3?", "¿4?", "¿5?", "¿6?"]);
+      assert.equal(first.some((message) => /P1/.test(message.text)), false);
+      assert.deepEqual(first.slice(1).map((message) => message.type), ["human", "ai", "human", "ai", "human", "ai", "human", "ai", "human"]);
+      // The sixth keeps all its own turns, and still only five of them (B-06).
+      assert.equal(last.filter((message) => message.type === "tool").length, 4);
+      assert.equal(model.callCount - before.calls, 5);
+      assert.equal(searched.length - before.searches, 4);
+    });
+
     // Real providers reject a history with a tool call and no result: the conversation would never answer again.
     test("a question that ended without its tool results does not break the conversation (B-06, B-07)", async () => {
       const unavailable = { type: "UNAVAILABLE", message: "No se pudo consultar el reglamento. Inténtalo de nuevo en unos minutos" } as const;

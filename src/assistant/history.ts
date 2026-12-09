@@ -1,6 +1,20 @@
-// What the model receives of a conversation (specs/asistente-reglamento.md, B-06 and B-07).
-import { AIMessage, ToolMessage } from "@langchain/core/messages";
+// What the model receives of a conversation (specs/asistente-reglamento.md, B-06, B-07 and B-17).
+// Only what is sent: the conversation keeps what happened, and the screen shows all of it.
+import { AIMessage, HumanMessage, ToolMessage } from "@langchain/core/messages";
 import type { BaseMessage } from "@langchain/core/messages";
+import { MAX_QUESTIONS_SENT } from "./limits.ts";
+
+/** The last questions, each one whole: with all its turns and results. Never a summary (ADR-0019). */
+export function recentQuestions(messages: BaseMessage[], count = MAX_QUESTIONS_SENT): BaseMessage[] {
+  const asked = messages.flatMap((message, i) => (HumanMessage.isInstance(message) ? [i] : []));
+  // It cuts where a question starts, so a tool call is never sent without its result.
+  return asked.length <= count ? messages : messages.slice(asked[asked.length - count]);
+}
+
+/** Everything the model receives of the conversation. */
+export function sentToTheModel(messages: BaseMessage[]): BaseMessage[] {
+  return withToolResults(recentQuestions(messages));
+}
 
 const NOT_RUN = "Sin resultado: la pregunta terminó antes de ejecutar esta herramienta.";
 

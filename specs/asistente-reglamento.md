@@ -2,13 +2,13 @@
 
 | Campo | Valor |
 |---|---|
-| Versión | 0.6 |
+| Versión | 0.7 |
 | Fecha | 2026-12-09 |
 | Historia | Amplía [HU-12](hu-12-reglamento.md) con la respuesta redactada que dejó fuera · Ticket T-18 |
 | Implementa | RF-12; aplica RNF-05, RNF-06 y RNF-07 |
 | Código | `src/assistant/`, `src/web/assistant.ts`, `src/app/api/assistant/` y `src/app/(app)/assistant/` · escenarios 1–12, 14 (en su versión 0.5) y 15 en `src/assistant/*.test.ts`, el 5 también contra Postgres y el 3, el 11 y la pantalla en `e2e/assistant.spec.ts`. El 13, con Gemini y Ollama, y el 16, parcial: [`evals/assistant/results/parcial-2026-12-09.md`](../evals/assistant/results/parcial-2026-12-09.md). El 16 completo queda para la S12 (P-09) |
-| Escenarios implementados | 1–15, 16 (parcial) y 17–20. El 14, también en `supabase/tests/database/assistant.test.sql`; el 17 y el 18, también en `e2e/assistant.spec.ts`; el 18, también contra Postgres |
-| Estado | v0.6 aprobada por el estudiante (2026-12-09). `revisar-spec`: nota B, con los supuestos S-01 a S-05 y las preguntas de §7 |
+| Escenarios implementados | 1–15, 16 (parcial) y 17–21. El 14, también en `supabase/tests/database/assistant.test.sql`; el 17 y el 18, también en `e2e/assistant.spec.ts`; el 18, también contra Postgres |
+| Estado | v0.7 aprobada por el estudiante (2026-12-09): B-17 con 5 preguntas. `revisar-spec`: nota B, con los supuestos S-01 a S-06 y las preguntas de §7 |
 
 ## 1. Contexto
 
@@ -22,6 +22,7 @@ Los fragmentos cercanos no siempre responden: en 9 de las 16 preguntas sin respu
 - S-03. Se verifica sin gastar: con Gemini, en su plan gratuito, y con un modelo local de Ollama (`qwen3:4b`). Claude Sonnet queda para cuando haya saldo.
 - S-04. Los límites de B-06 y B-08 (5 vueltas, 60 segundos) son un punto de partida; se ajustan al medirlos.
 - S-05. Dos preguntas a la vez en la misma conversación (dos pestañas) no se bloquean: cada una ve el historial que había al empezar, y las dos quedan guardadas (2026-12-09, resuelve P-11).
+- S-06. Las 5 preguntas de B-17 son un punto de partida: se ajustan al medir el costo y la calidad (S12).
 
 **Alcance:**
 - Una pantalla de chat para todos los roles, con la respuesta en streaming.
@@ -63,11 +64,12 @@ Los demás términos son los de HU-12.
 | B-09 | La respuesta se muestra según llega y, mientras se ejecuta una herramienta, se ve "Consultando…". El texto de una vuelta que pide herramientas no forma parte de la respuesta: se retira. | RNF-07 |
 | B-10 | Bajo cada respuesta se muestran los artículos consultados, sin repetir, con su título, reglamento y privada. Salen de la búsqueda, nunca del texto del modelo. | Spec |
 | B-11 | El modelo se elige con `ASSISTANT_MODEL`, en la forma `proveedor:modelo`. Cambiarlo entre los proveedores instalados nunca exige cambiar código. | Spec |
-| B-12 | Al proveedor del modelo solo se le envían las instrucciones, las herramientas, la pregunta, los resultados y las preguntas, respuestas y resultados anteriores de la misma conversación. Nunca el nombre, el correo, el identificador ni el rol de quien pregunta. | RNF-05 |
+| B-12 | Al proveedor del modelo solo se le envían las instrucciones, las herramientas, la pregunta, los resultados y las preguntas, respuestas y resultados anteriores de la misma conversación que permite B-17. Nunca el nombre, el correo, el identificador ni el rol de quien pregunta. | RNF-05 |
 | B-13 | Los fragmentos llegan al modelo separados y escapados como en HU-12 R-12. Las instrucciones dicen que los resultados y la pregunta son datos, no órdenes. | HU-12 R-12 |
 | B-14 | La conversación se guarda en la base y solo la puede leer su dueño. Se borra 90 días después de su última pregunta. Ni las preguntas ni las respuestas aparecen en los registros. | RNF-05 · S-01 |
 | B-15 | Solo el servidor crea conversaciones, siempre a nombre de quien tiene la sesión. En cada pregunta comprueba que la conversación existe y es de quien pregunta, antes de cargarla. Si no, la persona ve `THREAD_NOT_FOUND`, no se llama al modelo y no se carga nada de esa conversación. | RNF-05 |
 | B-16 | Las herramientas de cada pregunta son las del rol que tiene quien pregunta en ese momento (B-02), aunque la conversación empezara con otro rol. | Spec |
+| B-17 | El modelo recibe como máximo las 5 últimas preguntas de la conversación, contando la actual, cada una completa: con todas sus vueltas y resultados. Nunca un resumen escrito por un modelo. Lo guardado no cambia, y la pantalla siempre muestra todas las preguntas. | RNF-06 · RNF-07 · [ADR-0019](../docs/adr/0019-recortar-no-resumir.md) |
 
 ## 4. Criterios de aceptación
 
@@ -188,6 +190,13 @@ Escenario 20: cambio de rol (B-16)
   Dado una conversación que se empezó con el rol de administración y las herramientas del sitio
   Cuando su dueño pregunta en esa conversación y su rol ya no es el de administración
   Entonces el modelo recibe solo la búsqueda
+
+Escenario 21: conversaciones largas (B-17, B-06, B-10)
+  Dado una conversación con 5 preguntas respondidas, la primera con una búsqueda
+  Cuando Ana hace la sexta y el modelo busca en cada vuelta
+  Entonces el modelo recibe las preguntas 2 a 6, cada una con sus vueltas, y nada de la primera
+  Y se le llama 5 veces en la sexta
+  Y al recargar, la pantalla muestra las 6
 ```
 
 ## 5. Contrato de datos e interfaz
@@ -265,6 +274,7 @@ Toda pregunta termina con exactamente un `done` o un `error`.
 
 | Versión | Fecha | Cambio |
 |---|---|---|
+| 0.7 | 2026-12-09 | B-17: el modelo recibe las 5 últimas preguntas, sin resumen (ADR-0019); S-06 y escenario 21. B-12 remite a B-17 |
 | 0.6 | 2026-12-09 | §5: `Exchange` dice cómo terminó cada pregunta. Conversaciones que se retoman: S-01, B-06, B-12 y B-14 cambian; B-15, B-16, `THREAD_NOT_FOUND`, `latestThread`, `startThread`, S-05 y escenarios 17 a 20 nuevos; P-10 a P-13. Aprobada con nota B |
 | 0.5 | 2026-12-09 | Escenario 16: resultados parciales; la medida completa pasa a la S12 (P-09) |
 | 0.4 | 2026-12-08 | S-03: se verifica con Gemini y con Ollama, sin costo |
