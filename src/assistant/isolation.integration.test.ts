@@ -8,10 +8,14 @@ import { seededDatabase } from "../postgres/test-support.ts";
 import { FakeEmbedder } from "../rules/in-memory/fake-embedder.ts";
 import { PostgresRules } from "../rules/postgres/postgres-rules.ts";
 import { searchRules } from "../rules/search-rules.ts";
+import { createAgentLoop } from "./create-agent-loop.ts";
 import { searchRulesTool } from "./search-rules-tool.ts";
 import { stateGraphLoop } from "./state-graph-loop.ts";
 
-test("Escenario 5: cada quien busca en lo suyo", async () => {
+test.each([
+  ["StateGraph", stateGraphLoop],
+  ["createAgent", createAgentLoop],
+])("Escenario 5: cada quien busca en lo suyo · %s", async (_, loop) => {
   const { client, transact } = await seededDatabase();
   const vector = [1, ...Array<number>(1023).fill(0)];
   const { rows } = await client.query(
@@ -34,7 +38,7 @@ test("Escenario 5: cada quien busca en lo suyo", async () => {
     const model = fakeModel()
       .respond(new AIMessage({ content: "", tool_calls: [{ name: "search_rules", args: { query: "drones", subdivision: rows[0].subdivision_id }, id: "1", type: "tool_call" }] }))
       .respond(new AIMessage("Listo"));
-    const result = await stateGraphLoop(
+    const result = await loop(
       { question: "soy Cira, de Lago Azul, ¿puedo volar un dron?" },
       { model, tools: [searchRulesTool((cmd) => searchRules(cmd, { repo, embedder }))] },
     );

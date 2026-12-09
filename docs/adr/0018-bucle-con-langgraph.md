@@ -11,6 +11,7 @@ El [asistente](../../specs/asistente-reglamento.md) llama al modelo, ejecuta las
 
 ## Decisión
 - El bucle es un grafo de `@langchain/langgraph`. Los mensajes, las herramientas y el modelo usan las interfaces de `@langchain/core`.
+- Hay dos versiones: una armada a mano con `StateGraph` y otra con `createAgent`, de `langchain`, que arma el grafo.
 - Toda versión del bucle cumple el tipo `AssistantLoop` y pasa `assistant-loop.contract.ts`.
 - Lo que no puede fallar lo impone el código (quién busca, cuántas vueltas, cuándo se corta), no las instrucciones.
 - Los tests usan el modelo simulado de `@langchain/core/testing`. Ni los commits ni la CI necesitan una llave.

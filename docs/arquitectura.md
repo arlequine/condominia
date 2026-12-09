@@ -71,7 +71,7 @@ flowchart LR
 
 ## Asistente (`src/assistant/`)
 
-Responde preguntas sobre los reglamentos ([spec](../specs/asistente-reglamento.md)) con un bucle de LangGraph ([ADR-0018](adr/0018-bucle-con-langgraph.md)). Todavía no está conectado a la web ni a un modelo real.
+Responde preguntas sobre los reglamentos ([spec](../specs/asistente-reglamento.md)) con un bucle de LangGraph ([ADR-0018](adr/0018-bucle-con-langgraph.md)). Hay dos versiones que pasan el mismo contrato: `state-graph-loop.ts`, armada a mano, y `create-agent-loop.ts`, con `createAgent`. Todavía no está conectado a la web ni a un modelo real.
 
 ```mermaid
 flowchart LR
