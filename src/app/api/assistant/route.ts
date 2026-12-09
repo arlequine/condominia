@@ -1,6 +1,7 @@
 // The answer of the assistant, event by event, one JSON per line (specs/asistente-reglamento.md §5).
-import { askAssistant } from "../../../assistant/ask-assistant.ts";
+import { askAssistant, decideApprovals } from "../../../assistant/ask-assistant.ts";
 import { encodeEvent } from "../../../assistant/chat.ts";
+import { readRequest } from "../../../assistant/request.ts";
 import { canOpen } from "../../../dashboards/pages.ts";
 import { assistantFor } from "../../../web/assistant.ts";
 import { requireAccess } from "../../../web/session.ts";
@@ -9,12 +10,10 @@ export async function POST(request: Request): Promise<Response> {
   // On every question: a deactivated account loses it even with its session open (B-01).
   const access = await requireAccess();
   if (access.kind !== "granted" || !canOpen(access.actor.role, "/assistant")) return new Response(null, { status: 403 });
-  const body: unknown = await request.json().catch(() => null);
-  const question = typeof body === "object" && body !== null && "question" in body && typeof body.question === "string" ? body.question : "";
-  // Without one, or one that is not theirs: THREAD_NOT_FOUND (B-15).
-  const threadId = typeof body === "object" && body !== null && "threadId" in body && typeof body.threadId === "string" ? body.threadId : "";
-
-  const events = askAssistant({ question, threadId }, assistantFor(access.actor, request.signal));
+  // A question, or the decisions of a paused one: deciding checks again who asks and their role (B-20).
+  const sent = readRequest(await request.json().catch(() => null));
+  const deps = assistantFor(access.actor, request.signal);
+  const events = "decisions" in sent ? decideApprovals(sent, deps) : askAssistant(sent, deps);
   const stream = new ReadableStream<Uint8Array>({
     async pull(controller) {
       const next = await events.next();

@@ -10,6 +10,7 @@ import { PostgresRules } from "../rules/postgres/postgres-rules.ts";
 import { searchRules } from "../rules/search-rules.ts";
 import { VoyageEmbedder } from "../rules/voyage/voyage-embedder.ts";
 import { PostgresThreads } from "../assistant/postgres/postgres-threads.ts";
+import { postgresWithdraw } from "../assistant/postgres/postgres-withdraw.ts";
 import { conversations, transactAs } from "./database.ts";
 import { env } from "./env.ts";
 
@@ -19,7 +20,13 @@ export function assistantFor(actor: Actor, signal: AbortSignal): AskDeps {
   const search = (cmd: { question: string }) => searchRules(cmd, { repo, embedder: new VoyageEmbedder({ apiKey: env("VOYAGE_API_KEY") }) });
   return {
     model: () => modelFromConfig(process.env["ASSISTANT_MODEL"]),
-    openToolbox: () => openToolbox(actor.role, { search, connectSite: () => connectSiteInspector(env("SITE_INSPECTOR_ROOT")) }),
+    openToolbox: () =>
+      openToolbox(actor.role, {
+        search,
+        connectSite: () => connectSiteInspector(env("SITE_INSPECTOR_ROOT")),
+        // Only the administration receives it, and it only runs once approved (B-18).
+        withdraw: postgresWithdraw(actor, transactAs(actor.id)),
+      }),
     ...conversationsFor(actor),
     signal,
   };

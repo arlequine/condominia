@@ -1,4 +1,4 @@
-// The tools the model receives, according to who asks (specs/asistente-reglamento.md, B-02 and B-07).
+// The tools the model receives, according to who asks (specs/asistente-reglamento.md, B-02, B-07 and B-18).
 import type { StructuredToolInterface } from "@langchain/core/tools";
 import type { Role } from "../catalog/types.ts";
 import { SITE_TIMEOUT_MS } from "./limits.ts";
@@ -7,6 +7,8 @@ import type { SearchRules } from "./search-rules-tool.ts";
 import { siteToolsForModel } from "./site-inspector.ts";
 import type { ConnectSite, SiteConnection } from "./site-inspector.ts";
 import type { SiteAccess } from "./types.ts";
+import { withdrawArticleTool } from "./withdraw-article-tool.ts";
+import type { WithdrawDeps } from "./withdraw-article-tool.ts";
 
 export interface Toolbox {
   tools: StructuredToolInterface[];
@@ -14,14 +16,16 @@ export interface Toolbox {
   close(): Promise<void>;
 }
 
-export async function openToolbox(role: Role, deps: { search: SearchRules; connectSite: ConnectSite }, siteTimeoutMs = SITE_TIMEOUT_MS): Promise<Toolbox> {
+export async function openToolbox(role: Role, deps: { search: SearchRules; connectSite: ConnectSite; withdraw: WithdrawDeps }, siteTimeoutMs = SITE_TIMEOUT_MS): Promise<Toolbox> {
   const rules = searchRulesTool(deps.search);
   if (role !== "admin") return { tools: [rules], site: "none", close: async () => {} };
+  // Withdrawing only pauses for its approval: it works with or without the site (B-18).
+  const own = [rules, withdrawArticleTool(deps.withdraw)];
   const site = await connectInTime(deps.connectSite, siteTimeoutMs);
   // Without the site, the rules can still be asked about.
-  if (site === null) return { tools: [rules], site: "unavailable", close: async () => {} };
+  if (site === null) return { tools: own, site: "unavailable", close: async () => {} };
   const siteTools = siteToolsForModel(site.tools);
-  return { tools: [rules, ...siteTools], site: siteTools.length > 0 ? "available" : "unavailable", close: () => site.close() };
+  return { tools: [...own, ...siteTools], site: siteTools.length > 0 ? "available" : "unavailable", close: () => site.close() };
 }
 
 async function connectInTime(connectSite: ConnectSite, timeoutMs: number): Promise<SiteConnection | null> {

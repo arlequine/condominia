@@ -56,3 +56,49 @@ test("Escenario 18: la ruta no continúa una conversación que no es de quien pr
     expect(await response.text()).toContain('"code":"THREAD_NOT_FOUND"');
   }
 });
+
+// Without a model the assistant never pauses: the route answers as it would. What it does with the decisions:
+// src/assistant/approvals.test.ts and its integration test.
+test("Escenarios 22 y 27: la pantalla pregunta por cada retiro y envía las decisiones juntas", async ({ as }) => {
+  const page = await as("admin@valle-real.example");
+  const sent: unknown[] = [];
+  const approval = (id: string, title: string) => ({ id, articleId: `a-${id}`, title, rulebook: "Interno", subdivision: "Los Robles" });
+  await page.route("/api/assistant", async (route) => {
+    const body = route.request().postDataJSON() as Record<string, unknown>;
+    sent.push(body);
+    const events = "decisions" in body ? [{ type: "text", text: "Retiré Drones" }, { type: "done", sources: [] }] : [{ type: "approval", approvals: [approval("1", "Drones"), approval("2", "Ruido")] }];
+    await route.fulfill({ contentType: "application/x-ndjson", body: events.map((event) => `${JSON.stringify(event)}\n`).join("") });
+  });
+  await page.goto("/assistant");
+  await page.getByLabel("Tu pregunta").fill("Retira drones y ruido");
+  await page.getByRole("button", { name: "Preguntar" }).click();
+  await expect(page.getByText("¿Retirar Drones (Interno, Los Robles)?")).toBeVisible();
+  await expect(page.getByText("¿Retirar Ruido (Interno, Los Robles)?")).toBeVisible();
+  // While waiting for the person, another question can still be asked (B-18).
+  await expect(page.getByRole("button", { name: "Preguntar" })).toBeEnabled();
+
+  await page.getByRole("button", { name: "Aprobar" }).first().click();
+  // Nothing is sent until each one is decided.
+  expect(sent).toHaveLength(1);
+  await page.getByRole("button", { name: "Rechazar" }).click();
+  await expect(page.getByText("Retiré Drones")).toBeVisible();
+  expect(sent[1]).toEqual({ threadId: (sent[0] as { threadId: string }).threadId, decisions: [{ id: "1", approve: true }, { id: "2", approve: false }] });
+  await expect(page.getByRole("button", { name: "Aprobar" })).toHaveCount(0);
+});
+
+test("Escenario 24: preguntar con un retiro pendiente lo rechaza en la pantalla", async ({ as }) => {
+  const page = await as("admin@valle-real.example");
+  await page.route("/api/assistant", async (route) => {
+    const body = route.request().postDataJSON() as { question: string };
+    const events = body.question === "Retira drones" ? [{ type: "approval", approvals: [{ id: "1", articleId: "a", title: "Drones", rulebook: "Interno", subdivision: "Los Robles" }] }] : [{ type: "text", text: "No lo retiré" }, { type: "done", sources: [] }];
+    await route.fulfill({ contentType: "application/x-ndjson", body: events.map((event) => `${JSON.stringify(event)}\n`).join("") });
+  });
+  await page.goto("/assistant");
+  await page.getByLabel("Tu pregunta").fill("Retira drones");
+  await page.getByRole("button", { name: "Preguntar" }).click();
+  await expect(page.getByRole("button", { name: "Aprobar" })).toBeVisible();
+  await page.getByLabel("Tu pregunta").fill("Sí, apruébalo");
+  await page.getByRole("button", { name: "Preguntar" }).click();
+  await expect(page.getByText("La administración no aprobó retirar el artículo")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Aprobar" })).toHaveCount(0);
+});
