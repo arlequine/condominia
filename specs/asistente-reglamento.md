@@ -7,7 +7,7 @@
 | Historia | Amplía [HU-12](hu-12-reglamento.md) con la respuesta redactada que dejó fuera · Ticket T-18 |
 | Implementa | RF-12; aplica RNF-05, RNF-06 y RNF-07 |
 | Código | `src/assistant/`, `src/web/assistant.ts`, `src/app/api/assistant/` y `src/app/(app)/assistant/` · escenarios 1–12, 14 (en su versión 0.5) y 15 en `src/assistant/*.test.ts`, el 5 también contra Postgres y el 3, el 11 y la pantalla en `e2e/assistant.spec.ts`. El 13, con Gemini y Ollama, y el 16, parcial: [`evals/assistant/results/parcial-2026-12-09.md`](../evals/assistant/results/parcial-2026-12-09.md). El 16 completo queda para la S12 (P-09) |
-| Escenarios implementados | 1–13, 15 y 16 (parcial). El 14, reescrito en la v0.6, y del 17 al 20: en la S11 |
+| Escenarios implementados | 1–13, 15, 16 (parcial) y 19. El 14, reescrito en la v0.6, y del 17 al 18 y el 20: en la S11 |
 | Estado | v0.6 aprobada por el estudiante (2026-12-09). `revisar-spec`: nota B, con los supuestos S-01 a S-05 y las preguntas de §7 |
 
 ## 1. Contexto

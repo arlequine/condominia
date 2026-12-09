@@ -3,10 +3,9 @@ import { AIMessage, AIMessageChunk, createAgent, createMiddleware, MiddlewareErr
 import type { BaseMessage } from "langchain";
 import { err } from "../catalog/types.ts";
 import type { Result } from "../catalog/types.ts";
-import type { RuleMatch } from "../rules/types.ts";
 import { instructionsFor } from "./instructions.ts";
 import { MAX_TURNS } from "./limits.ts";
-import { outcomeOf, uniqueSources } from "./outcome.ts";
+import { outcomeOf, sourcesOf, thisQuestion } from "./outcome.ts";
 import { SearchUnavailable, ToolRejection } from "./tool-errors.ts";
 import type { Answer, AssistantDeps, AssistantError, AssistantLoop } from "./types.ts";
 
@@ -15,7 +14,8 @@ const limitTurns = createMiddleware({
   name: "LimitTurns",
   afterModel: {
     canJumpTo: ["end"],
-    hook: ({ messages }) => (messages.filter((message) => AIMessage.isInstance(message)).length >= MAX_TURNS ? { jumpTo: "end" as const } : undefined),
+    // Only the turns of this question: the conversation keeps those of the earlier ones (B-06).
+    hook: ({ messages }) => (thisQuestion(messages).filter((message) => AIMessage.isInstance(message)).length >= MAX_TURNS ? { jumpTo: "end" as const } : undefined),
   },
 });
 
@@ -41,14 +41,14 @@ export type LoopEvent = { type: "text"; text: string } | { type: "tool" };
 
 /** The loop, telling what happens as it happens. It ends with the same result as createAgentLoop. */
 export async function* streamAgentLoop(
-  { question }: { question: string },
-  { model, tools, site }: AssistantDeps,
+  { question, threadId }: { question: string; threadId: string },
+  { model, tools, site, checkpointer }: AssistantDeps,
   signal?: AbortSignal,
 ): AsyncGenerator<LoopEvent, Result<Answer, AssistantError>> {
-  const agent = createAgent({ model, tools, systemPrompt: instructionsFor(site), middleware: [limitTurns, onlyRejectionsForTheModel] });
+  const agent = createAgent({ model, tools, systemPrompt: instructionsFor(site), middleware: [limitTurns, onlyRejectionsForTheModel], checkpointer });
   let messages: BaseMessage[] = [];
   try {
-    const stream = await agent.stream({ messages: [{ role: "user", content: question }] }, { streamMode: ["messages", "updates", "values"], ...(signal && { signal }) });
+    const stream = await agent.stream({ messages: [{ role: "user", content: question }] }, { configurable: { thread_id: threadId }, streamMode: ["messages", "updates", "values"], ...(signal && { signal }) });
     for await (const [mode, data] of stream) {
       if (mode === "messages") {
         const [part] = data;
@@ -68,8 +68,7 @@ export async function* streamAgentLoop(
     if (!(cause instanceof SearchUnavailable)) throw cause;
     return err({ type: "UNAVAILABLE", message: cause.message });
   }
-  const found = messages.flatMap((message) => (ToolMessage.isInstance(message) ? ((message.artifact ?? []) as RuleMatch[]) : []));
-  return outcomeOf(messages.at(-1) as AIMessage, uniqueSources(found));
+  return outcomeOf(messages.at(-1) as AIMessage, sourcesOf(messages));
 }
 
 export const createAgentLoop: AssistantLoop = async (cmd, deps) => {

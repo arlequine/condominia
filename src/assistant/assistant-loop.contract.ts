@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { AIMessage, ToolMessage } from "@langchain/core/messages";
 import type { BaseMessage } from "@langchain/core/messages";
 import { fakeModel } from "@langchain/core/testing";
+import { MemorySaver } from "@langchain/langgraph";
 import { describe, test } from "vitest";
 import { err, ok } from "../catalog/types.ts";
 import { searchRules } from "../rules/search-rules.ts";
@@ -43,9 +44,14 @@ export function describeAssistantLoopContract(name: string, loop: AssistantLoop)
       searched.push(cmd.question);
       return find(cmd);
     };
-    const ask = () => loop({ question: QUESTION }, { model, tools: [searchRulesTool(search)], site: "none" });
+    // One conversation per world: every ask continues it (S-01).
+    const checkpointer = new MemorySaver();
+    const ask = (question = QUESTION) => loop({ question, threadId: "thread-1" }, { model, tools: [searchRulesTool(search)], site: "none", checkpointer });
     return { model, searched, ask };
   }
+
+  /** The replies of a question that searches in every turn but the last. */
+  const searchesThenAnswers = (searches: number, answer: string) => [...Array.from({ length: searches }, (_, i) => looksFor(`${answer} ${i}`)), new AIMessage(answer)];
 
   describe(name, () => {
     test("Escenario 1: buscar y responder", async () => {
@@ -130,6 +136,21 @@ export function describeAssistantLoopContract(name: string, loop: AssistantLoop)
       assert.equal(endless.searched.length, 4);
 
       for (const text of ["", " \n "]) assert.deepEqual(await world([new AIMessage(text)]).ask(), noAnswer);
+    });
+
+    test("Escenario 19: vueltas por pregunta", async () => {
+      const endless = Array.from({ length: 10 }, () => looksFor("ruido"));
+      const { model, searched, ask } = world([...searchesThenAnswers(2, "Primera"), ...searchesThenAnswers(2, "Segunda"), ...endless]);
+      assert.deepEqual(await ask("¿Primera?"), ok({ text: "Primera", sources: [source("Primera 0"), source("Primera 1")] }));
+      assert.deepEqual(await ask("¿Segunda?"), ok({ text: "Segunda", sources: [source("Segunda 0"), source("Segunda 1")] }));
+      const before = { calls: model.callCount, searches: searched.length };
+
+      assert.deepEqual(await ask("¿Tercera?"), err({ type: "NO_ANSWER", message: messages.noAnswer() }));
+      // The third question does carry the other two: otherwise this would pass without any memory.
+      const questions = model.calls[before.calls]?.messages.filter((message) => message.type === "human").map((message) => message.text);
+      assert.deepEqual(questions, ["¿Primera?", "¿Segunda?", "¿Tercera?"]);
+      assert.equal(model.callCount - before.calls, 5);
+      assert.equal(searched.length - before.searches, 4);
     });
 
     test("the fifth turn is still in time to answer (B-06)", async () => {

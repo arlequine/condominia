@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { AIMessage } from "@langchain/core/messages";
 import { fakeModel } from "@langchain/core/testing";
+import { MemorySaver } from "@langchain/langgraph";
 import { tool } from "@langchain/core/tools";
 import { beforeEach, describe, test, vi } from "vitest";
 import { z } from "zod";
@@ -24,7 +25,7 @@ async function ask(role: Role, connectSite: ConnectSite, toolName = "search_rule
     .respond(new AIMessage("Listo"));
   const toolbox = await openToolbox(role, { search, connectSite }, timeoutMs);
   try {
-    const result = await createAgentLoop({ question: "¿?" }, { model, tools: toolbox.tools, site: toolbox.site });
+    const result = await createAgentLoop({ question: "¿?", threadId: "t" }, { model, tools: toolbox.tools, site: toolbox.site, checkpointer: new MemorySaver() });
     const [first, second] = model.calls.map((call) => call.messages);
     return { result, names: toolbox.tools.map(({ name }) => name), instructions: first![0]!.text, received: second!.at(-1)!.text };
   } finally {

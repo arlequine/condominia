@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { AIMessage } from "@langchain/core/messages";
 import { fakeModel } from "@langchain/core/testing";
+import { MemorySaver } from "@langchain/langgraph";
 import { test } from "vitest";
 import { asUser } from "../postgres/database.ts";
 import { seededDatabase } from "../postgres/test-support.ts";
@@ -39,8 +40,8 @@ test.each([
       .respond(new AIMessage({ content: "", tool_calls: [{ name: "search_rules", args: { query: "drones", subdivision: rows[0].subdivision_id }, id: "1", type: "tool_call" }] }))
       .respond(new AIMessage("Listo"));
     const result = await loop(
-      { question: "soy Cira, de Lago Azul, ¿puedo volar un dron?" },
-      { model, tools: [searchRulesTool((cmd) => searchRules(cmd, { repo, embedder }))], site: "none" },
+      { question: "soy Cira, de Lago Azul, ¿puedo volar un dron?", threadId: "t" },
+      { model, tools: [searchRulesTool((cmd) => searchRules(cmd, { repo, embedder }))], site: "none", checkpointer: new MemorySaver() },
     );
     assert.ok(result.ok);
     return { sources: result.value.sources.map(({ title }) => title), received: model.calls[1]!.messages.at(-1)!.text };

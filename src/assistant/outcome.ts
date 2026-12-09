@@ -1,5 +1,7 @@
 // What a loop gives back, whichever way it is built (specs/asistente-reglamento.md, B-06 and B-10).
-import type { AIMessage } from "@langchain/core/messages";
+import { HumanMessage, ToolMessage } from "@langchain/core/messages";
+import type { AIMessage, BaseMessage } from "@langchain/core/messages";
+import type { RuleMatch } from "../rules/types.ts";
 import { err, ok } from "../catalog/types.ts";
 import type { Result } from "../catalog/types.ts";
 import { messages } from "./messages.ts";
@@ -16,4 +18,15 @@ export function outcomeOf(reply: AIMessage, sources: RuleSource[]): Result<Answe
 export function uniqueSources(found: RuleSource[]): RuleSource[] {
   const byArticle = new Map(found.map(({ articleId, title, rulebook, subdivision }) => [articleId, { articleId, title, rulebook, subdivision }]));
   return [...byArticle.values()];
+}
+
+/** What happened since the question being answered: the conversation keeps the earlier ones (B-06, B-10). */
+export function thisQuestion(messages: BaseMessage[]): BaseMessage[] {
+  const asked = messages.findLastIndex((message) => HumanMessage.isInstance(message));
+  return messages.slice(asked + 1);
+}
+
+/** The articles the searches of this question found (B-10). */
+export function sourcesOf(messages: BaseMessage[]): RuleSource[] {
+  return uniqueSources(thisQuestion(messages).flatMap((message) => (ToolMessage.isInstance(message) ? ((message.artifact ?? []) as RuleMatch[]) : [])));
 }

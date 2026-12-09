@@ -1,5 +1,7 @@
 // The assistant as the screen sees it: what it asks, and what happens, as it happens (specs/asistente-reglamento.md §5).
+import { randomUUID } from "node:crypto";
 import type { BaseChatModel } from "@langchain/core/language_models/chat_models";
+import { MemorySaver } from "@langchain/langgraph";
 import { textLength } from "../catalog/normalize.ts";
 import { cleanBody } from "../rules/clean-text.ts";
 import { MAX_QUESTION_LENGTH } from "../rules/limits.ts";
@@ -31,7 +33,8 @@ export async function* askAssistant(cmd: { question: string }, deps: AskDeps): A
   try {
     const model = await deps.model();
     toolbox = await deps.openToolbox();
-    const loop = streamAgentLoop({ question }, { model, tools: toolbox.tools, site: toolbox.site }, signal);
+    // Until conversations have an owner (B-15), every question is still a conversation of its own (S-01 of v0.5).
+    const loop = streamAgentLoop({ question, threadId: randomUUID() }, { model, tools: toolbox.tools, site: toolbox.site, checkpointer: new MemorySaver() }, signal);
     for (;;) {
       const step = await loop.next();
       if (!step.done) {

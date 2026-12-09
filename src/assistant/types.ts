@@ -1,6 +1,7 @@
 // Types of the assistant (specs/asistente-reglamento.md §5).
 import type { BaseChatModel } from "@langchain/core/language_models/chat_models";
 import type { StructuredToolInterface } from "@langchain/core/tools";
+import type { BaseCheckpointSaver } from "@langchain/langgraph";
 import type { Result } from "../catalog/types.ts";
 import type { RuleMatch } from "../rules/types.ts";
 
@@ -23,10 +24,11 @@ export interface AssistantDeps {
   model: BaseChatModel;
   tools: StructuredToolInterface[]; // those of the role of whoever asks (B-02)
   site: SiteAccess;
+  checkpointer: BaseCheckpointSaver; // where each conversation is kept (B-14)
 }
 
-/** From a question to its answer. If the model or the database fail, it rejects. */
-export type AssistantLoop = (cmd: { question: string }, deps: AssistantDeps) => Promise<Result<Answer, AssistantError>>;
+/** From a question to its answer, continuing its conversation. If the model or the database fail, it rejects. */
+export type AssistantLoop = (cmd: { question: string; threadId: string }, deps: AssistantDeps) => Promise<Result<Answer, AssistantError>>;
 
 export type AssistantErrorCode = "EMPTY_QUESTION" | "QUESTION_TOO_LONG" | AssistantError["type"] | "ASSISTANT_UNAVAILABLE";
 
