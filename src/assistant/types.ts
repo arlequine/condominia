@@ -1,0 +1,25 @@
+// Types of the assistant (specs/asistente-reglamento.md §5).
+import type { BaseChatModel } from "@langchain/core/language_models/chat_models";
+import type { StructuredToolInterface } from "@langchain/core/tools";
+import type { Result } from "../catalog/types.ts";
+import type { RuleMatch } from "../rules/types.ts";
+
+export type RuleSource = Pick<RuleMatch, "articleId" | "title" | "rulebook" | "subdivision">;
+
+export interface Answer {
+  text: string;
+  sources: RuleSource[]; // from the searches, never from the text of the model (B-10)
+}
+
+export interface AssistantError {
+  type: "NO_ANSWER" | "UNAVAILABLE";
+  message: string;
+}
+
+export interface AssistantDeps {
+  model: BaseChatModel;
+  tools: StructuredToolInterface[]; // those of the role of whoever asks (B-02)
+}
+
+/** From a question to its answer. If the model or the database fail, it rejects. */
+export type AssistantLoop = (cmd: { question: string }, deps: AssistantDeps) => Promise<Result<Answer, AssistantError>>;

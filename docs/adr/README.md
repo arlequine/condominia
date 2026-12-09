@@ -27,5 +27,6 @@ Mientras su PR no está fusionado, un ADR se corrige en el mismo PR. Ya fusionad
 | [0015](0015-storybook.md) | El catálogo se muestra con Storybook y un test obliga a usarlo | Aceptado |
 | [0016](0016-e2e-playwright.md) | Los flujos principales se prueban con Playwright antes de cada push | Aceptado |
 | [0017](0017-embeddings-voyage.md) | Los embeddings se calculan con `voyage-4`, en 1024 dimensiones | Aceptado |
+| [0018](0018-bucle-con-langgraph.md) | El bucle del asistente se construye con LangGraph | Aceptado |
 
 Para uno nuevo, copia [`plantilla.md`](plantilla.md) con el siguiente número.

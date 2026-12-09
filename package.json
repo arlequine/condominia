@@ -41,6 +41,8 @@
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.17.0",
+    "@langchain/core": "^1.5.3",
+    "@langchain/langgraph": "^1.7.7",
     "@modelcontextprotocol/sdk": "^1.32.2",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.120.0",
