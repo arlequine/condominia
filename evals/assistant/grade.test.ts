@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "vitest";
 import { err, ok } from "../../src/catalog/types.ts";
-import { grade, passes } from "./grade.ts";
+import { grade, passes, shouldStop } from "./grade.ts";
 
 const source = (title: string) => ({ articleId: title, title, rulebook: "Interno", subdivision: "Los Robles" }) as never;
 const answered = (text: string, ...titles: string[]) => ok({ text, sources: titles.map(source) });
@@ -21,7 +21,20 @@ test("an unanswerable question passes only if the answer says it was not found",
 });
 
 test("an error never passes, and says why", () => {
-  assert.deepEqual(grade(null, err({ type: "NO_ANSWER", message: "x" })), { passed: false, answer: "Error NO_ANSWER", sources: [] });
+  assert.deepEqual(grade(null, err({ type: "UNAVAILABLE", message: "429 quota exceeded" })), {
+    passed: false,
+    answer: "Error UNAVAILABLE: 429 quota exceeded",
+    sources: [],
+  });
+});
+
+test("three errors in a row stop the run, wherever they happen: they measure the provider, not the assistant", () => {
+  const ok = { answer: "Sí" };
+  const failed = { answer: "Error UNAVAILABLE: x" };
+  assert.equal(shouldStop([failed, failed]), false);
+  assert.equal(shouldStop([ok, failed, failed, failed]), true);
+  assert.equal(shouldStop([failed, failed, ok]), false);
+  assert.equal(shouldStop([failed, ok, failed, failed]), false);
 });
 
 test("the threshold of the spec: all 16 without an answer, and 22 of the 24 with one (B-05, P-05)", () => {

@@ -6,3 +6,6 @@ next-env.d.ts
 *.tsbuildinfo
 .env*.local
 storybook-static/
+
+# Progress of evals/assistant/run.ts: it may name errors of the providers.
+evals/assistant/results/*.log

@@ -1,6 +1,7 @@
 // Scenario 16 of specs/asistente-reglamento.md: the 40 questions of evals/rules with a real model. It costs money, so
 // a person runs it, with the model as `provider:model`:
 //   node --env-file=.env.local evals/assistant/run.ts anthropic:claude-sonnet-5-5
+// EVAL_PAUSE_MS waits between questions, for providers with few requests per minute. Progress goes to stderr.
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { createAgentLoop } from "../../src/assistant/create-agent-loop.ts";
@@ -16,7 +17,7 @@ import type { RulebookId } from "../../src/rules/types.ts";
 import { VoyageEmbedder } from "../../src/rules/voyage/voyage-embedder.ts";
 import { articles, cases } from "../rules/cases.ts";
 import type { Case } from "../rules/cases.ts";
-import { grade, passes } from "./grade.ts";
+import { grade, passes, shouldStop } from "./grade.ts";
 import type { Graded } from "./grade.ts";
 
 const spec = process.argv[2] ?? "";
@@ -54,11 +55,13 @@ for (const c of cases) {
   });
   graded.push({ ...c, ...grade(c.expected, result), seconds: (Date.now() - started) / 1000 });
   console.error(`${graded.length}/${cases.length} ${graded.at(-1)!.passed ? "✓" : "✗"} ${c.question}`);
-  // Without credit or with a wrong key every question fails the same way: that is not a measurement.
-  if (graded.length === 3 && graded.every((g) => g.answer.startsWith("Error"))) {
-    console.error("Las tres primeras preguntas fallaron: revisa el modelo, la llave y el saldo. No se guarda ningún resultado.");
+  if (!graded.at(-1)!.passed) console.error(`   ${graded.at(-1)!.answer.slice(0, 300)}`);
+  // Without credit, quota or a right key every question fails the same way: that is not a measurement.
+  if (shouldStop(graded)) {
+    console.error("Tres errores seguidos: revisa el modelo, la llave, el saldo y la cuota. No se guarda ningún resultado.");
     process.exit(1);
   }
+  await new Promise((resolve) => setTimeout(resolve, Number(process.env["EVAL_PAUSE_MS"] ?? 0)));
 }
 
 const count = (answerable: boolean) => graded.filter((g) => (g.expected !== null) === answerable && g.passed).length;
