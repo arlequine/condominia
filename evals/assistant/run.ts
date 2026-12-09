@@ -54,6 +54,11 @@ for (const c of cases) {
   });
   graded.push({ ...c, ...grade(c.expected, result), seconds: (Date.now() - started) / 1000 });
   console.error(`${graded.length}/${cases.length} ${graded.at(-1)!.passed ? "✓" : "✗"} ${c.question}`);
+  // Without credit or with a wrong key every question fails the same way: that is not a measurement.
+  if (graded.length === 3 && graded.every((g) => g.answer.startsWith("Error"))) {
+    console.error("Las tres primeras preguntas fallaron: revisa el modelo, la llave y el saldo. No se guarda ningún resultado.");
+    process.exit(1);
+  }
 }
 
 const count = (answerable: boolean) => graded.filter((g) => (g.expected !== null) === answerable && g.passed).length;
