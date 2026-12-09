@@ -7,7 +7,7 @@
 | Historia | Amplía [HU-12](hu-12-reglamento.md) con la respuesta redactada que dejó fuera · Ticket T-18 |
 | Implementa | RF-12; aplica RNF-05, RNF-06 y RNF-07 |
 | Código | `src/assistant/`, `src/web/assistant.ts`, `src/app/api/assistant/` y `src/app/(app)/assistant/` · escenarios 1–12, 14 (en su versión 0.5) y 15 en `src/assistant/*.test.ts`, el 5 también contra Postgres y el 3, el 11 y la pantalla en `e2e/assistant.spec.ts`. El 13, con Gemini y Ollama, y el 16, parcial: [`evals/assistant/results/parcial-2026-12-09.md`](../evals/assistant/results/parcial-2026-12-09.md). El 16 completo queda para la S12 (P-09) |
-| Escenarios implementados | 1–15, 16 (parcial), 18 y 19. El 14, también en `supabase/tests/database/assistant.test.sql`; el 18, también contra Postgres. El 17 y el 20: en la S11 |
+| Escenarios implementados | 1–15, 16 (parcial) y 17–20. El 14, también en `supabase/tests/database/assistant.test.sql`; el 17 y el 18, también en `e2e/assistant.spec.ts`; el 18, también contra Postgres |
 | Estado | v0.6 aprobada por el estudiante (2026-12-09). `revisar-spec`: nota B, con los supuestos S-01 a S-05 y las preguntas de §7 |
 
 ## 1. Contexto
@@ -208,7 +208,8 @@ function latestThread(): Promise<{ threadId: string; exchanges: Exchange[] }>;
 // La última conversación de quien tiene la sesión, por su última pregunta; si no tiene, crea una vacía
 function startThread(): Promise<{ threadId: string }>;
 // Crea una conversación vacía a nombre de quien tiene la sesión
-type Exchange = { question: string; answer: string; sources: RuleSource[] };
+type Exchange = { question: string; status: "done" | "error"; answer: string; sources: RuleSource[]; error: string | null };
+// Una pregunta sin respuesta vuelve con su error: NO_ANSWER, o ASSISTANT_UNAVAILABLE si el modelo no llegó a responder
 ```
 
 `POST /api/assistant` recibe `{ question, threadId }`. Ninguna de las tres operaciones recibe quién pregunta: sale de la sesión (B-15).
@@ -263,7 +264,7 @@ Toda pregunta termina con exactamente un `done` o un `error`.
 
 | Versión | Fecha | Cambio |
 |---|---|---|
-| 0.6 | 2026-12-09 | Conversaciones que se retoman: S-01, B-06, B-12 y B-14 cambian; B-15, B-16, `THREAD_NOT_FOUND`, `latestThread`, `startThread`, S-05 y escenarios 17 a 20 nuevos; P-10 a P-13. Aprobada con nota B |
+| 0.6 | 2026-12-09 | §5: `Exchange` dice cómo terminó cada pregunta. Conversaciones que se retoman: S-01, B-06, B-12 y B-14 cambian; B-15, B-16, `THREAD_NOT_FOUND`, `latestThread`, `startThread`, S-05 y escenarios 17 a 20 nuevos; P-10 a P-13. Aprobada con nota B |
 | 0.5 | 2026-12-09 | Escenario 16: resultados parciales; la medida completa pasa a la S12 (P-09) |
 | 0.4 | 2026-12-08 | S-03: se verifica con Gemini y con Ollama, sin costo |
 | 0.3 | 2026-12-08 | B-07 y escenario 10: qué dice el asistente si no puede consultar el sitio |

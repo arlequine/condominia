@@ -6,10 +6,13 @@ import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { logIn } from "../access/log-in.ts";
+import { startThread } from "../assistant/conversation.ts";
 import { createSubdivision } from "../catalog/create-subdivision.ts";
 import { createUnitBatch } from "../catalog/create-unit-batch.ts";
 import { PostgresCatalog } from "../catalog/postgres/postgres-catalog.ts";
 import type { Actor, AuditEntryId, SectionId, SubdivisionId, UnitId } from "../catalog/types.ts";
+import { canOpen } from "../dashboards/pages.ts";
+import { conversationsFor } from "../web/assistant.ts";
 import { transactAs } from "../web/database.ts";
 import { authenticate, endSession, requireAccess } from "../web/session.ts";
 import { saveTheme, toTheme } from "../web/theme.ts";
@@ -85,4 +88,11 @@ export async function createUnitBatchAction(_previous: FormState, form: FormData
   revalidatePath("/", "layout");
   const { length } = result.value.units;
   return done(length === 1 ? "1 vivienda agregada" : `${length} viviendas agregadas`);
+}
+
+/** "Nueva conversación", and after THREAD_NOT_FOUND (specs/asistente-reglamento.md §5). Always for whoever has the session (B-15). */
+export async function startThreadAction(): Promise<{ threadId: string }> {
+  const access = await requireAccess();
+  if (access.kind !== "granted" || !canOpen(access.actor.role, "/assistant")) redirect("/");
+  return startThread(conversationsFor(access.actor));
 }

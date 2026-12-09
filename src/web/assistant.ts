@@ -1,6 +1,7 @@
 // The assistant for whoever is asking, with the real services (specs/asistente-reglamento.md).
 import "server-only";
 import type { AskDeps } from "../assistant/ask-assistant.ts";
+import type { ConversationDeps } from "../assistant/conversation.ts";
 import { modelFromConfig } from "../assistant/model.ts";
 import { connectSiteInspector } from "../assistant/site-inspector.ts";
 import { openToolbox } from "../assistant/toolbox.ts";
@@ -19,8 +20,12 @@ export function assistantFor(actor: Actor, signal: AbortSignal): AskDeps {
   return {
     model: () => modelFromConfig(process.env["ASSISTANT_MODEL"]),
     openToolbox: () => openToolbox(actor.role, { search, connectSite: () => connectSiteInspector(env("SITE_INSPECTOR_ROOT")) }),
-    threads: new PostgresThreads(transactAs(actor.id)),
-    checkpointer: conversations(),
+    ...conversationsFor(actor),
     signal,
   };
+}
+
+/** The conversations of whoever is asking: RLS keeps them to their owner (B-15). */
+export function conversationsFor(actor: Actor): ConversationDeps {
+  return { threads: new PostgresThreads(transactAs(actor.id)), checkpointer: conversations() };
 }

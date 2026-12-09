@@ -11,12 +11,10 @@ export async function POST(request: Request): Promise<Response> {
   if (access.kind !== "granted" || !canOpen(access.actor.role, "/assistant")) return new Response(null, { status: 403 });
   const body: unknown = await request.json().catch(() => null);
   const question = typeof body === "object" && body !== null && "question" in body && typeof body.question === "string" ? body.question : "";
-  const sent = typeof body === "object" && body !== null && "threadId" in body && typeof body.threadId === "string" ? body.threadId : null;
+  // Without one, or one that is not theirs: THREAD_NOT_FOUND (B-15).
+  const threadId = typeof body === "object" && body !== null && "threadId" in body && typeof body.threadId === "string" ? body.threadId : "";
 
-  const deps = assistantFor(access.actor, request.signal);
-  // Until the screen opens a conversation (scenario 17), a question without one starts it here: never chosen by the browser (B-15).
-  const threadId = sent ?? (await deps.threads.start());
-  const events = askAssistant({ question, threadId }, deps);
+  const events = askAssistant({ question, threadId }, assistantFor(access.actor, request.signal));
   const stream = new ReadableStream<Uint8Array>({
     async pull(controller) {
       const next = await events.next();

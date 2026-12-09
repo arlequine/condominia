@@ -1,12 +1,13 @@
 // Client Component: it shows the answer as it arrives. What it shows of each event is decided in src/assistant/chat.ts.
 "use client";
 
-import { SendIcon } from "lucide-react";
+import { MessageSquarePlusIcon, SendIcon } from "lucide-react";
 import { useState } from "react";
 import type { FormEvent } from "react";
 import { asked, decodeEvents, showEvent } from "../../../assistant/chat.ts";
 import type { Exchange } from "../../../assistant/chat.ts";
 import { messages } from "../../../assistant/messages.ts";
+import { startThreadAction } from "../../actions.ts";
 import { Alert, AlertDescription } from "../../../ui/alert.tsx";
 import { Button } from "../../../ui/button.tsx";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../../../ui/card.tsx";
@@ -16,11 +17,24 @@ import { Textarea } from "../../../ui/textarea.tsx";
 
 const unavailable = { type: "error", code: "ASSISTANT_UNAVAILABLE", message: messages.assistantUnavailable() } as const;
 
-export function Chat() {
-  // Only on this screen: leaving it forgets them (B-14).
-  const [exchanges, setExchanges] = useState<Exchange[]>([]);
+/** The conversation the server opened, as it was left (specs/asistente-reglamento.md §5). */
+export function Chat({ threadId: opened, resumed }: { threadId: string; resumed: Exchange[] }) {
+  const [threadId, setThreadId] = useState(opened);
+  const [exchanges, setExchanges] = useState<Exchange[]>(resumed);
   const [question, setQuestion] = useState("");
+  const [starting, setStarting] = useState(false);
   const answering = exchanges.some(({ status }) => status !== "done" && status !== "error");
+
+  /** Always one the server started, never an id of the browser (B-15). `clear`: what was shown goes too. */
+  async function startNew(clear: boolean) {
+    setStarting(true);
+    try {
+      setThreadId((await startThreadAction()).threadId);
+      if (clear) setExchanges([]);
+    } finally {
+      setStarting(false);
+    }
+  }
 
   async function ask(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -31,11 +45,13 @@ export function Chat() {
     setQuestion("");
     let ended = false;
     try {
-      const response = await fetch("/api/assistant", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ question }) });
+      const response = await fetch("/api/assistant", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ question, threadId }) });
       if (!response.ok || response.body === null) throw new Error(`HTTP ${response.status}`);
       for await (const received of decodeEvents(response.body)) {
         ended ||= received.type === "done" || received.type === "error";
         update((exchange) => showEvent(exchange, received));
+        // Deleted, or not theirs: the next question goes to a new one, and what was shown stays (§5).
+        if (received.type === "error" && received.code === "THREAD_NOT_FOUND") await startNew(false).catch(() => {});
       }
     } catch {
       // Nothing to add: what failed is the connection, not the question.
@@ -45,9 +61,17 @@ export function Chat() {
 
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-4">
-      <div>
-        <h1 className="text-2xl font-semibold">Asistente</h1>
-        <p className="text-sm text-muted-foreground">Pregunta por el reglamento de tu privada. El asistente puede equivocarse y no recuerda tus preguntas anteriores.</p>
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-semibold">Asistente</h1>
+          <p className="text-sm text-muted-foreground">
+            Pregunta por el reglamento de tu privada. El asistente puede equivocarse. Recuerda lo que preguntas en esta conversación durante 90 días.
+          </p>
+        </div>
+        <Button type="button" variant="outline" disabled={answering || starting} onClick={() => void startNew(true)}>
+          <MessageSquarePlusIcon />
+          Nueva conversación
+        </Button>
       </div>
       {exchanges.map((exchange, i) => (
         <Answer key={i} exchange={exchange} />
@@ -55,7 +79,7 @@ export function Chat() {
       <form onSubmit={ask} className="flex flex-col gap-2">
         <Label htmlFor="question">Tu pregunta</Label>
         <Textarea id="question" value={question} onChange={(event) => setQuestion(event.target.value)} placeholder="¿Hasta qué hora puedo poner música?" />
-        <Button type="submit" disabled={answering} className="self-end">
+        <Button type="submit" disabled={answering || starting} className="self-end">
           <SendIcon />
           Preguntar
         </Button>
