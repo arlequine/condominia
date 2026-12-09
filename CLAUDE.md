@@ -5,6 +5,7 @@ Repositorio de la aplicación **CondominIA**: producto, specs y código. El segu
 ## Fuentes de verdad
 - Producto: `docs/prd/prd.md` (RF, RN, RNF y preguntas abiertas).
 - Backlog: `docs/backlog/historias.md` (criterios G/W/T) y `docs/backlog/tickets.md` (prioridad y dependencias).
+- Stack: `docs/stack.md`. Léelo antes de añadir una dependencia o elegir una tecnología.
 - Specs: `specs/hu-NN-*.md`. Se implementa **desde la spec**, nunca desde el chat.
 
 ## Spec Driven Development

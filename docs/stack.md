@@ -1,0 +1,60 @@
+# Stack
+
+Qué usa CondominIA, para qué y qué no usar en su lugar. Léelo antes de añadir una dependencia o elegir una tecnología.
+
+Es un índice: las versiones están en [`package.json`](../package.json), los porqués en los [ADR](adr/README.md) y cómo encajan las piezas en [`arquitectura.md`](arquitectura.md). El front y el back son **una sola app** Next.js.
+
+## Base común
+
+| Capa | Usamos | Para qué | No usar | Decisión |
+|---|---|---|---|---|
+| Lenguaje | `typescript`, sobre Node | Todo el código, en modo estricto | — | — |
+| Validación | `zod` | Datos que llegan de fuera, en `tools/` | Interpretar texto libre de un modelo | [0008](adr/0008-revisor-de-excepciones.md) |
+
+## Backend
+
+| Capa | Usamos | Para qué | No usar | Decisión |
+|---|---|---|---|---|
+| Servidor | `next` | Leer con Server Components y escribir con Server Actions | Una API REST propia | [0013](adr/0013-web-con-nextjs.md) |
+| Frontera con el navegador | `server-only` | Que la compilación falle si un Client Component importa credenciales | — | [0013](adr/0013-web-con-nextjs.md) |
+| Base de datos | PostgreSQL con Supabase, en local y con la CLI `supabase` | Datos y migraciones | Supabase en la nube (hasta la S14); la CLI global | [0010](adr/0010-supabase-local.md) |
+| Acceso a datos | `pg` | SQL a mano, con una transacción por operación | Un ORM; `supabase-js` para leer o escribir tablas | [0011](adr/0011-adaptadores-pg.md) |
+| Aislamiento | RLS, con un rol propio | Que `condominia_app`, el rol de la app, no vea datos ajenos | Permisos para los roles de la API de Supabase | [0012](adr/0012-rls-con-rol-propio.md) |
+| Sesión | `@supabase/ssr` y `@supabase/supabase-js` | Identificar al usuario, solo en el servidor | Consultar datos con ellos | [0013](adr/0013-web-con-nextjs.md) |
+
+## Frontend
+
+| Capa | Usamos | Para qué | No usar | Decisión |
+|---|---|---|---|---|
+| Interfaz | `react` y `react-dom` | Pantallas, en `src/app/` | — | [0013](adr/0013-web-con-nextjs.md) |
+| Estilos | `tailwindcss` y `@tailwindcss/postcss` | Clases, con los colores de los tokens | Colores sueltos, como `red-600` | [0014](adr/0014-design-system.md) |
+| Componentes | Shadcn/UI | Toda la interfaz, copiado en `src/ui/` | MUI, Mantine; piezas propias en una pantalla | [0014](adr/0014-design-system.md) |
+| Piezas de los componentes | `radix-ui`, `class-variance-authority`, `cn` y `lucide-react` | Accesibilidad, variantes, clases e iconos | Importar `radix-ui` desde una pantalla; el `Select` de Radix | [0014](adr/0014-design-system.md) |
+| Tema | Cookie y Server Action | Claro u oscuro | `next-themes`, `localStorage` | [0014](adr/0014-design-system.md) |
+| Catálogo | `storybook`, `@storybook/nextjs-vite` y `@storybook/addon-a11y` | Ver cada componente y sus estados | Una página `/catalogo`; Markdown con capturas | [0015](adr/0015-storybook.md) |
+
+## Pruebas
+
+| Capa | Usamos | Para qué | No usar | Decisión |
+|---|---|---|---|---|
+| Tests y cobertura | `vitest` y `@vitest/coverage-v8` | `npm run check` | Jest, `node:test` | [0001](adr/0001-vitest.md) |
+| Aserciones | El módulo assert/strict de Node | Comprobar resultados | `expect` de Vitest | [0001](adr/0001-vitest.md) |
+| Mutantes | `@stryker-mutator/core` y `@stryker-mutator/vitest-runner` | Saber si los tests comprueban algo | La cobertura como prueba | [0002](adr/0002-mutation-testing.md) |
+| Base de datos | pgTAP | Esquema y RLS | — | [0012](adr/0012-rls-con-rol-propio.md) |
+| E2E | `@playwright/test` | Flujos principales en un navegador | `next dev` como servidor de pruebas | [0016](adr/0016-e2e-playwright.md) |
+
+## Herramientas del harness
+
+Viven en `tools/` y `evals/`: no forman parte de la app.
+
+| Capa | Usamos | Para qué | No usar | Decisión |
+|---|---|---|---|---|
+| Servidor MCP | `@modelcontextprotocol/sdk` | `site-inspector`, por stdio | Transporte HTTP | [0005](adr/0005-mcp-site-inspector.md) |
+| Lectura de sitios | `parse5` y `fast-xml-parser` | HTML y sitemap | Expresiones regulares para el XML | [0005](adr/0005-mcp-site-inspector.md) |
+| Modelo | `@anthropic-ai/sdk` | Revisor de excepciones de G3 | `claude-code-action` | [0008](adr/0008-revisor-de-excepciones.md) |
+
+## Cómo se mantiene
+
+- **Al añadir o quitar una dependencia:** actualiza su fila y escribe el ADR que pide G3, en el mismo PR.
+- **En la columna «Usamos»**, los nombres de paquete van entre comillas invertidas, y solo ellos. `src/stack.test.ts` los compara con `package.json` (menos los `@types/*`) y falla si no coinciden.
+- **Solo lo que ya está instalado:** lo planificado vive en su spec o en un ADR propuesto.
