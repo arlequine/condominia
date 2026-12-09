@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { afterAll, describe, test } from "vitest";
 import { normalizeEmail } from "../accounts/email.ts";
 import { displayText, hasOnlyAllowedCharacters, normalizeLabel, normalizeName } from "../catalog/normalize.ts";
+import { cleanBody, cleanTitle } from "../rules/clean-text.ts";
 import { localPool } from "./test-support.ts";
 
 const pool = localPool();
@@ -39,6 +40,23 @@ describe("seed · rows the domain could have saved", () => {
     for (const { email } of await rowsOf("select email from public.accounts")) assert.equal(email, normalizeEmail(email));
   });
 
+  test("rulebooks and articles are cleaned and normalized as the domain does, and have their audit entry (HU-12 R-01, R-03, R-14)", async () => {
+    for (const { name, normalized_name } of await rowsOf("select * from public.rulebooks")) {
+      assert.equal(name, cleanTitle(name));
+      assert.equal(normalized_name, normalizeName(name));
+    }
+    for (const { title, normalized_title, body } of await rowsOf("select * from public.rule_articles")) {
+      assert.equal(title, cleanTitle(title));
+      assert.equal(normalized_title, normalizeName(title));
+      assert.equal(body, cleanBody(body));
+    }
+    const saved = await rowsOf(`
+      select subdivision_id, 'RULEBOOK_CREATED' as action, jsonb_build_object('name', name) as details from public.rulebooks
+      union all select subdivision_id, 'RULE_ARTICLE_PUBLISHED', jsonb_build_object('title', title) from public.rule_articles order by 1, 2, 3`);
+    const audited = await rowsOf("select subdivision_id, action, details from public.audit_entries where action like 'RULE%' order by 1, 2, 3");
+    assert.deepEqual(audited, saved);
+  });
+
   test("everything created has its audit entry (HU-01 R-16, HU-02 R-13)", async () => {
     const rows = await rowsOf(`
       select (select count(*)::int from public.audit_entries where action = 'SUBDIVISION_CREATED' and subdivision_id = d.id) as created,
@@ -64,6 +82,11 @@ describe("seed · cases that make a leak visible", () => {
       from public.units u join public.subdivisions d on d.id = u.subdivision_id join public.sections s on s.id = d.section_id
       group by 1, 2, 3 having count(distinct s.residential_id) > 1`);
     assert.ok(rows.some((row) => row.normalized_label === "14"));
+  });
+
+  test("two residentials have the same article with different texts, and a subdivision repeats a title in two rulebooks (HU-12)", async () => {
+    await rowsOf("select normalized_title from public.rule_articles group by 1 having count(distinct subdivision_id) > 1 and count(distinct body) > 1");
+    await rowsOf("select 1 from public.rule_articles group by subdivision_id, normalized_title having count(distinct rulebook_id) > 1");
   });
 
   test("there is an admin for each kind of scope, and one for each residential", async () => {

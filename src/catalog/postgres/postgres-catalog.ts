@@ -49,16 +49,7 @@ export class PostgresCatalog implements SubdivisionRepository, UnitRepository {
   // --- UnitRepository ---
 
   async findSubdivision(id: SubdivisionId): Promise<SubdivisionLocation | null> {
-    if (!isUuid(id)) return null;
-    return this.transact(async (db) => {
-      const { rows } = await db.query<SubdivisionLocation>(
-        `select d.id as "subdivisionId", s.id as "sectionId", s.residential_id as "residentialId"
-         from public.subdivisions d join public.sections s on s.id = d.section_id
-         where d.id = $1`,
-        [id],
-      );
-      return rows[0] ?? null;
-    });
+    return this.transact((db) => selectSubdivision(db, id));
   }
 
   async findExistingNormalizedLabels(id: SubdivisionId, normalized: string[]): Promise<Set<string>> {
@@ -100,6 +91,18 @@ export async function selectSection(db: Queryable, id: SectionId): Promise<Secti
   if (!isUuid(id)) return null;
   const { rows } = await db.query<SectionLocation>(
     `select id as "sectionId", residential_id as "residentialId" from public.sections where id = $1`,
+    [id],
+  );
+  return rows[0] ?? null;
+}
+
+/** Shared with the rules adapter. */
+export async function selectSubdivision(db: Queryable, id: SubdivisionId): Promise<SubdivisionLocation | null> {
+  if (!isUuid(id)) return null;
+  const { rows } = await db.query<SubdivisionLocation>(
+    `select d.id as "subdivisionId", s.id as "sectionId", s.residential_id as "residentialId"
+     from public.subdivisions d join public.sections s on s.id = d.section_id
+     where d.id = $1`,
     [id],
   );
   return rows[0] ?? null;

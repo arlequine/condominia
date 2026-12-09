@@ -1,8 +1,10 @@
 // Against the seed (supabase/seed.sql), with the scenarios of specs/consultas.md.
 import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
 import { afterAll, test } from "vitest";
+import type { ResidentialId, SectionId, UserId } from "../../catalog/types.ts";
 import { asUser, poolTransact } from "../../postgres/database.ts";
-import { localPool } from "../../postgres/test-support.ts";
+import { emptyDatabase, insertScope, insertSection, localPool } from "../../postgres/test-support.ts";
 import { countAll, pageOfAccounts, pageOfActivity, pageOfSubdivisions, pageOfUnits } from "./dashboard-queries.ts";
 
 const pool = localPool();
@@ -63,6 +65,29 @@ test("activity says how many units a batch had, and is searched by subdivision o
     ],
   );
   assert.equal((await pageOfActivity(await as(ADMIN), { q: "DAN@", page: 1 })).total, 3);
+});
+
+test("activity says which rulebook or article changed and where (HU-12)", async () => {
+  const { client, transact } = await emptyDatabase();
+  const [admin, residential, section, subdivision] = Array.from({ length: 4 }, () => randomUUID());
+  await insertSection(client, section as SectionId, residential as ResidentialId);
+  await insertScope(client, admin as UserId, residential as ResidentialId);
+  await client.query("insert into public.subdivisions (id, section_id, name, normalized_name) values ($1, $2, 'Sauces', 'SAUCES')", [subdivision, section]);
+  await client.query(
+    `insert into public.audit_entries (actor_id, occurred_at, action, subdivision_id, details)
+     values ($1, now(), 'RULE_ARTICLE_PUBLISHED', $2, '{"title": "Mascotas"}'),
+            ($1, now() - interval '1 minute', 'RULE_ARTICLE_EDITED', $2, '{"title": "Ruido"}'),
+            ($1, now() - interval '2 minutes', 'RULE_ARTICLE_WITHDRAWN', $2, '{"title": "Obras"}'),
+            ($1, now() - interval '1 hour', 'RULEBOOK_CREATED', $2, '{"name": "Interno"}')`,
+    [admin, subdivision],
+  );
+  const { rows } = await pageOfActivity(asUser(transact, admin as UserId), { q: "sauces", page: 1 });
+  assert.deepEqual(rows.map(({ action, subject, units }) => ({ action, subject, units })), [
+    { action: "RULE_ARTICLE_PUBLISHED", subject: "Mascotas (Sauces)", units: null },
+    { action: "RULE_ARTICLE_EDITED", subject: "Ruido (Sauces)", units: null },
+    { action: "RULE_ARTICLE_WITHDRAWN", subject: "Obras (Sauces)", units: null },
+    { action: "RULEBOOK_CREATED", subject: "Interno (Sauces)", units: null },
+  ]);
 });
 
 test("nobody but the admin gets accounts of others or activity, even if a page forgot to check", async () => {

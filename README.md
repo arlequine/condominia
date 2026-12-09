@@ -11,6 +11,7 @@ Control de accesos para privadas residenciales: el residente autoriza visitas co
 | `docs/research/` | JTBD y competencia |
 | `docs/sdd/` | Criterios del proceso: cuándo no usar SDD |
 | `docs/adr/` | Decisiones de arquitectura (ADR) |
+| `docs/stack.md` | Qué tecnologías usamos, para qué y qué no usar |
 | `docs/arquitectura.md` | Módulos, puertos, adaptadores y niveles de test, con diagramas |
 | `specs/` | Specs de historias (contexto, reglas, criterios y contrato) |
 | `src/` | Código: dominio y casos de uso por módulo |

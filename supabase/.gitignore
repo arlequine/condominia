@@ -6,3 +6,6 @@
 .env.keys
 .env.local
 .env.*.local
+
+# Personal users of each developer, loaded after seed.sql
+seed.local*.sql

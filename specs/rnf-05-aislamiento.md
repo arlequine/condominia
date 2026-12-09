@@ -2,8 +2,8 @@
 
 | Campo | Valor |
 |---|---|
-| Versión | 0.3 |
-| Fecha | 2026-12-07 |
+| Versión | 0.5 |
+| Fecha | 2026-12-08 |
 | Historia | Transversal: afecta a [HU-01](hu-01-alta-privada-viviendas.md), [HU-02](hu-02-residentes-guardias.md) y a toda historia que guarde datos · Tickets T-01 y T-02 |
 | Implementa | RNF-05 (parcial: aislamiento del catálogo y las cuentas), RNF-04 (parcial: auditoría de solo escritura) |
 | Estado | Aprobada por el estudiante (2026-12-07) |
@@ -17,7 +17,7 @@ HU-01 y HU-02 deciden qué **operaciones** puede hacer cada rol. No dicen qué *
 - S-01. La aplicación sabe qué usuario hace cada operación y se lo dice a la base. Cómo inicia sesión es P-04 de HU-01.
 - S-02. Una persona tiene un solo rol.
 
-**Alcance:** lectura y escritura de residenciales, secciones, privadas, viviendas, cuentas, ámbitos y registros de auditoría.
+**Alcance:** lectura y escritura de residenciales, secciones, privadas, viviendas, cuentas, ámbitos y registros de auditoría. A ello se suman los reglamentos, según [HU-12](hu-12-reglamento.md) R-02 y R-07: cada persona ve los de las privadas que ve, y la administración los cambia en las que gestiona. Un artículo retirado no se borra; sus fragmentos sí, porque se derivan de él: es la única excepción a A-05.
 
 **Fuera de alcance:** pases, entradas e incidencias (los fijará cada historia), el aviso de privacidad y la retención de datos (S13).
 
@@ -37,7 +37,7 @@ Los términos son los de HU-01 y HU-02. **Ver** una fila es que una consulta la 
 | A-02 | Una administración ve exactamente lo que cubren sus ámbitos: secciones, privadas, viviendas, cuentas y registros de auditoría. También ve sus propios ámbitos y la sección y la residencial en las que están. Las cuentas de guardias solo las ve quien cubre su sección (HU-02 R-02). | RNF-05 · HU-01 R-14 |
 | A-03 | Un residente activo ve exactamente su cuenta, su vivienda y la privada, la sección y la residencial en las que está. | RNF-05 · Spec |
 | A-04 | Un guardia activo ve exactamente su cuenta, su sección, la residencial en la que está y las privadas y viviendas de su sección. | RNF-05 · Spec |
-| A-05 | Solo la administración escribe, y solo dentro de su ámbito: crea privadas, viviendas y cuentas, y cambia cuentas. Nunca borra. | HU-01 R-14 · HU-02 R-01 a R-03 |
+| A-05 | Solo la administración escribe, y solo dentro de su ámbito: crea privadas, viviendas y cuentas, y cambia cuentas. Nunca borra, salvo los fragmentos de un reglamento (HU-12 R-16 y R-18). | HU-01 R-14 · HU-02 R-01 a R-03 |
 | A-06 | Un registro de auditoría siempre nombra como actor al usuario que hace la operación, y nunca se edita ni se borra. | RNF-04 |
 | A-07 | La API de Supabase nunca da acceso a las tablas, ni desde el navegador ni con la llave secreta: siempre se pasa por la aplicación, para que nadie se salte la validación ni la auditoría. | Spec |
 
@@ -126,6 +126,8 @@ La aplicación abre una transacción, fija el usuario y el rol `condominia_app`,
 
 | Versión | Fecha | Cambio |
 |---|---|---|
+| 0.5 | 2026-12-08 | Varios reglamentos por privada; A-05 admite borrar los fragmentos de un artículo editado o retirado |
+| 0.4 | 2026-12-08 | El alcance remite a HU-12 para el reglamento |
 | 0.3 | 2026-12-07 | A-01: cada persona puede saber el estado de su propia cuenta ([acceso](acceso.md), L-03) |
 | 0.2 | 2026-12-07 | A-07 y el escenario 10 incluyen la llave secreta (`service_role`), hallado al inspeccionar el esquema |
 | 0.1 | 2026-12-07 | Primera versión. El estudiante aprobó los permisos por rol. `revisar-spec`: nota B, con los huecos en P-01 a P-03 |

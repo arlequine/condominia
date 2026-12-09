@@ -34,6 +34,7 @@
 | T-15 | Operación de caseta sin red y sincronización | Should (pospuesto) | T-07, T-08 | RNF-01 · HU-10 esc. 3 | 24 h offline con 0 registros perdidos y sincronización en < 5 min |
 | T-16 | Aviso de privacidad y retención de 12 meses | Should | T-03 | RNF-05 | Aviso publicado y datos de más de 12 meses depurados (el detalle legal se ve en la S13) |
 | T-17 | Registrar incidencias con el asistente | Could | T-09, T-13 | HU-08 esc. 1 | Pasa el escenario 1 de HU-08 |
+| T-18 | Reglamentos consultables: publicar, editar y retirar artículos, y buscarlos por su significado | Should | T-03 | HU-12 · RF-11, RF-12 · RNF-05 | Pasan los escenarios 1–5 de HU-12 |
 
 ## Orden sugerido de implementación
 
@@ -42,7 +43,7 @@ Must:    T-01 → T-02 → T-03 → T-04 ─┬→ T-05 ─┐
                                     ├→ T-06 ─┴→ T-07 ─┬→ T-08
                                     │                 └→ T-10
                                     └→ T-09 → T-11
-Should:  T-12, T-13, T-14, T-16, T-15
+Should:  T-18, T-12, T-13, T-14, T-16, T-15
 Could:   T-17
 ```
 
