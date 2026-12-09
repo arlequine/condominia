@@ -2,12 +2,12 @@
 
 | Campo | Valor |
 |---|---|
-| Versión | 0.3 |
+| Versión | 0.4 |
 | Fecha | 2026-12-08 |
 | Historia | Amplía [HU-12](hu-12-reglamento.md) con la respuesta redactada que dejó fuera · Ticket T-18 |
 | Implementa | RF-12; aplica RNF-05, RNF-06 y RNF-07 |
 | Código | `src/assistant/`, `src/web/assistant.ts`, `src/app/api/assistant/` y `src/app/(app)/assistant/` · escenarios 1–12, 14 y 15 en `src/assistant/*.test.ts`, el 5 también contra Postgres y el 3, el 11 y la pantalla en `e2e/assistant.spec.ts`. Pendientes: 13 y 16, con el modelo real |
-| Estado | v0.3 aprobada por el estudiante (2026-12-08). `revisar-spec`: nota B, con los supuestos S-01 a S-04 y las preguntas de §7 |
+| Estado | v0.4 aprobada por el estudiante (2026-12-08). `revisar-spec`: nota B, con los supuestos S-01 a S-04 y las preguntas de §7 |
 
 ## 1. Contexto
 
@@ -18,7 +18,7 @@ Los fragmentos cercanos no siempre responden: en 9 de las 16 preguntas sin respu
 **Supuestos** (aceptados por el estudiante, 2026-12-08):
 - S-01. Cada pregunta es independiente: el asistente no recuerda las anteriores hasta la S11.
 - S-02. Las herramientas del sitio (`site-inspector`) son solo para la administración. Inspeccionan un sitio de prueba, sin datos de ninguna privada, así que toda la administración ve lo mismo.
-- S-03. El modelo inicial es Claude Sonnet.
+- S-03. Se verifica sin gastar: con Gemini, en su plan gratuito, y con un modelo local de Ollama (`qwen3:4b`). Claude Sonnet queda para cuando haya saldo.
 - S-04. Los límites de B-06 y B-08 (5 vueltas, 60 segundos) son un punto de partida; se ajustan al medirlos.
 
 **Alcance:**
@@ -210,6 +210,7 @@ Toda pregunta termina con exactamente un `done` o un `error`.
 
 | Versión | Fecha | Cambio |
 |---|---|---|
+| 0.4 | 2026-12-08 | S-03: se verifica con Gemini y con Ollama, sin costo |
 | 0.3 | 2026-12-08 | B-07 y escenario 10: qué dice el asistente si no puede consultar el sitio |
 | 0.2 | 2026-12-08 | Aprobada, con sus supuestos. Resuelve P-05 |
 | 0.1 | 2026-12-08 | Primera versión |

@@ -13,7 +13,7 @@ El [asistente](../../specs/asistente-reglamento.md) llama al modelo, ejecuta las
 - El bucle es un grafo de `@langchain/langgraph`. Los mensajes, las herramientas y el modelo usan las interfaces de `@langchain/core`.
 - La aplicación usa `createAgent`, de `langchain`, que arma el grafo. Nuestras reglas se le añaden con middleware.
 - La versión armada a mano con `StateGraph` se conserva como referencia y no se usa en la web.
-- El modelo se elige con `ASSISTANT_MODEL` (`proveedor:modelo`) e `initChatModel`. Cada proveedor es un paquete: hoy, `@langchain/anthropic` y `@langchain/xai`.
+- El modelo se elige con `ASSISTANT_MODEL` (`proveedor:modelo`) e `initChatModel`. Cada proveedor es un paquete: hoy, `@langchain/anthropic`, `@langchain/xai`, `@langchain/google-genai` y `@langchain/ollama`. Uno local (Ollama) permite probar sin gastar ni enviar datos fuera.
 - Las herramientas del sitio llegan por MCP, con `@langchain/mcp-adapters`: cada pregunta de la administración arranca `site-inspector` y lo cierra al terminar. Solo pasan las de una lista de permitidas.
 - Toda versión del bucle cumple el tipo `AssistantLoop` y pasa `assistant-loop.contract.ts`.
 - Lo que no puede fallar lo impone el código (quién busca, cuántas vueltas, cuándo se corta), no las instrucciones.
