@@ -1,7 +1,6 @@
 // The assistant as the screen sees it: what it asks, and what happens, as it happens (specs/asistente-reglamento.md §5).
-import { randomUUID } from "node:crypto";
 import type { BaseChatModel } from "@langchain/core/language_models/chat_models";
-import { MemorySaver } from "@langchain/langgraph";
+import type { BaseCheckpointSaver } from "@langchain/langgraph";
 import { textLength } from "../catalog/normalize.ts";
 import { cleanBody } from "../rules/clean-text.ts";
 import { MAX_QUESTION_LENGTH } from "../rules/limits.ts";
@@ -9,6 +8,7 @@ import { messages as rulesMessages } from "../rules/messages.ts";
 import { streamAgentLoop } from "./create-agent-loop.ts";
 import { ANSWER_TIMEOUT_MS } from "./limits.ts";
 import { messages } from "./messages.ts";
+import type { Threads } from "./ports.ts";
 import type { Toolbox } from "./toolbox.ts";
 import type { AssistantEvent } from "./types.ts";
 
@@ -16,12 +16,16 @@ export interface AskDeps {
   model: () => Promise<BaseChatModel>;
   /** Already for whoever asks: the search acts for them and the tools are those of their role. */
   openToolbox: () => Promise<Toolbox>;
+  /** Those of whoever asks (B-15). */
+  threads: Threads;
+  /** Where conversations are kept: only opened once their owner was checked (B-14, B-15). */
+  checkpointer: BaseCheckpointSaver;
   timeoutMs?: number;
   signal?: AbortSignal; // whoever asks left
 }
 
 /** Every question ends with exactly one "done" or one "error". */
-export async function* askAssistant(cmd: { question: string }, deps: AskDeps): AsyncGenerator<AssistantEvent> {
+export async function* askAssistant(cmd: { question: string; threadId: string }, deps: AskDeps): AsyncGenerator<AssistantEvent> {
   // Before starting anything that costs (B-01).
   const question = cleanBody(cmd.question);
   if (question === "") return yield { type: "error", code: "EMPTY_QUESTION", message: rulesMessages.emptyQuestion() };
@@ -31,10 +35,11 @@ export async function* askAssistant(cmd: { question: string }, deps: AskDeps): A
   const signal = deps.signal ? AbortSignal.any([timeout, deps.signal]) : timeout;
   let toolbox: Toolbox | null = null;
   try {
+    // Before anything of the conversation is loaded, and before the model (B-15).
+    if (!(await deps.threads.touch(cmd.threadId))) return yield { type: "error", code: "THREAD_NOT_FOUND", message: messages.threadNotFound() };
     const model = await deps.model();
     toolbox = await deps.openToolbox();
-    // Until conversations have an owner (B-15), every question is still a conversation of its own (S-01 of v0.5).
-    const loop = streamAgentLoop({ question, threadId: randomUUID() }, { model, tools: toolbox.tools, site: toolbox.site, checkpointer: new MemorySaver() }, signal);
+    const loop = streamAgentLoop({ question, threadId: cmd.threadId }, { model, tools: toolbox.tools, site: toolbox.site, checkpointer: deps.checkpointer }, signal);
     for (;;) {
       const step = await loop.next();
       if (!step.done) {

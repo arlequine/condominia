@@ -1,15 +1,19 @@
-// The assistant as the screen sees it: events, as they happen (specs/asistente-reglamento.md, B-01, B-08, B-09, B-12, B-14).
+// The assistant as the screen sees it: events, as they happen (specs/asistente-reglamento.md, B-01, B-08, B-09, B-12, B-14, B-15).
 import assert from "node:assert/strict";
+import { MemorySaver } from "@langchain/langgraph";
 import { afterEach, beforeEach, describe, test, vi } from "vitest";
 import { ok } from "../catalog/types.ts";
 import type { RuleArticleId, RuleMatch } from "../rules/types.ts";
 import { askAssistant } from "./ask-assistant.ts";
+import { InMemoryThreads } from "./in-memory/in-memory-threads.ts";
 import type { AssistantEvent } from "./types.ts";
 import { looksFor, says, ScriptedModel } from "./scripted-model.ts";
 import type { Reply } from "./scripted-model.ts";
 import { searchRulesTool } from "./search-rules-tool.ts";
 
 const QUESTION = "¿Puedo tener un perro?";
+const [ANA, OTHER_OF_ANA, CIRA] = ["00000000-0000-4000-8000-00000000000a", "00000000-0000-4000-8000-00000000000b", "00000000-0000-4000-8000-00000000000c"];
+const THREAD_NOT_FOUND = { type: "error", code: "THREAD_NOT_FOUND", message: "Esta conversación ya no está disponible. Empieza una nueva" };
 const ruido: RuleMatch = { articleId: "article-1" as RuleArticleId, title: "Ruido", rulebook: "Interno", subdivision: "Los Robles", text: "Hasta las 23:00", similarity: 0.9 };
 const UNAVAILABLE = { type: "error", code: "ASSISTANT_UNAVAILABLE", message: "El asistente no está disponible. Inténtalo de nuevo en unos minutos" };
 
@@ -21,6 +25,8 @@ afterEach(() => logged.mockRestore());
 
 function world(replies: Reply[], { timeoutMs }: { timeoutMs?: number } = {}) {
   const model = new ScriptedModel(replies);
+  // Two conversations of Ana, who asks, and one of Cira.
+  const threads = new InMemoryThreads({ [ANA]: "ana", [OTHER_OF_ANA]: "ana", [CIRA]: "cira" }, "ana");
   const state = { opened: 0, closed: 0, modelsCreated: 0 };
   const deps = {
     model: async () => (state.modelsCreated++, model),
@@ -28,14 +34,16 @@ function world(replies: Reply[], { timeoutMs }: { timeoutMs?: number } = {}) {
       state.opened++;
       return { tools: [searchRulesTool(async () => ok([ruido]))], site: "none" as const, close: async () => void state.closed++ };
     },
+    threads,
+    checkpointer: new MemorySaver(),
     ...(timeoutMs !== undefined && { timeoutMs }),
   };
-  const ask = async (question = QUESTION) => {
+  const ask = async (question = QUESTION, threadId = ANA) => {
     const events: AssistantEvent[] = [];
-    for await (const event of askAssistant({ question }, deps)) events.push(event);
+    for await (const event of askAssistant({ question, threadId }, deps)) events.push(event);
     return events;
   };
-  return { model, state, ask };
+  return { model, state, threads, ask };
 }
 
 describe("Asistente · eventos", () => {
@@ -61,12 +69,14 @@ describe("Asistente · eventos", () => {
     assert.deepEqual(await cut.ask(), [{ type: "text", text: "Según el" }, UNAVAILABLE]);
     const events: AssistantEvent[] = [];
     for await (const event of askAssistant(
-      { question: QUESTION },
+      { question: QUESTION, threadId: ANA },
       {
         model: async () => {
           throw new Error("Falta ASSISTANT_MODEL");
         },
         openToolbox: async () => ({ tools: [], site: "none", close: async () => {} }),
+        threads: new InMemoryThreads({ [ANA]: "ana" }, "ana"),
+        checkpointer: new MemorySaver(),
       },
     ))
       events.push(event);
@@ -99,16 +109,38 @@ describe("Asistente · eventos", () => {
     assert.equal(events.filter(({ type }) => type === "tool").length, 5);
   });
 
+  // The 90 days: supabase/tests/database/assistant.test.sql.
   test("Escenario 14: qué sale y qué se guarda", async () => {
-    const { model, ask } = world([says("Uno"), says("Dos")]);
+    const { model, ask } = world([says("Uno"), says("Dos"), says("Tres")]);
     await ask("¿Primera?");
     await ask("¿Segunda?");
-    // The model receives the instructions and the question: nothing about who asks, nor earlier questions.
+    await ask("¿Tercera?", OTHER_OF_ANA);
+    // The instructions, and the questions and answers of its own conversation: nothing about who asks.
     assert.deepEqual(
       model.calls.map((messages) => messages.map((message) => message.type)),
-      [["system", "human"], ["system", "human"]],
+      [["system", "human"], ["system", "human", "ai", "human"], ["system", "human"]],
     );
-    assert.equal(model.calls[1]![1]!.text, "¿Segunda?");
-    assert.equal(model.calls[0]![0]!.text, model.calls[1]![0]!.text);
+    assert.deepEqual(model.calls[1]!.slice(1).map((message) => message.text), ["¿Primera?", "Uno", "¿Segunda?"]);
+    assert.equal(model.calls[2]![1]!.text, "¿Tercera?");
+    assert.equal(model.calls[0]![0]!.text, model.calls[2]![0]!.text);
+    for (const [logged_] of logged.mock.calls) assert.doesNotMatch(String(logged_), /Primera|Segunda|Tercera|Uno|Dos|Tres/);
+  });
+
+  test("Escenario 18: conversación ajena", async () => {
+    for (const threadId of [CIRA, "00000000-0000-4000-8000-0000000000ff", "no-es-un-id"]) {
+      const { state, model, ask } = world([says("De Cira")]);
+      assert.deepEqual(await ask(QUESTION, threadId), [THREAD_NOT_FOUND], threadId);
+      assert.deepEqual(state, { opened: 0, closed: 0, modelsCreated: 0 }, threadId);
+      assert.equal(model.calls.length, 0, threadId);
+    }
+  });
+
+  test("a question is checked before its conversation, and recorded in it (B-01, B-15)", async () => {
+    const { threads, ask } = world([says("Sí")]);
+    assert.deepEqual(await ask("  ", CIRA), [{ type: "error", code: "EMPTY_QUESTION", message: "Escribe tu pregunta" }]);
+    const before = threads.lastAsked(ANA);
+    await ask();
+    assert.ok(threads.lastAsked(ANA) > before);
+    assert.equal(threads.lastAsked(OTHER_OF_ANA), 0);
   });
 });

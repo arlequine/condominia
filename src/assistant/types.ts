@@ -30,7 +30,7 @@ export interface AssistantDeps {
 /** From a question to its answer, continuing its conversation. If the model or the database fail, it rejects. */
 export type AssistantLoop = (cmd: { question: string; threadId: string }, deps: AssistantDeps) => Promise<Result<Answer, AssistantError>>;
 
-export type AssistantErrorCode = "EMPTY_QUESTION" | "QUESTION_TOO_LONG" | AssistantError["type"] | "ASSISTANT_UNAVAILABLE";
+export type AssistantErrorCode = "EMPTY_QUESTION" | "QUESTION_TOO_LONG" | "THREAD_NOT_FOUND" | AssistantError["type"] | "ASSISTANT_UNAVAILABLE";
 
 export type AssistantEvent =
   | { type: "text"; text: string } // a new part of the answer
