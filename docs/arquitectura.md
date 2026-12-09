@@ -1,6 +1,6 @@
 # Arquitectura
 
-Estado en la S8 (en curso). Este documento se actualiza en el mismo PR que cambia un módulo, un puerto o un adaptador. Las decisiones detrás de él están en [`docs/adr/`](adr/README.md).
+Estado en la S9 (en curso). Este documento se actualiza en el mismo PR que cambia un módulo, un puerto o un adaptador. Las decisiones detrás de él están en [`docs/adr/`](adr/README.md).
 
 ## Módulos, puertos y adaptadores
 
@@ -30,17 +30,40 @@ flowchart LR
 
   ir -. "escenarios 8 y 11: reutilizará canManage*" .-> auth
 
+  subgraph rules["src/rules · HU-12"]
+    direction TB
+    pai["publishAndIndex<br/>editAndIndex"]
+    cr["createRulebook"]
+    pub["publishArticle"]
+    ed["editArticle<br/>withdrawArticle"]
+    ind["indexPendingArticles"]
+    split["splitIntoChunks"]
+    sr["searchRules"]
+    brp["buildRulesPrompt"]
+    pr["RulebookRepository<br/>RuleArticleRepository<br/>RuleSearch<br/>Embedder"]
+    pai --> pub & ed & ind
+    ind --> split
+    cr & pub & ed & ind & sr --> pr
+  end
+
+  cr & pub & ed & ind --> auth
+
   subgraph adapters["Adaptadores"]
     direction TB
     imc["InMemoryCatalog"]
     ima["InMemoryAccounts<br/>FakeActivationCodes<br/>RecordingSender"]
-    pg["PostgresCatalog<br/>PostgresAccounts"]
+    imr["InMemoryRules<br/>FakeEmbedder"]
+    voy["VoyageEmbedder"]
+    pg["PostgresCatalog<br/>PostgresAccounts<br/>PostgresRules"]
   end
 
   pc -. implementa .- imc
   pa -. implementa .- ima
   pc -. implementa .- pg
   pa -. implementa .- pg
+  pr -. implementa .- imr
+  pr -. implementa .- pg
+  pr -. implementa .- voy
 
 ```
 
@@ -57,6 +80,7 @@ Supabase local ([ADR-0010](adr/0010-supabase-local.md)). El esquema se cambia so
 | `*_rls.sql` | RNF-05: rol `condominia_app`, permisos y políticas ([ADR-0012](adr/0012-rls-con-rol-propio.md)) |
 | `*_close_service_role.sql` | RNF-05: la llave secreta tampoco da acceso a las tablas |
 | `*_own_account.sql` | Acceso: cada persona puede saber el estado de su cuenta |
+| `*_rules.sql` | HU-12: pgvector, `rulebooks`, `rule_articles` y `rule_chunks`, con sus políticas ([ADR-0017](adr/0017-embeddings-voyage.md)) |
 
 - **Datos de prueba:** usuarios y contraseñas en [`datos-de-prueba.md`](datos-de-prueba.md).
 - **Cerrada por defecto:** todas las tablas tienen RLS y nadie tiene privilegios hasta que una migración los concede a `condominia_app`. La API de Supabase no accede a ninguna.

@@ -4,6 +4,7 @@ import { randomUUID } from "node:crypto";
 import { Client, Pool } from "pg";
 import { onTestFinished } from "vitest";
 import type { ResidentialId, SectionId, UserId } from "../catalog/types.ts";
+import { poolTransact } from "./database.ts";
 import type { Queryable, Transact } from "./database.ts";
 
 const LOCAL_DATABASE = "postgresql://postgres:postgres@127.0.0.1:54322/postgres";
@@ -12,17 +13,23 @@ export function localPool(max = 10): Pool {
   return new Pool({ connectionString: LOCAL_DATABASE, max });
 }
 
-/**
- * An empty database for the current test. Everything runs inside one transaction that is rolled back at
- * the end, so nothing is left behind; each transaction of the adapter becomes a savepoint.
- */
+/** An empty database for the current test. */
 export async function emptyDatabase(): Promise<{ client: Client; transact: Transact }> {
+  const database = await seededDatabase();
+  await database.client.query("truncate public.residentials, public.accounts, public.admin_scopes, public.audit_entries cascade");
+  return database;
+}
+
+/**
+ * The database as it is, with the seed, for the current test. Everything runs inside one transaction that is rolled
+ * back at the end, so nothing is left behind; each transaction of the adapter becomes a savepoint.
+ */
+export async function seededDatabase(): Promise<{ client: Client; transact: Transact }> {
   const client = new Client({ connectionString: LOCAL_DATABASE });
   await client.connect();
   // Closing the connection rolls back.
   onTestFinished(() => client.end());
   await client.query("begin");
-  await client.query("truncate public.residentials, public.accounts, public.admin_scopes, public.audit_entries cascade");
 
   const transact: Transact = async (work) => {
     await client.query("savepoint work");
@@ -61,5 +68,23 @@ export async function readAudit<Entry>(db: Queryable): Promise<Entry[]> {
     const objects = { sectionId: row.section_id, subdivisionId: row.subdivision_id, accountId: row.account_id };
     const present = Object.fromEntries(Object.entries(objects).filter(([, id]) => id !== null));
     return { id: row.id, actorId: row.actor_id, occurredAt: row.occurred_at, action: row.action, ...present, ...row.details };
+  });
+}
+
+/** Deletes what a concurrency test committed. The audit log is append-only, so its trigger is paused meanwhile. */
+export async function deleteResidential(pool: Pool, residentialId: ResidentialId): Promise<void> {
+  const sections = "select id from public.sections where residential_id = $1";
+  const subdivisions = `select id from public.subdivisions where section_id in (${sections})`;
+  await poolTransact(pool)(async (db) => {
+    await db.query("alter table public.audit_entries disable trigger audit_entries_append_only");
+    await db.query(`delete from public.audit_entries where subdivision_id in (${subdivisions})`, [residentialId]);
+    await db.query("alter table public.audit_entries enable trigger audit_entries_append_only");
+    for (const table of ["rule_chunks", "rule_articles", "rulebooks"]) {
+      await db.query(`delete from public.${table} where subdivision_id in (${subdivisions})`, [residentialId]);
+    }
+    await db.query(`delete from public.units where subdivision_id in (${subdivisions})`, [residentialId]);
+    await db.query(`delete from public.subdivisions where section_id in (${sections})`, [residentialId]);
+    await db.query("delete from public.sections where residential_id = $1", [residentialId]);
+    await db.query("delete from public.residentials where id = $1", [residentialId]);
   });
 }

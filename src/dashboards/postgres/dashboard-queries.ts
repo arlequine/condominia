@@ -79,7 +79,8 @@ export async function pageOfActivity(transact: Transact, params: ListParams): Pr
   return paged(
     transact,
     params,
-    `select e.id, e.action, e.occurred_at as "occurredAt", coalesce(c.email, d.name) as subject,
+    `select e.id, e.action, e.occurred_at as "occurredAt",
+            coalesce(c.email, case when e.action like 'RULE%' then format('%s (%s)', coalesce(e.details ->> 'title', e.details ->> 'name'), d.name) else d.name end) as subject,
             jsonb_array_length(e.details -> 'labels') as units
      from public.audit_entries e
      left join public.subdivisions d on d.id = e.subdivision_id

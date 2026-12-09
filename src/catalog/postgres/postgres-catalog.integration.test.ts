@@ -4,7 +4,7 @@ import { randomUUID } from "node:crypto";
 import type { Pool } from "pg";
 import { describe, onTestFinished, test, vi } from "vitest";
 import { asUser, poolTransact } from "../../postgres/database.ts";
-import { emptyDatabase, insertScope, insertSection, localPool, readAudit } from "../../postgres/test-support.ts";
+import { deleteResidential, emptyDatabase, insertScope, insertSection, localPool, readAudit } from "../../postgres/test-support.ts";
 import { describeCatalogRepositoryContract } from "../catalog-repository.contract.ts";
 import { err, ok } from "../types.ts";
 import type { AuditEntry, AuditEntryId, ResidentialId, SectionId, Subdivision, SubdivisionId, Unit, UnitId, UserId } from "../types.ts";
@@ -45,21 +45,6 @@ const batchOf = (subdivisionId: SubdivisionId, labels: string[]): [Unit[], Audit
   labels.map((label) => ({ id: id<UnitId>(), subdivisionId, label, normalizedLabel: label })),
   { id: id<AuditEntryId>(), actorId: id<UserId>(), occurredAt: new Date(), action: "UNIT_BATCH_CREATED", subdivisionId, labels },
 ];
-
-/** Deletes what a concurrency test committed. The audit log is append-only, so its trigger is paused meanwhile. */
-async function deleteResidential(pool: Pool, residentialId: ResidentialId): Promise<void> {
-  const sections = "select id from public.sections where residential_id = $1";
-  const subdivisions = `select id from public.subdivisions where section_id in (${sections})`;
-  await poolTransact(pool)(async (db) => {
-    await db.query("alter table public.audit_entries disable trigger audit_entries_append_only");
-    await db.query(`delete from public.audit_entries where subdivision_id in (${subdivisions})`, [residentialId]);
-    await db.query("alter table public.audit_entries enable trigger audit_entries_append_only");
-    await db.query(`delete from public.units where subdivision_id in (${subdivisions})`, [residentialId]);
-    await db.query(`delete from public.subdivisions where section_id in (${sections})`, [residentialId]);
-    await db.query("delete from public.sections where residential_id = $1", [residentialId]);
-    await db.query("delete from public.residentials where id = $1", [residentialId]);
-  });
-}
 
 // Two connections and real commits: here the rolled-back transaction of the contract would hide the race.
 describe("PostgresCatalog · concurrency (R-12)", () => {

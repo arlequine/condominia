@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Versión | 0.2 |
+| Versión | 0.4 |
 | Fecha | 2026-12-08 |
 | Historia | Transversal: muestra los datos de [HU-01](hu-01-alta-privada-viviendas.md) y [HU-02](hu-02-residentes-guardias.md) · Tickets T-01 y T-02 |
 | Implementa | RF-01 (parcial: consulta); aplica RNF-04 y RNF-05 |
@@ -47,7 +47,7 @@ Los términos son los de HU-01 y HU-02.
 | C-08 | Una tabla sin filas siempre lo dice: "Sin resultados" si se buscó algo; si no, "Todavía no hay privadas", "Todavía no hay viviendas", "Todavía no hay cuentas" o "Todavía no hay actividad". | Spec |
 | C-09 | El Inicio de la administración muestra: las cifras de privadas, viviendas y cuentas activas; "Requiere tu atención", con las invitaciones sin activar y un enlace a Cuentas, o "Nada pendiente"; y las 5 actividades más recientes. | Spec |
 | C-10 | El Inicio del guardia muestra las cifras de privadas y viviendas, y las primeras 20 privadas de su sección con sus viviendas. El de la persona residente muestra su vivienda, su privada y su sección. | Spec |
-| C-11 | Privadas muestra nombre, "residencial / sección" y número de viviendas. Viviendas muestra identificador, privada y sección. Actividad muestra qué se hizo (en un lote, con cuántas viviendas), sobre qué privada o correo, y cuándo. | Spec |
+| C-11 | Privadas muestra nombre, "residencial / sección" y número de viviendas. Viviendas muestra identificador, privada y sección. Actividad muestra qué se hizo (en un lote, con cuántas viviendas), sobre qué privada, reglamento o artículo (con su privada) o correo, y cuándo. | Spec |
 | C-12 | "Nueva privada" lo ve solo la administración con un ámbito que cubra alguna sección; "Agregar viviendas", toda la administración que vea alguna privada. | HU-01 R-14 |
 | C-13 | Las viviendas de un lote se escriben una por línea; las líneas vacías no cuentan. Un formulario rechazado conserva lo escrito, salvo la contraseña, y muestra todos los errores. | HU-01 R-06 |
 | C-14 | Si una pantalla no puede leer sus datos, muestra "No se pudieron cargar los datos. Inténtalo de nuevo en unos minutos" y la opción de reintentar, sin detalles del fallo. | Spec |
@@ -163,7 +163,7 @@ interface AccountRow {
   section: string;
 }
 interface ActivityItem {
-  id: string; action: (AuditEntry | AccountAuditEntry)["action"]; occurredAt: Date;
+  id: string; action: (AuditEntry | AccountAuditEntry | RuleAuditEntry)["action"]; occurredAt: Date;
   subject: string; units: number | null; // units: solo de un lote
 }
 ```
@@ -195,5 +195,7 @@ Errores: "No tienes permiso" (C-01) y el de C-14. Las consultas reciben un `tran
 
 | Versión | Fecha | Cambio |
 |---|---|---|
+| 0.4 | 2026-12-08 | C-11: Actividad muestra también los reglamentos creados y los artículos editados o retirados |
+| 0.3 | 2026-12-08 | C-11: Actividad muestra los artículos publicados ([HU-12](hu-12-reglamento.md)) |
 | 0.2 | 2026-12-08 | Corrige `revisar-spec` (nota C): contenido de cada pantalla (C-09 a C-12), formularios (C-13) y fallos (C-14); C-01 ya no choca con [acceso](acceso.md) |
 | 0.1 | 2026-12-08 | Primera versión |

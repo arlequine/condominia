@@ -9,7 +9,7 @@ Es un índice: las versiones están en [`package.json`](../package.json), los po
 | Capa | Usamos | Para qué | No usar | Decisión |
 |---|---|---|---|---|
 | Lenguaje | `typescript`, sobre Node | Todo el código, en modo estricto | — | — |
-| Validación | `zod` | Datos que llegan de fuera, en `tools/` | Interpretar texto libre de un modelo | [0008](adr/0008-revisor-de-excepciones.md) |
+| Validación | `zod` | Datos que llegan de fuera: en `tools/` y las respuestas de Voyage | Interpretar texto libre de un modelo | [0008](adr/0008-revisor-de-excepciones.md) |
 
 ## Backend
 
@@ -20,6 +20,8 @@ Es un índice: las versiones están en [`package.json`](../package.json), los po
 | Base de datos | PostgreSQL con Supabase, en local y con la CLI `supabase` | Datos y migraciones | Supabase en la nube (hasta la S14); la CLI global | [0010](adr/0010-supabase-local.md) |
 | Acceso a datos | `pg` | SQL a mano, con una transacción por operación | Un ORM; `supabase-js` para leer o escribir tablas | [0011](adr/0011-adaptadores-pg.md) |
 | Aislamiento | RLS, con un rol propio | Que `condominia_app`, el rol de la app, no vea datos ajenos | Permisos para los roles de la API de Supabase | [0012](adr/0012-rls-con-rol-propio.md) |
+| Vectores | pgvector, extensión de PostgreSQL | Buscar en los reglamentos por su significado | Un índice vectorial: con RLS, descarta resultados válidos | — |
+| Embeddings | API de Voyage AI, con fetch | Convertir textos en vectores | El SDK de Voyage | [0017](adr/0017-embeddings-voyage.md) |
 | Sesión | `@supabase/ssr` y `@supabase/supabase-js` | Identificar al usuario, solo en el servidor | Consultar datos con ellos | [0013](adr/0013-web-con-nextjs.md) |
 
 ## Frontend

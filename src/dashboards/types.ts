@@ -1,5 +1,6 @@
 import type { AccountAuditEntry, AccountStatus } from "../accounts/types.ts";
 import type { AuditEntry, SubdivisionId, UnitId, UserId } from "../catalog/types.ts";
+import type { RuleAuditEntry } from "../rules/types.ts";
 
 /** `page` is the one given, which may not be the one asked for (C-06). */
 export interface Paged<T> {
@@ -44,8 +45,8 @@ export interface AccountRow {
 
 export interface ActivityItem {
   id: string;
-  action: (AuditEntry | AccountAuditEntry)["action"];
+  action: (AuditEntry | AccountAuditEntry | RuleAuditEntry)["action"];
   occurredAt: Date;
-  subject: string; // a subdivision or the email of an account
+  subject: string; // a subdivision, a rulebook or article with its subdivision, or the email of an account
   units: number | null; // of a batch
 }
