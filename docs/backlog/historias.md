@@ -13,6 +13,7 @@
 | E3 · Asistente conversacional | HU-06, HU-07, HU-08 | RF-05, RF-08, RF-09 |
 | E4 · Operación en caseta | HU-09, HU-10 | RF-06, RF-07, RN-01, RN-02, RN-03, RN-04 |
 | E5 · Bitácora y auditoría | HU-11 | RF-10 |
+| E6 · Reglamento | HU-12 | RF-11, RF-12 |
 
 ---
 
@@ -337,4 +338,40 @@ Escenario 3: incidencias
 Escenario 4: acceso restringido
   Cuando un residente o un guardia intenta abrir la bitácora completa
   Entonces ve "No tienes permiso"
+```
+
+---
+
+## E6 · Reglamento
+
+### HU-12 · Consultar el reglamento de la privada
+
+**Implementa:** RF-11, RF-12
+
+> **Como** residente, **quiero** preguntar por el reglamento con mis propias palabras, **para** resolver una duda sin leerlo entero ni preguntar en el chat de vecinos.
+
+```gherkin
+Escenario 1: pregunta con otras palabras
+  Dado que el reglamento de mi privada tiene el artículo "Ruido", que prohíbe la música alta después de las 23:00
+  Cuando pregunto "¿puedo hacer una fiesta el sábado en la noche?"
+  Entonces el artículo "Ruido" está entre los resultados
+
+Escenario 2: reglamento de otra privada
+  Dado que solo el reglamento de otra privada habla de mascotas
+  Cuando pregunto "¿puedo tener un perro?"
+  Entonces no recibo ningún artículo de esa privada
+
+Escenario 3: artículo nuevo
+  Cuando la administración publica el artículo "Mudanzas" en mi privada
+  Entonces lo encuentro al preguntar "¿qué días puedo meter muebles?", sin que nadie haga nada más
+
+Escenario 4: varios reglamentos
+  Dado que mi privada tiene los reglamentos "Interno" y "Áreas comunes", y los dos hablan de mascotas
+  Cuando pregunto "¿puedo llevar a mi perro?"
+  Entonces recibo los artículos de los dos, y cada uno dice de qué reglamento es
+
+Escenario 5: regla cambiada
+  Dado que el artículo "Ruido" prohíbe la música alta después de las 23:00
+  Cuando la administración lo cambia a las 22:00
+  Entonces al preguntar "¿hasta qué hora puedo poner música?" recibo las 22:00 y nunca las 23:00
 ```

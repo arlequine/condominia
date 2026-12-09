@@ -2,9 +2,9 @@
 
 | Campo | Valor |
 |---|---|
-| Versión | 0.3 |
+| Versión | 0.5 |
 | Estado | Borrador |
-| Fecha | 2026-11-19 |
+| Fecha | 2026-12-08 |
 | Fuentes | [`jtbd.md`](../research/jtbd.md), [`competencia.md`](../research/competencia.md) |
 
 > Este documento es la fuente de verdad del producto. Cada requisito tiene un ID estable (`RF-xx`, `RNF-xx`, `M-xx`) que se arrastra a historias, specs y tests. Los cambios de alcance se hacen por PR y se anotan en el changelog.
@@ -49,6 +49,7 @@ En las privadas residenciales, los accesos se gestionan con llamadas de la caset
 - Asistente conversacional para el residente y para el guardia.
 - Registro de incidencias en caseta.
 - Bitácora de accesos para la administración.
+- Reglamentos de cada privada, consultables con preguntas.
 
 ### Fuera del MVP
 | Qué | Cuándo |
@@ -74,6 +75,8 @@ De alto nivel. Se descomponen en historias en [`docs/backlog/`](../backlog/).
 | RF-08 | Guardia | Consultar al asistente el itinerario de visitas del día |
 | RF-09 | Guardia | Registrar una incidencia, con el asistente o con un formulario |
 | RF-10 | Administración | Consultar la bitácora de accesos (quién, cuándo, quién autorizó) y las incidencias |
+| RF-11 | Administración | Crear los reglamentos de cada privada (por ejemplo, el interno y el de áreas comunes) y publicar, editar y retirar sus artículos. La mesa directiva de cada privada decide si deja los básicos que se le entregan o los cambia |
+| RF-12 | Residente, guardia y administración | Preguntar por los reglamentos con sus propias palabras y encontrar los artículos que responden |
 
 ### Reglas de negocio
 | ID | Regla |
@@ -121,3 +124,5 @@ Cada RNF tiene un umbral y una forma de verificarlo. En S13–S14 se convierten 
 | 0.1 | 2026-11-19 | Borrador inicial: problema, propuesta de valor, usuarios, métricas, alcance del MVP y requisitos funcionales del Job A, reglas RN-01 (sin pase no hay acceso) y RN-02 (toda entrada notifica al residente) |
 | 0.2 | 2026-11-19 | RN-03 (toda denegación notifica), RN-04 (tolerancia de 15 min y pase de día completo); RF-02 admite el día completo. Origen: refinamiento de HU-09 |
 | 0.3 | 2026-11-19 | RNF-01 a RNF-08, incluida la política de pases revocados con la caseta offline y el tope de costo del LLM. Precio objetivo: de $40 a $60; tope del LLM: de $4 a $15 por vivienda al mes |
+| 0.4 | 2026-12-08 | RF-11 y RF-12: reglamento consultable. Origen: hueco 3 de [`competencia.md`](../research/competencia.md) |
+| 0.5 | 2026-12-08 | RF-11 y RF-12: cada privada puede tener varios reglamentos, y su mesa directiva, cambiarlos |
