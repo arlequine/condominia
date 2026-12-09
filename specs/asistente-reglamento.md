@@ -6,8 +6,9 @@
 | Fecha | 2026-12-09 |
 | Historia | Amplía [HU-12](hu-12-reglamento.md) con la respuesta redactada que dejó fuera · Ticket T-18 |
 | Implementa | RF-12; aplica RNF-05, RNF-06 y RNF-07 |
-| Código | `src/assistant/`, `src/web/assistant.ts`, `src/app/api/assistant/` y `src/app/(app)/assistant/` · escenarios 1–12, 14 y 15 en `src/assistant/*.test.ts`, el 5 también contra Postgres y el 3, el 11 y la pantalla en `e2e/assistant.spec.ts`. El 13, con Gemini y Ollama, y el 16, parcial: [`evals/assistant/results/parcial-2026-12-09.md`](../evals/assistant/results/parcial-2026-12-09.md). El 16 completo queda para la S12 (P-09) |
-| Estado | v0.6 en revisión: decisiones de B-14, B-15 y la pantalla aprobadas por el estudiante (2026-12-09). v0.5 aprobada (2026-12-08). `revisar-spec`: nota B, con los supuestos S-01 a S-04 y las preguntas de §7 |
+| Código | `src/assistant/`, `src/web/assistant.ts`, `src/app/api/assistant/` y `src/app/(app)/assistant/` · escenarios 1–12, 14 (en su versión 0.5) y 15 en `src/assistant/*.test.ts`, el 5 también contra Postgres y el 3, el 11 y la pantalla en `e2e/assistant.spec.ts`. El 13, con Gemini y Ollama, y el 16, parcial: [`evals/assistant/results/parcial-2026-12-09.md`](../evals/assistant/results/parcial-2026-12-09.md). El 16 completo queda para la S12 (P-09) |
+| Escenarios implementados | 1–13, 15 y 16 (parcial). El 14, reescrito en la v0.6, y del 17 al 20: en la S11 |
+| Estado | v0.6 aprobada por el estudiante (2026-12-09). `revisar-spec`: nota B, con los supuestos S-01 a S-05 y las preguntas de §7 |
 
 ## 1. Contexto
 
@@ -20,6 +21,7 @@ Los fragmentos cercanos no siempre responden: en 9 de las 16 preguntas sin respu
 - S-02. Las herramientas del sitio (`site-inspector`) son solo para la administración. Inspeccionan un sitio de prueba, sin datos de ninguna privada, así que toda la administración ve lo mismo.
 - S-03. Se verifica sin gastar: con Gemini, en su plan gratuito, y con un modelo local de Ollama (`qwen3:4b`). Claude Sonnet queda para cuando haya saldo.
 - S-04. Los límites de B-06 y B-08 (5 vueltas, 60 segundos) son un punto de partida; se ajustan al medirlos.
+- S-05. Dos preguntas a la vez en la misma conversación (dos pestañas) no se bloquean: cada una ve el historial que había al empezar, y las dos quedan guardadas (2026-12-09, resuelve P-11).
 
 **Alcance:**
 - Una pantalla de chat para todos los roles, con la respuesta en streaming.
@@ -160,6 +162,9 @@ Escenario 16: responde solo con sus herramientas (B-05)
   Y en al menos 22 de las otras 24 cita el artículo esperado
 
 Escenario 17: retomar la conversación (S-01, B-14)
+  Dado que Ana nunca usó el asistente
+  Cuando abre la pantalla
+  Entonces empieza una conversación vacía
   Dado que Ana preguntó "¿cuál es el horario de la alberca?" y recibió su respuesta
   Cuando recarga la pantalla
   Entonces ve esa pregunta, su respuesta y sus artículos consultados
@@ -180,8 +185,8 @@ Escenario 19: vueltas por pregunta (B-06)
   Entonces se le llama 5 veces en esa pregunta
 
 Escenario 20: cambio de rol (B-16)
-  Dado una conversación que la administración empezó con las herramientas del sitio
-  Cuando esa cuenta pasa a residente y pregunta en la misma conversación
+  Dado una conversación que se empezó con el rol de administración y las herramientas del sitio
+  Cuando su dueño pregunta en esa conversación y su rol ya no es el de administración
   Entonces el modelo recibe solo la búsqueda
 ```
 
@@ -198,7 +203,15 @@ type RuleSource = Pick<RuleMatch, "articleId" | "title" | "rulebook" | "subdivis
 function askAssistant(cmd: { question: string; threadId: string }, deps): AsyncIterable<AssistantEvent>;
 // deps: modelo, búsqueda que actúa en nombre de quien pregunta, herramientas de su rol
 // y las conversaciones de quien pregunta
+
+function latestThread(): Promise<{ threadId: string; exchanges: Exchange[] }>;
+// La última conversación de quien tiene la sesión, por su última pregunta; si no tiene, crea una vacía
+function startThread(): Promise<{ threadId: string }>;
+// Crea una conversación vacía a nombre de quien tiene la sesión
+type Exchange = { question: string; answer: string; sources: RuleSource[] };
 ```
+
+`POST /api/assistant` recibe `{ question, threadId }`. Ninguna de las tres operaciones recibe quién pregunta: sale de la sesión (B-15).
 
 Toda pregunta termina con exactamente un `done` o un `error`.
 
@@ -222,8 +235,8 @@ Toda pregunta termina con exactamente un `done` o un `error`.
 - **Aislamiento:** B-03. RLS decide qué encuentra la búsqueda; no depende de que el modelo obedezca. B-15: una conversación solo la carga su dueño, comprobado en la base y no por lo difícil de adivinar su identificador.
 - **Datos personales:** B-12 y B-14. La conversación guarda lo que escriba la persona y los resultados de sus herramientas, durante 90 días. La pregunta puede incluir los que escriba la persona, y llega al proveedor del modelo y, si el modelo la busca, al de embeddings (P-02).
 - **Auditoría:** N/A, no cambia ningún dato.
-- **Entradas hostiles:** B-01, B-04 y B-13. La inyección de prompt puede alterar una respuesta, pero no dar acceso a otros datos ni cambiarlos. Se trata en S12 y S13. La respuesta se muestra como texto, nunca como HTML.
-- **Concurrencia:** solo lee los datos del producto. Dos preguntas a la vez en la misma conversación (dos pestañas): P-11.
+- **Entradas hostiles:** B-01, B-04 y B-13. La inyección de prompt puede alterar una respuesta, pero no dar acceso a otros datos ni cambiarlos. El historial de la conversación también es dato, no orden (B-13), y una inyección en él persiste entre preguntas. Se trata en S12 y S13. La respuesta se muestra como texto, nunca como HTML.
+- **Concurrencia:** solo lee los datos del producto. Dos preguntas a la vez en la misma conversación no se bloquean (S-05).
 - **Credenciales:** las llaves de los modelos solo están en el servidor, y nunca en mensajes ni registros.
 - **Pases:** N/A, no intervienen.
 - **Costo:** B-06 y B-08 limitan cada pregunta; el límite por persona es de la S12 (P-01).
@@ -241,14 +254,16 @@ Toda pregunta termina con exactamente un `done` o un `error`.
 | P-07 | RF-12 pide encontrar los artículos, no redactar la respuesta. | Cambio pendiente del PRD |
 | P-08 | `buildRulesPrompt` (HU-12) prepara una sola llamada con los fragmentos ya buscados. En el bucle, los fragmentos son el resultado de una herramienta: hay que separar sus instrucciones de su formato. | Cambio pendiente de HU-12 |
 | P-10 | El borrado a los 90 días (B-14) necesita una tarea programada. Mientras tanto, el escenario 14 se prueba ejecutando el borrado a mano. | Planificada (S14) |
-| P-11 | ¿Qué pasa si se pregunta a la vez en la misma conversación desde dos pestañas? | Abierta |
+| P-11 | ¿Qué pasa si se pregunta a la vez en la misma conversación desde dos pestañas? | Resuelta (2026-12-09): S-05 |
+| P-12 | RF-12 y RNF-05 no mencionan que se guarden conversaciones, ni su retención propia de 90 días (B-14), menor que los 12 meses generales. | Cambio pendiente del PRD |
+| P-13 | `src/specs.test.ts` solo comprueba las specs `hu-NN-*.md`: los escenarios de esta spec no se verifican de forma automática. | Abierta |
 | P-09 | El escenario 16 completo: ninguna ejecución terminó (cuota de Gemini, sesión cortada con Ollama). Con `qwen3:4b`, 21 de 25 antes de cortarse. Con Voyage sin método de pago, una ejecución tarda más de una hora. | Planificada (S12) |
 
 ## 8. Historial
 
 | Versión | Fecha | Cambio |
 |---|---|---|
-| 0.6 | 2026-12-09 | Conversaciones que se retoman: S-01, B-06, B-12 y B-14 cambian; B-15, B-16, `THREAD_NOT_FOUND` y escenarios 17 a 20 nuevos; P-10 y P-11 |
+| 0.6 | 2026-12-09 | Conversaciones que se retoman: S-01, B-06, B-12 y B-14 cambian; B-15, B-16, `THREAD_NOT_FOUND`, `latestThread`, `startThread`, S-05 y escenarios 17 a 20 nuevos; P-10 a P-13. Aprobada con nota B |
 | 0.5 | 2026-12-09 | Escenario 16: resultados parciales; la medida completa pasa a la S12 (P-09) |
 | 0.4 | 2026-12-08 | S-03: se verifica con Gemini y con Ollama, sin costo |
 | 0.3 | 2026-12-08 | B-07 y escenario 10: qué dice el asistente si no puede consultar el sitio |
