@@ -2,7 +2,7 @@
 import { AIMessage, createAgent, createMiddleware, MiddlewareError, ToolMessage } from "langchain";
 import { err } from "../catalog/types.ts";
 import type { RuleMatch } from "../rules/types.ts";
-import { INSTRUCTIONS } from "./instructions.ts";
+import { instructionsFor } from "./instructions.ts";
 import { MAX_TURNS } from "./limits.ts";
 import { outcomeOf, uniqueSources } from "./outcome.ts";
 import { SearchUnavailable, ToolRejection } from "./tool-errors.ts";
@@ -31,8 +31,8 @@ const onlyRejectionsForTheModel = createMiddleware({
   },
 });
 
-export const createAgentLoop: AssistantLoop = async ({ question }, { model, tools }) => {
-  const agent = createAgent({ model, tools, systemPrompt: INSTRUCTIONS, middleware: [limitTurns, onlyRejectionsForTheModel] });
+export const createAgentLoop: AssistantLoop = async ({ question }, { model, tools, site }) => {
+  const agent = createAgent({ model, tools, systemPrompt: instructionsFor(site), middleware: [limitTurns, onlyRejectionsForTheModel] });
   try {
     const { messages } = await agent.invoke({ messages: [{ role: "user", content: question }] });
     const found = messages.flatMap((message) => (ToolMessage.isInstance(message) ? ((message.artifact ?? []) as RuleMatch[]) : []));

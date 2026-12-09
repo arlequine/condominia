@@ -7,7 +7,7 @@ import { ToolInputParsingException } from "@langchain/core/tools";
 import { Annotation, END, MessagesAnnotation, START, StateGraph } from "@langchain/langgraph";
 import { err } from "../catalog/types.ts";
 import type { RuleMatch } from "../rules/types.ts";
-import { INSTRUCTIONS } from "./instructions.ts";
+import { instructionsFor } from "./instructions.ts";
 import { MAX_TURNS } from "./limits.ts";
 import { outcomeOf, uniqueSources } from "./outcome.ts";
 import { SearchUnavailable, ToolRejection } from "./tool-errors.ts";
@@ -22,11 +22,11 @@ const State = Annotation.Root({
 });
 type State = typeof State.State;
 
-function buildGraph({ model, tools }: AssistantDeps) {
+function buildGraph({ model, tools, site }: AssistantDeps) {
   const modelWithTools = model.bindTools!(tools);
 
   async function callModel(state: State, config: RunnableConfig) {
-    const reply = await modelWithTools.invoke([new SystemMessage(INSTRUCTIONS), ...state.messages], config);
+    const reply = await modelWithTools.invoke([new SystemMessage(instructionsFor(site)), ...state.messages], config);
     return { messages: [reply], turns: 1 };
   }
 

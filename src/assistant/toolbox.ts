@@ -1,0 +1,40 @@
+// The tools the model receives, according to who asks (specs/asistente-reglamento.md, B-02 and B-07).
+import type { StructuredToolInterface } from "@langchain/core/tools";
+import type { Role } from "../catalog/types.ts";
+import { SITE_TIMEOUT_MS } from "./limits.ts";
+import { searchRulesTool } from "./search-rules-tool.ts";
+import type { SearchRules } from "./search-rules-tool.ts";
+import { siteToolsForModel } from "./site-inspector.ts";
+import type { ConnectSite, SiteConnection } from "./site-inspector.ts";
+import type { SiteAccess } from "./types.ts";
+
+export interface Toolbox {
+  tools: StructuredToolInterface[];
+  site: SiteAccess;
+  close(): Promise<void>;
+}
+
+export async function openToolbox(role: Role, deps: { search: SearchRules; connectSite: ConnectSite }, siteTimeoutMs = SITE_TIMEOUT_MS): Promise<Toolbox> {
+  const rules = searchRulesTool(deps.search);
+  if (role !== "admin") return { tools: [rules], site: "none", close: async () => {} };
+  const site = await connectInTime(deps.connectSite, siteTimeoutMs);
+  // Without the site, the rules can still be asked about.
+  if (site === null) return { tools: [rules], site: "unavailable", close: async () => {} };
+  const siteTools = siteToolsForModel(site.tools);
+  return { tools: [rules, ...siteTools], site: siteTools.length > 0 ? "available" : "unavailable", close: () => site.close() };
+}
+
+async function connectInTime(connectSite: ConnectSite, timeoutMs: number): Promise<SiteConnection | null> {
+  const connecting = connectSite().catch((error: unknown) => {
+    console.error("No se pudo conectar con site-inspector:", error);
+    return null;
+  });
+  const { promise: late, resolve } = Promise.withResolvers<"late">();
+  const timer = setTimeout(resolve, timeoutMs, "late");
+  const site = await Promise.race([connecting, late]);
+  clearTimeout(timer);
+  if (site !== "late") return site;
+  // If it ever starts, nobody will use it.
+  void connecting.then((unused) => unused?.close());
+  return null;
+}

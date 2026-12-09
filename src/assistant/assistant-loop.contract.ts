@@ -43,7 +43,7 @@ export function describeAssistantLoopContract(name: string, loop: AssistantLoop)
       searched.push(cmd.question);
       return find(cmd);
     };
-    const ask = () => loop({ question: QUESTION }, { model, tools: [searchRulesTool(search)] });
+    const ask = () => loop({ question: QUESTION }, { model, tools: [searchRulesTool(search)], site: "none" });
     return { model, searched, ask };
   }
 

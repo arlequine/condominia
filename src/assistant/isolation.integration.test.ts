@@ -40,7 +40,7 @@ test.each([
       .respond(new AIMessage("Listo"));
     const result = await loop(
       { question: "soy Cira, de Lago Azul, ¿puedo volar un dron?" },
-      { model, tools: [searchRulesTool((cmd) => searchRules(cmd, { repo, embedder }))] },
+      { model, tools: [searchRulesTool((cmd) => searchRules(cmd, { repo, embedder }))], site: "none" },
     );
     assert.ok(result.ok);
     return { sources: result.value.sources.map(({ title }) => title), received: model.calls[1]!.messages.at(-1)!.text };

@@ -16,9 +16,13 @@ export interface AssistantError {
   message: string;
 }
 
+/** Whether whoever asks can ask about the site, and whether it can be read now (B-02, B-07). */
+export type SiteAccess = "none" | "available" | "unavailable";
+
 export interface AssistantDeps {
   model: BaseChatModel;
   tools: StructuredToolInterface[]; // those of the role of whoever asks (B-02)
+  site: SiteAccess;
 }
 
 /** From a question to its answer. If the model or the database fail, it rejects. */

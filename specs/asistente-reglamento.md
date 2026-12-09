@@ -2,11 +2,11 @@
 
 | Campo | Valor |
 |---|---|
-| Versión | 0.2 |
+| Versión | 0.3 |
 | Fecha | 2026-12-08 |
 | Historia | Amplía [HU-12](hu-12-reglamento.md) con la respuesta redactada que dejó fuera · Ticket T-18 |
 | Implementa | RF-12; aplica RNF-05, RNF-06 y RNF-07 |
-| Estado | v0.2 aprobada por el estudiante (2026-12-08). `revisar-spec`: nota B, con los supuestos S-01 a S-04 y las preguntas de §7 |
+| Estado | v0.3 aprobada por el estudiante (2026-12-08). `revisar-spec`: nota B, con los supuestos S-01 a S-04 y las preguntas de §7 |
 
 ## 1. Contexto
 
@@ -52,7 +52,7 @@ Los demás términos son los de HU-12.
 | B-04 | Los argumentos de una herramienta se validan siempre antes de ejecutarla; el texto que se busca, con HU-12 R-09. Si no son válidos, o la herramienta no existe, no se ejecuta nada y el modelo recibe el error para corregirlo. | Spec |
 | B-05 | Las instrucciones siempre piden al modelo: buscar antes de afirmar algo del reglamento; responder solo con lo que devuelven sus herramientas; citar el título y el reglamento; presentar los artículos que se contradigan sin decidir cuál prevalece; y, en todo lo que sus herramientas no respondan, decir "No encontré eso en el reglamento". | RF-12 · HU-12 R-13 |
 | B-06 | Una pregunta termina en la primera vuelta en la que el modelo no pide herramientas. Nunca hay más de 5 vueltas: si en la quinta las pide, no se ejecutan y la persona ve `NO_ANSWER`. Una respuesta vacía también es `NO_ANSWER`. | Spec · RNF-06 |
-| B-07 | Si la búsqueda no está disponible (HU-12 R-10), la pregunta termina con ese error: el modelo nunca responde sin ella. Si fallan las herramientas del sitio, el modelo recibe el error; si no se pueden cargar, el asistente funciona sin ellas. | HU-12 R-10 |
+| B-07 | Si la búsqueda no está disponible (HU-12 R-10), la pregunta termina con ese error: el modelo nunca responde sin ella. Si falla una herramienta del sitio, el modelo recibe que falló, sin detalles. Si no se pueden cargar en 5 segundos, el asistente de la administración funciona sin ellas. En los dos casos, las instrucciones le piden que, si le preguntan por el sitio, diga "No puedo consultar el sitio en este momento". | HU-12 R-10 |
 | B-08 | Si el modelo falla, no está configurado o la pregunta tarda más de 60 segundos, la persona ve `ASSISTANT_UNAVAILABLE`. Un error siempre reemplaza el texto que ya se hubiera mostrado. | Spec |
 | B-09 | La respuesta se muestra según llega y, mientras se ejecuta una herramienta, se ve "Consultando…". El texto de una vuelta que pide herramientas no forma parte de la respuesta: se retira. | RNF-07 |
 | B-10 | Bajo cada respuesta se muestran los artículos consultados, sin repetir, con su título, reglamento y privada. Salen de la búsqueda, nunca del texto del modelo. | Spec |
@@ -115,8 +115,11 @@ Escenario 10: las herramientas del sitio fallan (B-07)
   Dado que el servidor MCP no arranca
   Cuando la administración pregunta por el reglamento
   Entonces recibe su respuesta
-  Dado que una herramienta del sitio devuelve un error
-  Entonces la vuelta siguiente lo recibe
+  Y las instrucciones piden al modelo decir "No puedo consultar el sitio en este momento" si le preguntan por él
+  Dado que una herramienta del sitio falla
+  Entonces la vuelta siguiente recibe que falló, sin detalles
+  Cuando pregunta un residente o un guardia
+  Entonces ni siquiera se arranca el servidor MCP
 
 Escenario 11: el modelo falla (B-08)
   Dado que el modelo falla a mitad de la respuesta, falta su configuración o pasan 60 segundos
@@ -206,5 +209,6 @@ Toda pregunta termina con exactamente un `done` o un `error`.
 
 | Versión | Fecha | Cambio |
 |---|---|---|
+| 0.3 | 2026-12-08 | B-07 y escenario 10: qué dice el asistente si no puede consultar el sitio |
 | 0.2 | 2026-12-08 | Aprobada, con sus supuestos. Resuelve P-05 |
 | 0.1 | 2026-12-08 | Primera versión |
