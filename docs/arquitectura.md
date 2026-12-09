@@ -1,6 +1,6 @@
 # Arquitectura
 
-Estado en la S9 (en curso). Este documento se actualiza en el mismo PR que cambia un módulo, un puerto o un adaptador. Las decisiones detrás de él están en [`docs/adr/`](adr/README.md).
+Estado en la S10 (en curso). Este documento se actualiza en el mismo PR que cambia un módulo, un puerto o un adaptador. Las decisiones detrás de él están en [`docs/adr/`](adr/README.md).
 
 ## Módulos, puertos y adaptadores
 
@@ -68,6 +68,22 @@ flowchart LR
 ```
 
 `inviteResident` normaliza el correo, rechaza los correos que ya tienen cuenta y solo envía el código después de guardar (escenarios 1, 4, 5 y 38 de HU-02). Todavía no comprueba rol, ámbito ni formato del correo: ningún escenario implementado lo pide aún (escenarios 8, 12 y 13 a 21). Cuando lo haga, reutilizará `canManageSubdivision` de `catalog`.
+
+## Asistente (`src/assistant/`)
+
+Responde preguntas sobre los reglamentos ([spec](../specs/asistente-reglamento.md)) con un bucle de LangGraph ([ADR-0018](adr/0018-bucle-con-langgraph.md)). La pantalla `/assistant` envía cada pregunta a `src/app/api/assistant/route.ts`, que responde con eventos (`askAssistant`), uno por línea, según llegan; `chat.ts` decide qué muestra cada uno. `src/web/assistant.ts` conecta los servicios reales, y el modelo sale de `ASSISTANT_MODEL` (`model.ts`). La aplicación usa `create-agent-loop.ts`; `state-graph-loop.ts`, armada a mano, es una referencia. Las dos pasan el mismo contrato. `toolbox.ts` decide qué herramientas recibe cada rol. Los E2E no usan un modelo: `e2e/local.ts` nombra uno que no existe.
+
+```mermaid
+flowchart LR
+  inicio(("pregunta")) --> model["model<br/>llama al modelo"]
+  model -- "pide herramientas" --> tools["tools<br/>search_rules"]
+  tools -- "resultados" --> model
+  model -- "no pide más" --> fin(("respuesta"))
+  model -- "5 vueltas" --> na(("NO_ANSWER"))
+  tools -. "solo administración" .-> mcp["site-inspector<br/>MCP por stdio"]
+  tools -- "búsqueda caída" --> un(("UNAVAILABLE"))
+  tools --> sr["searchRules<br/>en nombre de quien pregunta"]
+```
 
 ## Base de datos (`supabase/`)
 
@@ -180,7 +196,7 @@ flowchart TB
 |---|---|---|
 | Unidad | `authorization.test.ts`, `normalize.test.ts` | Las funciones puras, sin el caso de uso que las tape |
 | Aceptación | `hu-01.test.ts`, `hu-02.test.ts` | Cada escenario implementado de la spec, con su mismo nombre |
-| Contrato | `catalog-repository.contract.ts`, `accounts-repository.contract.ts` | Que el doble y Postgres se comportan como dice el puerto |
+| Contrato | `catalog-repository.contract.ts`, `accounts-repository.contract.ts`, `assistant-loop.contract.ts` | Que el doble y Postgres se comportan como dice el puerto; en el asistente, que el bucle cumple su spec |
 | Integración | `src/**/*.integration.test.ts` | Los contratos contra Postgres, bajo RLS, y la concurrencia real: `npm run test:integration`. Necesita Supabase arrancado: corre en la CI, no en `npm run check` |
 | Base de datos | `supabase/tests/database/*.test.sql` | Las restricciones del esquema y el aislamiento entre usuarios, con pgTAP: `npm run test:db`. Necesita Supabase arrancado: corre en la CI, no en `npm run check` |
 | E2E | `e2e/*.spec.ts` | Los flujos principales en un navegador real, con la web compilada: acceso, aislamiento, altas y tablas. `npm run test:e2e`. Necesita Supabase arrancado y **reinicia la base local**: corre antes de cada push y en la CI |
