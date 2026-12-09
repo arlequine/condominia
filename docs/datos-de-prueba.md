@@ -20,3 +20,7 @@ Todos los usuarios tienen la contraseña `condominia`.
 También existen `beto`, `luz` y `sol` (residentes activos) y `gil` (guardia desactivado), todos `@valle-real.example`.
 
 Las dos residenciales repiten nombres a propósito: la sección Norte, la privada Los Robles y las viviendas 1 a 20. Si una pantalla los mezcla, hay una fuga de datos.
+
+Los Robles (las dos) y Los Sauces tienen una copia de los mismos reglamentos ficticios, "Interno" y "Áreas comunes", con horas distintas para notar una fuga. Los dos hablan de mascotas y se contradicen a propósito. Las demás privadas no tienen ninguno.
+
+Esos artículos están **pendientes de indexar**: ninguna búsqueda los encuentra hasta que su administración publique o edite alguno, con `VOYAGE_API_KEY` configurada.

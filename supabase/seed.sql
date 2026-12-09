@@ -109,3 +109,33 @@ select id, now() - interval '19 days', 'ACCOUNT_ACTIVATED', id from public.accou
 insert into public.audit_entries (actor_id, occurred_at, action, account_id)
 select pg_temp.id('admin@' || split_part(email, '@', 2)), now() - interval '5 days', 'ACCOUNT_DEACTIVATED', id
 from public.accounts where status = 'deactivated';
+
+-- ---------------------------------------------------------------- Rules (HU-12)
+-- A copy of the same two made-up rulebooks for some subdivisions. The hour says whose it is, so a leak shows. The two
+-- articles about pets contradict each other on purpose (R-13). Las Lomas and Los Álamos have no rules.
+-- They are pending: their embeddings come from the provider, and the next article published or edited brings them along.
+
+create temp table rules as
+select pg_temp.id(path) as subdivision_id, pg_temp.id(path || '/' || book) as rulebook_id, pg_temp.id(path || '/' || book || '/' || title) as id,
+       book, title, replace(body, '{hour}', hour) as body
+from (values ('valle/norte/robles', '23:00'), ('valle/sur/sauces', '21:00'), ('lago/norte/robles', '22:00')) as s(path, hour)
+cross join (values
+  ('Interno', 'Ruido', 'Se prohíbe la música alta después de las {hour}.'),
+  ('Interno', 'Mascotas', 'Cada vivienda puede tener como máximo dos animales de compañía. Pueden pasear por el jardín con correa, y su dueño recoge sus desechos.'),
+  ('Interno', 'Mudanzas', 'Las mudanzas se hacen de lunes a sábado, de 8:00 a 18:00, con aviso a la administración 48 horas antes.'),
+  ('Áreas comunes', 'Alberca', 'La alberca abre de martes a domingo, de 7:00 a {hour}. Los menores de 12 años entran con un adulto.'),
+  ('Áreas comunes', 'Mascotas', 'Se prohíbe la entrada de animales al jardín, la alberca y el salón de eventos.')
+) as r(book, title, body);
+
+insert into public.rulebooks (id, subdivision_id, name, normalized_name)
+select distinct rulebook_id, subdivision_id, book, upper(book) from rules;
+
+insert into public.rule_articles (id, rulebook_id, subdivision_id, title, normalized_title, body)
+select id, rulebook_id, subdivision_id, title, upper(title), body from rules;
+
+insert into public.audit_entries (actor_id, occurred_at, action, subdivision_id, details)
+select a.user_id, now() - interval '28 days', e.action, e.subdivision_id, e.details
+from (select subdivision_id, 'RULEBOOK_CREATED' as action, jsonb_build_object('name', name) as details from public.rulebooks
+      union all select subdivision_id, 'RULE_ARTICLE_PUBLISHED', jsonb_build_object('title', title) from public.rule_articles) e
+join public.subdivisions d on d.id = e.subdivision_id join public.sections s on s.id = d.section_id
+join public.admin_scopes a on a.residential_id = s.residential_id and a.user_id in (select pg_temp.id(email) from logins);
