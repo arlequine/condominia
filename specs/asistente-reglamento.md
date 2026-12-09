@@ -204,8 +204,8 @@ Toda pregunta termina con exactamente un `done` o un `error`.
 | P-05 | ¿Basta el umbral del escenario 16 (16 de 16 y 22 de 24)? | Resuelta (2026-12-08): sí |
 | P-06 | Consultas C-01 enumera las pantallas de cada rol, sin el asistente. | Resuelta (2026-12-08): consultas v0.5 |
 | P-07 | RF-12 pide encontrar los artículos, no redactar la respuesta. | Cambio pendiente del PRD |
-| P-09 | El escenario 16 completo: ninguna ejecución terminó (cuota de Gemini, sesión cortada con Ollama). Con `qwen3:4b`, 21 de 25 antes de cortarse. Con Voyage sin método de pago, una ejecución tarda más de una hora. | Planificada (S12) |
 | P-08 | `buildRulesPrompt` (HU-12) prepara una sola llamada con los fragmentos ya buscados. En el bucle, los fragmentos son el resultado de una herramienta: hay que separar sus instrucciones de su formato. | Cambio pendiente de HU-12 |
+| P-09 | El escenario 16 completo: ninguna ejecución terminó (cuota de Gemini, sesión cortada con Ollama). Con `qwen3:4b`, 21 de 25 antes de cortarse. Con Voyage sin método de pago, una ejecución tarda más de una hora. | Planificada (S12) |
 
 ## 8. Historial
 
