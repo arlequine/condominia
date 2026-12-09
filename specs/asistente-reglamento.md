@@ -258,6 +258,7 @@ Toda pregunta termina con exactamente un `done` o un `error`.
 | P-11 | ¿Qué pasa si se pregunta a la vez en la misma conversación desde dos pestañas? | Resuelta (2026-12-09): S-05 |
 | P-12 | RF-12 y RNF-05 no mencionan que se guarden conversaciones, ni su retención propia de 90 días (B-14), menor que los 12 meses generales. | Cambio pendiente del PRD |
 | P-13 | `src/specs.test.ts` solo comprueba las specs `hu-NN-*.md`: los escenarios de esta spec no se verifican de forma automática. | Abierta |
+| P-14 | *Sugerido* (S11, tema 3): ¿una preferencia de respuesta por persona ("cortas" o "detalladas")? Si se hace, la escribe solo la persona desde la pantalla, como valor cerrado, en una tabla con RLS y borrada con su cuenta. No `PostgresStore`: el modelo nunca escribe memoria, porque una inyección de prompt guardada volvería en todas sus conversaciones. Nunca hechos sobre la persona (su vivienda ya la sabe la base; B-03, B-12). | Abierta |
 | P-09 | El escenario 16 completo: ninguna ejecución terminó (cuota de Gemini, sesión cortada con Ollama). Con `qwen3:4b`, 21 de 25 antes de cortarse. Con Voyage sin método de pago, una ejecución tarda más de una hora. | Planificada (S12) |
 
 ## 8. Historial
