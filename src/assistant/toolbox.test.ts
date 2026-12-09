@@ -103,6 +103,15 @@ describe("Asistente · herramientas de cada rol", () => {
     const { names, instructions } = await ask("admin", async () => site);
     assert.deepEqual(names, ["search_rules"]);
     assert.match(instructions, CANNOT);
+    assert.doesNotMatch(instructions, /También puedes/);
+  });
+
+  test("closing the connection stops the server", async () => {
+    const site = await connectSiteInspector(await makeSite({}));
+    const sitemap = site.tools.find(({ name }) => name === "read_sitemap")!;
+    await sitemap.invoke({});
+    await site.close();
+    await assert.rejects(sitemap.invoke({}));
   });
 
   test("a site tool that breaks does not end the question (B-07)", async () => {
