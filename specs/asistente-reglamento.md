@@ -2,12 +2,12 @@
 
 | Campo | Valor |
 |---|---|
-| Versión | 0.4 |
+| Versión | 0.5 |
 | Fecha | 2026-12-08 |
 | Historia | Amplía [HU-12](hu-12-reglamento.md) con la respuesta redactada que dejó fuera · Ticket T-18 |
 | Implementa | RF-12; aplica RNF-05, RNF-06 y RNF-07 |
-| Código | `src/assistant/`, `src/web/assistant.ts`, `src/app/api/assistant/` y `src/app/(app)/assistant/` · escenarios 1–12, 14 y 15 en `src/assistant/*.test.ts`, el 5 también contra Postgres y el 3, el 11 y la pantalla en `e2e/assistant.spec.ts`. Pendientes: 13 y 16, con el modelo real |
-| Estado | v0.4 aprobada por el estudiante (2026-12-08). `revisar-spec`: nota B, con los supuestos S-01 a S-04 y las preguntas de §7 |
+| Código | `src/assistant/`, `src/web/assistant.ts`, `src/app/api/assistant/` y `src/app/(app)/assistant/` · escenarios 1–12, 14 y 15 en `src/assistant/*.test.ts`, el 5 también contra Postgres y el 3, el 11 y la pantalla en `e2e/assistant.spec.ts`. El 13, con Gemini y Ollama, y el 16, parcial: [`evals/assistant/results/parcial-2026-12-09.md`](../evals/assistant/results/parcial-2026-12-09.md). El 16 completo queda para la S12 (P-09) |
+| Estado | v0.5 aprobada por el estudiante (2026-12-08). `revisar-spec`: nota B, con los supuestos S-01 a S-04 y las preguntas de §7 |
 
 ## 1. Contexto
 
@@ -204,12 +204,14 @@ Toda pregunta termina con exactamente un `done` o un `error`.
 | P-05 | ¿Basta el umbral del escenario 16 (16 de 16 y 22 de 24)? | Resuelta (2026-12-08): sí |
 | P-06 | Consultas C-01 enumera las pantallas de cada rol, sin el asistente. | Resuelta (2026-12-08): consultas v0.5 |
 | P-07 | RF-12 pide encontrar los artículos, no redactar la respuesta. | Cambio pendiente del PRD |
+| P-09 | El escenario 16 completo: ninguna ejecución terminó (cuota de Gemini, sesión cortada con Ollama). Con `qwen3:4b`, 21 de 25 antes de cortarse. Con Voyage sin método de pago, una ejecución tarda más de una hora. | Planificada (S12) |
 | P-08 | `buildRulesPrompt` (HU-12) prepara una sola llamada con los fragmentos ya buscados. En el bucle, los fragmentos son el resultado de una herramienta: hay que separar sus instrucciones de su formato. | Cambio pendiente de HU-12 |
 
 ## 8. Historial
 
 | Versión | Fecha | Cambio |
 |---|---|---|
+| 0.5 | 2026-12-09 | Escenario 16: resultados parciales; la medida completa pasa a la S12 (P-09) |
 | 0.4 | 2026-12-08 | S-03: se verifica con Gemini y con Ollama, sin costo |
 | 0.3 | 2026-12-08 | B-07 y escenario 10: qué dice el asistente si no puede consultar el sitio |
 | 0.2 | 2026-12-08 | Aprobada, con sus supuestos. Resuelve P-05 |
