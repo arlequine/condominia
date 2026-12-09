@@ -3,6 +3,7 @@ import { AIMessage, AIMessageChunk, createAgent, createMiddleware, MiddlewareErr
 import type { BaseMessage } from "langchain";
 import { err } from "../catalog/types.ts";
 import type { Result } from "../catalog/types.ts";
+import { withToolResults } from "./history.ts";
 import { instructionsFor } from "./instructions.ts";
 import { MAX_TURNS } from "./limits.ts";
 import { outcomeOf, sourcesOf, thisQuestion } from "./outcome.ts";
@@ -33,6 +34,12 @@ const onlyRejectionsForTheModel = createMiddleware({
   },
 });
 
+// Earlier questions may have ended with tool calls and no result (B-06, B-07): the provider would reject them.
+const answerPendingToolCalls = createMiddleware({
+  name: "AnswerPendingToolCalls",
+  wrapModelCall: (request, handler) => handler({ ...request, messages: withToolResults(request.messages) }),
+});
+
 // Its name in the graph createAgent builds. The tests of askAssistant fail if it changes.
 const MODEL_NODE = "model_request";
 
@@ -45,7 +52,7 @@ export async function* streamAgentLoop(
   { model, tools, site, checkpointer }: AssistantDeps,
   signal?: AbortSignal,
 ): AsyncGenerator<LoopEvent, Result<Answer, AssistantError>> {
-  const agent = createAgent({ model, tools, systemPrompt: instructionsFor(site), middleware: [limitTurns, onlyRejectionsForTheModel], checkpointer });
+  const agent = createAgent({ model, tools, systemPrompt: instructionsFor(site), middleware: [limitTurns, onlyRejectionsForTheModel, answerPendingToolCalls], checkpointer });
   let messages: BaseMessage[] = [];
   try {
     const stream = await agent.stream({ messages: [{ role: "user", content: question }] }, { configurable: { thread_id: threadId }, streamMode: ["messages", "updates", "values"], ...(signal && { signal }) });

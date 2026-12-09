@@ -34,6 +34,19 @@ const looksFor = (query: string) => asks({ args: { query } });
 
 const toolResults = (received: BaseMessage[] = []): ToolMessage[] => received.filter((message) => ToolMessage.isInstance(message));
 
+/** The ids of the tool calls not followed right away by their result, as providers require. */
+function unansweredToolCalls(received: BaseMessage[]): string[] {
+  return received.flatMap((message, i) => {
+    if (!AIMessage.isInstance(message)) return [];
+    const answered = new Set<string>();
+    for (const other of received.slice(i + 1)) {
+      if (!ToolMessage.isInstance(other)) break;
+      answered.add(other.tool_call_id);
+    }
+    return (message.tool_calls ?? []).map((call) => call.id!).filter((id) => !answered.has(id));
+  });
+}
+
 export function describeAssistantLoopContract(name: string, loop: AssistantLoop): void {
   /** A model that says what it is told, and a search that finds an article titled like each query. */
   function world(replies: (AIMessage | Error)[], find: SearchRules = async ({ question }) => ok([match(question)])) {
@@ -151,6 +164,22 @@ export function describeAssistantLoopContract(name: string, loop: AssistantLoop)
       assert.deepEqual(questions, ["¿Primera?", "¿Segunda?", "¿Tercera?"]);
       assert.equal(model.callCount - before.calls, 5);
       assert.equal(searched.length - before.searches, 4);
+    });
+
+    // Real providers reject a history with a tool call and no result: the conversation would never answer again.
+    test("a question that ended without its tool results does not break the conversation (B-06, B-07)", async () => {
+      const unavailable = { type: "UNAVAILABLE", message: "No se pudo consultar el reglamento. Inténtalo de nuevo en unos minutos" } as const;
+      let failing = true;
+      const cases: [string, ReturnType<typeof world>][] = [
+        ["after NO_ANSWER", world([...Array.from({ length: 5 }, () => looksFor("ruido")), new AIMessage("Sí")])],
+        ["after UNAVAILABLE", world([looksFor("ruido"), new AIMessage("Sí")], async ({ question }) => (failing ? ((failing = false), err(unavailable)) : ok([match(question)])))],
+      ];
+      for (const [label, { model, ask }] of cases) {
+        assert.equal((await ask("¿Primera?")).ok, false, label);
+        const before = model.callCount;
+        assert.deepEqual(await ask("¿Segunda?"), ok({ text: "Sí", sources: [] }), label);
+        assert.deepEqual(unansweredToolCalls(model.calls[before]!.messages), [], label);
+      }
     });
 
     test("the fifth turn is still in time to answer (B-06)", async () => {

@@ -6,6 +6,7 @@ import type { RunnableConfig } from "@langchain/core/runnables";
 import { ToolInputParsingException } from "@langchain/core/tools";
 import { Annotation, END, MessagesAnnotation, START, StateGraph } from "@langchain/langgraph";
 import { err } from "../catalog/types.ts";
+import { withToolResults } from "./history.ts";
 import { instructionsFor } from "./instructions.ts";
 import { MAX_TURNS } from "./limits.ts";
 import { outcomeOf, sourcesOf, thisQuestion } from "./outcome.ts";
@@ -25,7 +26,7 @@ function buildGraph({ model, tools, site, checkpointer }: AssistantDeps) {
   const modelWithTools = model.bindTools!(tools);
 
   async function callModel(state: State, config: RunnableConfig) {
-    const reply = await modelWithTools.invoke([new SystemMessage(instructionsFor(site)), ...state.messages], config);
+    const reply = await modelWithTools.invoke([new SystemMessage(instructionsFor(site)), ...withToolResults(state.messages)], config);
     return { messages: [reply] };
   }
 
