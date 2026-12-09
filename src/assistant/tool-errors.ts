@@ -3,3 +3,6 @@ export class ToolRejection extends Error {}
 
 /** The question ends here: without searching, the model would make the answer up (B-07). */
 export class SearchUnavailable extends Error {}
+
+/** The article changed after the approval was shown: what was approved is no longer what is there (B-20). */
+export class WithdrawalConflict extends Error {}

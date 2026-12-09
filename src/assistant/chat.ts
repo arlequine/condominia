@@ -1,17 +1,18 @@
 // What the screen shows of each question, and how the events travel to it (specs/asistente-reglamento.md, B-08 to B-10).
 // Without the loop or LangChain: the browser loads it.
-import type { AssistantEvent, RuleSource } from "./types.ts";
+import type { Approval, AssistantEvent, RuleSource } from "./types.ts";
 
 export interface Exchange {
   question: string;
-  status: "waiting" | "consulting" | "writing" | "done" | "error";
+  status: "waiting" | "consulting" | "writing" | "approval" | "done" | "error";
   answer: string;
   sources: RuleSource[];
   error: string | null;
+  approvals: Approval[]; // waiting for the person to decide them (B-18)
 }
 
 export function asked(question: string): Exchange {
-  return { question, status: "waiting", answer: "", sources: [], error: null };
+  return { question, status: "waiting", answer: "", sources: [], error: null, approvals: [] };
 }
 
 export function showEvent(exchange: Exchange, event: AssistantEvent): Exchange {
@@ -21,9 +22,12 @@ export function showEvent(exchange: Exchange, event: AssistantEvent): Exchange {
     case "tool":
       return { ...exchange, status: "consulting", answer: "" };
     case "done":
-      return { ...exchange, status: "done", sources: event.sources };
+      return { ...exchange, status: "done", sources: event.sources, approvals: [] };
+    // What it said before asking is not the answer (B-09): it waits for the decisions.
+    case "approval":
+      return { ...exchange, status: "approval", answer: "", approvals: event.approvals };
     case "error":
-      return { ...exchange, status: "error", answer: "", error: event.message };
+      return { ...exchange, status: "error", answer: "", error: event.message, approvals: [] };
   }
 }
 

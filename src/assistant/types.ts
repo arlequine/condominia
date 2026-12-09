@@ -13,7 +13,7 @@ export interface Answer {
 }
 
 export interface AssistantError {
-  type: "NO_ANSWER" | "UNAVAILABLE";
+  type: "NO_ANSWER" | "UNAVAILABLE" | "VERSION_CONFLICT";
   message: string;
 }
 
@@ -30,10 +30,20 @@ export interface AssistantDeps {
 /** From a question to its answer, continuing its conversation. If the model or the database fail, it rejects. */
 export type AssistantLoop = (cmd: { question: string; threadId: string }, deps: AssistantDeps) => Promise<Result<Answer, AssistantError>>;
 
-export type AssistantErrorCode = "EMPTY_QUESTION" | "QUESTION_TOO_LONG" | "THREAD_NOT_FOUND" | AssistantError["type"] | "ASSISTANT_UNAVAILABLE";
+export type AssistantErrorCode = "EMPTY_QUESTION" | "QUESTION_TOO_LONG" | "THREAD_NOT_FOUND" | "NOTHING_TO_DECIDE" | AssistantError["type"] | "ASSISTANT_UNAVAILABLE";
+
+/** What the screen asks before withdrawing an article (B-18, B-19). Its version stays on the server (B-20). */
+export interface Approval {
+  id: string;
+  articleId: string;
+  title: string;
+  rulebook: string;
+  subdivision: string;
+}
 
 export type AssistantEvent =
   | { type: "text"; text: string } // a new part of the answer
   | { type: "tool" } // "Consultando…", and what was shown of this turn is withdrawn
   | { type: "done"; sources: RuleSource[] }
+  | { type: "approval"; approvals: Approval[] } // the question pauses until each one is decided
   | { type: "error"; code: AssistantErrorCode; message: string }; // it replaces whatever was shown

@@ -1,14 +1,18 @@
 // The loop of the assistant with LangChain's createAgent, which builds the graph (specs/asistente-reglamento.md, B-04 to B-07).
+// The only one that pauses for an approval (B-18, ADR-0018).
 import { AIMessage, AIMessageChunk, createAgent, createMiddleware, MiddlewareError, ToolMessage } from "langchain";
 import type { BaseMessage } from "langchain";
+import { Command } from "@langchain/langgraph";
+import type { BaseCheckpointSaver, Interrupt } from "@langchain/langgraph";
 import { err } from "../catalog/types.ts";
 import type { Result } from "../catalog/types.ts";
 import { sentToTheModel } from "./history.ts";
 import { instructionsFor } from "./instructions.ts";
 import { MAX_TURNS } from "./limits.ts";
 import { outcomeOf, sourcesOf, thisQuestion } from "./outcome.ts";
-import { SearchUnavailable, ToolRejection } from "./tool-errors.ts";
-import type { Answer, AssistantDeps, AssistantError, AssistantLoop } from "./types.ts";
+import { SearchUnavailable, ToolRejection, WithdrawalConflict } from "./tool-errors.ts";
+import type { Answer, Approval, AssistantDeps, AssistantError, AssistantLoop } from "./types.ts";
+import type { ArticleToWithdraw, WithdrawalDecision } from "./withdraw-article-tool.ts";
 
 // Not modelCallLimitMiddleware: it runs the tools of the last turn, and its notice, in English, passes for an answer.
 const limitTurns = createMiddleware({
@@ -47,21 +51,30 @@ const MODEL_NODE = "model_request";
 /** What the screen can show before the answer is complete (B-09). */
 export type LoopEvent = { type: "text"; text: string } | { type: "tool" };
 
-/** The loop, telling what happens as it happens. It ends with the same result as createAgentLoop. */
+/** A new question, or the decisions that resume a paused one, by the id of each pause. */
+export type LoopInput = { question: string } | { resume: Record<string, WithdrawalDecision> };
+
+/** How it ends: with an answer or an error, or paused until each approval is decided (B-18). */
+export type LoopEnd = Result<Answer, AssistantError> | { paused: Approval[] };
+
+/** The loop, telling what happens as it happens. */
 export async function* streamAgentLoop(
-  { question, threadId }: { question: string; threadId: string },
+  input: LoopInput & { threadId: string },
   { model, tools, site, checkpointer }: AssistantDeps,
   signal?: AbortSignal,
-): AsyncGenerator<LoopEvent, Result<Answer, AssistantError>> {
+): AsyncGenerator<LoopEvent, LoopEnd> {
   const agent = createAgent({ model, tools, systemPrompt: instructionsFor(site), middleware: [limitTurns, onlyRejectionsForTheModel, onlyWhatTheModelReceives], checkpointer });
   let messages: BaseMessage[] = [];
+  const paused: Approval[] = [];
+  const start = "question" in input ? { messages: [{ role: "user", content: input.question }] } : new Command({ resume: input.resume });
   try {
-    const stream = await agent.stream({ messages: [{ role: "user", content: question }] }, { configurable: { thread_id: threadId }, streamMode: ["messages", "updates", "values"], ...(signal && { signal }) });
+    const stream = await agent.stream(start, { configurable: { thread_id: input.threadId }, streamMode: ["messages", "updates", "values"], ...(signal && { signal }) });
     for await (const [mode, data] of stream) {
       if (mode === "messages") {
         const [part] = data;
         if (AIMessageChunk.isInstance(part) && part.text !== "") yield { type: "text", text: part.text };
       } else if (mode === "updates") {
+        if ("__interrupt__" in data) paused.push(...(data["__interrupt__"] as unknown as Interrupt<ArticleToWithdraw>[]).map(toApproval));
         // A turn that asks for tools is over: what it said is not part of the answer.
         // Only the node of the model: the middleware nodes may repeat its message.
         const reply: BaseMessage | undefined = data[MODEL_NODE]?.messages?.at(-1);
@@ -73,16 +86,36 @@ export async function* streamAgentLoop(
     }
   } catch (error) {
     const cause = MiddlewareError.isInstance(error) ? error.cause : error;
-    if (!(cause instanceof SearchUnavailable)) throw cause;
-    return err({ type: "UNAVAILABLE", message: cause.message });
+    if (cause instanceof SearchUnavailable) return err({ type: "UNAVAILABLE", message: cause.message });
+    if (cause instanceof WithdrawalConflict) return err({ type: "VERSION_CONFLICT", message: cause.message });
+    throw cause;
   }
+  if (paused.length > 0) return { paused };
   return outcomeOf(messages.at(-1) as AIMessage, sourcesOf(messages));
+}
+
+/** Only what the screen shows: the version stays on the server (B-20). */
+function toApproval({ id, value }: Interrupt<ArticleToWithdraw>): Approval {
+  const { articleId, title, rulebook, subdivision } = value!;
+  return { id: id!, articleId, title, rulebook, subdivision };
+}
+
+/** The approvals a conversation is paused at, with what was shown of each one. None if it is not paused. */
+export async function pendingApprovals(checkpointer: BaseCheckpointSaver, threadId: string): Promise<{ id: string; article: ArticleToWithdraw }[]> {
+  const saved = await checkpointer.getTuple({ configurable: { thread_id: threadId } });
+  return (saved?.pendingWrites ?? [])
+    .filter(([, channel]) => channel === "__interrupt__")
+    .flatMap(([, , value]) => value as Interrupt<ArticleToWithdraw>[])
+    .map(({ id, value }) => ({ id: id!, article: value! }));
 }
 
 export const createAgentLoop: AssistantLoop = async (cmd, deps) => {
   const loop = streamAgentLoop(cmd, deps);
   for (;;) {
     const step = await loop.next();
-    if (step.done) return step.value;
+    if (!step.done) continue;
+    // Without withdraw_article, which only the screen offers, it never pauses.
+    if ("paused" in step.value) throw new Error("createAgentLoop no admite aprobaciones");
+    return step.value;
   }
 };

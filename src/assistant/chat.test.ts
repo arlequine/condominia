@@ -10,7 +10,7 @@ const play = (...events: AssistantEvent[]): Exchange => events.reduce(showEvent,
 
 describe("Asistente · pantalla", () => {
   test("a question starts waiting, with nothing to show", () => {
-    assert.deepEqual(asked("¿Música?"), { question: "¿Música?", status: "waiting", answer: "", sources: [], error: null });
+    assert.deepEqual(asked("¿Música?"), { question: "¿Música?", status: "waiting", answer: "", sources: [], error: null, approvals: [] });
   });
 
   test("the answer grows as it arrives, and the sources come at the end (B-09, B-10)", () => {
@@ -30,6 +30,19 @@ describe("Asistente · pantalla", () => {
   test("what a turn said before asking for a tool is withdrawn (B-09)", () => {
     assert.deepEqual(play({ type: "text", text: "Voy a revisar" }, { type: "tool" }), { ...asked("¿Música?"), status: "consulting" });
     assert.equal(play({ type: "text", text: "Voy" }, { type: "tool" }, { type: "text", text: "Sí" }).answer, "Sí");
+  });
+
+  test("an approval waits for the decisions, without what was said before asking (B-09, B-18)", () => {
+    const drones = { id: "i1", articleId: "drones", title: "Drones", rulebook: "Interno", subdivision: "Los Robles" };
+    const waiting = play({ type: "text", text: "Lo retiro" }, { type: "approval", approvals: [drones] });
+    assert.deepEqual(waiting, { ...asked("¿Música?"), status: "approval", approvals: [drones] });
+    // Once decided, it continues like any answer, and the buttons go.
+    const decided: AssistantEvent[] = [{ type: "text", text: "Listo" }, { type: "done", sources: [] }];
+    assert.deepEqual(decided.reduce(showEvent, waiting), {
+      ...asked("¿Música?"),
+      status: "done",
+      answer: "Listo",
+    });
   });
 
   test("an error replaces whatever was shown (B-08)", () => {
