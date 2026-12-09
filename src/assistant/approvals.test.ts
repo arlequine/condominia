@@ -10,6 +10,7 @@ import type { RuleArticleId, RuleMatch } from "../rules/types.ts";
 import type { WithdrawArticleError } from "../rules/withdraw-article.ts";
 import { askAssistant, decideApprovals } from "./ask-assistant.ts";
 import type { AskDeps } from "./ask-assistant.ts";
+import { latestThread } from "./conversation.ts";
 import { InMemoryThreads } from "./in-memory/in-memory-threads.ts";
 import { says, ScriptedModel } from "./scripted-model.ts";
 import type { Reply } from "./scripted-model.ts";
@@ -131,15 +132,22 @@ describe("Asistente · aprobación humana", () => {
   });
 
   test("Escenario 25: algo cambió antes de aprobar", async () => {
-    const edited = world([withdraws("drones")]);
+    const conflict = "El artículo cambió mientras lo editabas. Revísalo e inténtalo de nuevo";
+    const edited = world([withdraws("drones"), says("Entendido")]);
     const [approval] = approvalIn(await edited.question("Retira el artículo de drones"));
     edited.articles.get("drones")!.version = 2;
+    assert.deepEqual((await edited.decide([{ id: approval!.id, approve: true }])).at(-1), { type: "error", code: "VERSION_CONFLICT", message: conflict });
+    assert.deepEqual(edited.withdrawn, []);
+    // Nothing is left pending: approving again would only hit the same conflict.
     assert.deepEqual((await edited.decide([{ id: approval!.id, approve: true }])).at(-1), {
       type: "error",
-      code: "VERSION_CONFLICT",
-      message: "El artículo cambió mientras lo editabas. Revísalo e inténtalo de nuevo",
+      code: "NOTHING_TO_DECIDE",
+      message: "No hay nada pendiente de aprobar en esta conversación",
     });
-    assert.deepEqual(edited.withdrawn, []);
+    // What happened stays as it was: after reloading, and for the model, it changed; it was not rejected.
+    assert.equal((await latestThread(edited.conversations)).exchanges[0]?.error, conflict);
+    await edited.question("¿Y ahora?");
+    assert.equal(lastToolResult(edited.model), conflict);
 
     // No longer the administration: the tool no longer exists, so nothing runs.
     const demoted = world([withdraws("drones"), says("No puedo")]);

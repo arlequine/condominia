@@ -1,5 +1,6 @@
 // Withdrawing an article as a tool of the model, only once whoever asks approves it (specs/asistente-reglamento.md, B-18 to B-20).
 import { tool } from "@langchain/core/tools";
+import type { ToolRuntime } from "@langchain/core/tools";
 import { interrupt } from "@langchain/langgraph";
 import { z } from "zod";
 import type { Result } from "../catalog/types.ts";
@@ -34,7 +35,9 @@ export const WITHDRAW_TOOL = "withdraw_article";
 
 export function withdrawArticleTool(deps: WithdrawDeps) {
   return tool(
-    async ({ articleId }): Promise<string> => {
+    async ({ articleId }, runtime): Promise<string> => {
+      // What createAgent runs it with: the call it answers.
+      const { toolCallId } = runtime as ToolRuntime;
       // LangGraph runs this again from the start when it resumes: before the pause, only reads.
       const article = await deps.describe(articleId);
       if (article === null) throw new ToolRejection(rulesMessages.articleNotFound());
@@ -42,7 +45,7 @@ export function withdrawArticleTool(deps: WithdrawDeps) {
       if (!decision.approve) return messages.withdrawalRejected();
       const result = await deps.withdraw({ articleId, version: decision.version });
       if (result.ok) return `Se retiró el artículo ${article.title}.`;
-      if (result.error.type === "VERSION_CONFLICT") throw new WithdrawalConflict(result.error.message);
+      if (result.error.type === "VERSION_CONFLICT") throw new WithdrawalConflict(result.error.message, toolCallId);
       throw new ToolRejection(result.error.message);
     },
     {

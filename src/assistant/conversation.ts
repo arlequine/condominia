@@ -1,5 +1,5 @@
 // The conversation the screen opens, as it shows it (specs/asistente-reglamento.md §5, S-01, B-14, B-15).
-import { AIMessage, HumanMessage } from "@langchain/core/messages";
+import { AIMessage, HumanMessage, ToolMessage } from "@langchain/core/messages";
 import type { BaseMessage } from "@langchain/core/messages";
 import type { BaseCheckpointSaver } from "@langchain/langgraph";
 import type { Exchange } from "./chat.ts";
@@ -42,6 +42,8 @@ export function exchangesOf(history: BaseMessage[]): Exchange[] {
     const question = history.slice(start, asked[n + 1] ?? history.length);
     const last = question.at(-1)!;
     const exchange = { question: question[0]!.text, answer: "", sources: [], error: null, approvals: [] };
+    // Ended by a tool, without the model: its result says why (B-20).
+    if (ToolMessage.isInstance(last)) return { ...exchange, status: "error", error: last.text };
     // Nothing after the question: the model failed before replying (B-08).
     if (!AIMessage.isInstance(last)) return { ...exchange, status: "error", error: texts.assistantUnavailable() };
     const outcome = outcomeOf(last, sourcesOf(question));

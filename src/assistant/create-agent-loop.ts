@@ -12,6 +12,7 @@ import { MAX_TURNS } from "./limits.ts";
 import { outcomeOf, sourcesOf, thisQuestion } from "./outcome.ts";
 import { SearchUnavailable, ToolRejection, WithdrawalConflict } from "./tool-errors.ts";
 import type { Answer, Approval, AssistantDeps, AssistantError, AssistantLoop } from "./types.ts";
+import { WITHDRAW_TOOL } from "./withdraw-article-tool.ts";
 import type { ArticleToWithdraw, WithdrawalDecision } from "./withdraw-article-tool.ts";
 
 // Not modelCallLimitMiddleware: it runs the tools of the last turn, and its notice, in English, passes for an answer.
@@ -44,6 +45,9 @@ const onlyWhatTheModelReceives = createMiddleware({
   name: "OnlyWhatTheModelReceives",
   wrapModelCall: (request, handler) => handler({ ...request, messages: sentToTheModel(request.messages) }),
 });
+
+// The node of the tools in the graph createAgent builds.
+const TOOLS_NODE = "tools";
 
 // Its name in the graph createAgent builds. The tests of askAssistant fail if it changes.
 const MODEL_NODE = "model_request";
@@ -87,7 +91,12 @@ export async function* streamAgentLoop(
   } catch (error) {
     const cause = MiddlewareError.isInstance(error) ? error.cause : error;
     if (cause instanceof SearchUnavailable) return err({ type: "UNAVAILABLE", message: cause.message });
-    if (cause instanceof WithdrawalConflict) return err({ type: "VERSION_CONFLICT", message: cause.message });
+    if (cause instanceof WithdrawalConflict) {
+      // As the result of its call: otherwise the pause would stay pending, and the next question would see it rejected.
+      const result = new ToolMessage({ content: cause.message, tool_call_id: cause.toolCallId, name: WITHDRAW_TOOL, status: "error" });
+      await agent.graph.updateState({ configurable: { thread_id: input.threadId } }, { messages: [result] }, TOOLS_NODE);
+      return err({ type: "VERSION_CONFLICT", message: cause.message });
+    }
     throw cause;
   }
   if (paused.length > 0) return { paused };

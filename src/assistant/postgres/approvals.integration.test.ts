@@ -101,6 +101,9 @@ test("Escenario 25: algo cambió antes de aprobar · Postgres", async () => {
     message: "El artículo cambió mientras lo editabas. Revísalo e inténtalo de nuevo",
   });
   assert.equal((await client.query("select status from public.rule_articles where id = $1", [ruido])).rows[0].status, "pending");
+  // Saved as the result of its call: nothing is left pending (B-20).
+  assert.equal((await decide([{ id: approval!.id, approve: true }])).at(-1)?.type, "error");
+  assert.equal((await client.query("select status from public.rule_articles where id = $1", [ruido])).rows[0].status, "pending");
 });
 
 test("Escenario 26: lo que se muestra sale de la base · Postgres", async () => {
