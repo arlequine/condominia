@@ -33,5 +33,8 @@ El [asistente](../../specs/asistente-reglamento.md) llama al modelo, ejecuta las
 - `src/assistant/` depende de LangChain: a diferencia del resto del dominio, no es puro. Los reglamentos y su búsqueda siguen sin conocerlo.
 - LangChain puede enviar trazas a LangSmith si se activan sus variables de entorno. No se activan antes de la S12: incluirían las preguntas (B-14).
 
+## Nota (S11, 2026-12-09)
+La aprobación humana (B-18 a B-21 de la spec) solo existe en el bucle con `createAgent`, que crea una tarea por cada herramienta pedida: dos retiros en una vuelta dan dos pausas a la vez. El de `StateGraph` ejecuta todas en un nodo, y sus pausas saldrían de una en una. Como no se usa en la web, no tiene `withdraw_article`, y sus escenarios no están en el contrato común.
+
 ## Cómo se verifica
 `npm run check` ejecuta el contrato. Que las variables de LangSmith sigan sin activarse no lo comprueba nada.
