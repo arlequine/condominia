@@ -2,8 +2,10 @@
 // a person runs it, with the model as `provider:model`:
 //   node --env-file=.env.local evals/assistant/run.ts anthropic:claude-sonnet-5-5
 // EVAL_PAUSE_MS waits between questions, for providers with few requests per minute. Progress goes to stderr.
+import { randomUUID } from "node:crypto";
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { MemorySaver } from "@langchain/langgraph";
 import { createAgentLoop } from "../../src/assistant/create-agent-loop.ts";
 import { modelFromConfig } from "../../src/assistant/model.ts";
 import { searchRulesTool } from "../../src/assistant/search-rules-tool.ts";
@@ -49,7 +51,8 @@ const tools = [searchRulesTool((cmd) => searchRules(cmd, { repo, embedder }))];
 const graded: (Case & Graded & { seconds: number })[] = [];
 for (const c of cases) {
   const started = Date.now();
-  const result = await createAgentLoop({ question: c.question }, { model, tools, site: "none" }).catch((error: Error) => {
+  // Each case is a conversation of its own: one question must not carry the others.
+  const result = await createAgentLoop({ question: c.question, threadId: randomUUID() }, { model, tools, site: "none", checkpointer: new MemorySaver() }).catch((error: Error) => {
     console.error(error.message);
     return { ok: false as const, error: { type: "UNAVAILABLE" as const, message: error.message } };
   });

@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { AIMessage } from "@langchain/core/messages";
 import { fakeModel } from "@langchain/core/testing";
+import { MemorySaver } from "@langchain/langgraph";
 import { tool } from "@langchain/core/tools";
 import { beforeEach, describe, test, vi } from "vitest";
 import { z } from "zod";
@@ -15,6 +16,8 @@ import { openToolbox } from "./toolbox.ts";
 
 const search = async () => ok([]);
 const SITE_TOOLS = ["inspect_html_pages", "list_public_assets", "read_sitemap"];
+// Never reached here: approvals.test.ts.
+const withdraw = { describe: async () => null, withdraw: async () => ok(undefined) };
 const CANNOT = /No puedo consultar el sitio en este momento/;
 
 /** Asks with the tools of the role; the model calls the tool given and then answers. */
@@ -22,9 +25,9 @@ async function ask(role: Role, connectSite: ConnectSite, toolName = "search_rule
   const model = fakeModel()
     .respond(new AIMessage({ content: "", tool_calls: [{ name: toolName, args: { query: "perros" }, id: "1", type: "tool_call" }] }))
     .respond(new AIMessage("Listo"));
-  const toolbox = await openToolbox(role, { search, connectSite }, timeoutMs);
+  const toolbox = await openToolbox(role, { search, connectSite, withdraw }, timeoutMs);
   try {
-    const result = await createAgentLoop({ question: "¿?" }, { model, tools: toolbox.tools, site: toolbox.site });
+    const result = await createAgentLoop({ question: "¿?", threadId: "t" }, { model, tools: toolbox.tools, site: toolbox.site, checkpointer: new MemorySaver() });
     const [first, second] = model.calls.map((call) => call.messages);
     return { result, names: toolbox.tools.map(({ name }) => name), instructions: first![0]!.text, received: second!.at(-1)!.text };
   } finally {
@@ -51,7 +54,7 @@ describe("Asistente · herramientas de cada rol", () => {
       assert.doesNotMatch(instructions, /sitio/);
     }
     const { names, instructions } = await ask("admin", siteWith({}));
-    assert.deepEqual(names.sort(), [...SITE_TOOLS, "search_rules"].sort());
+    assert.deepEqual(names.sort(), [...SITE_TOOLS, "search_rules", "withdraw_article"].sort());
     assert.match(instructions, /También puedes consultar el sitio/);
   });
 
@@ -59,7 +62,7 @@ describe("Asistente · herramientas de cada rol", () => {
     const down = await ask("admin", brokenSite);
     assert.equal(vi.mocked(console.error).mock.calls.length, 1); // whoever runs the application finds out
     assert.deepEqual(down.result, answered);
-    assert.deepEqual(down.names, ["search_rules"]);
+    assert.deepEqual(down.names, ["search_rules", "withdraw_article"]);
     assert.match(down.instructions, CANNOT);
     assert.doesNotMatch(down.instructions, /También puedes/);
 
@@ -95,13 +98,13 @@ describe("Asistente · herramientas de cada rol", () => {
 
   test("a tool the server adds later is not given to the model (B-02)", async () => {
     const { site } = connection(named("read_sitemap"), named("delete_site"));
-    assert.deepEqual((await ask("admin", async () => site)).names, ["search_rules", "read_sitemap"]);
+    assert.deepEqual((await ask("admin", async () => site)).names, ["search_rules", "withdraw_article", "read_sitemap"]);
   });
 
   test("a server with none of the tools expected is as if it were down (B-07)", async () => {
     const { site } = connection(named("site_read_sitemap"));
     const { names, instructions } = await ask("admin", async () => site);
-    assert.deepEqual(names, ["search_rules"]);
+    assert.deepEqual(names, ["search_rules", "withdraw_article"]);
     assert.match(instructions, CANNOT);
     assert.doesNotMatch(instructions, /También puedes/);
   });
@@ -127,7 +130,7 @@ describe("Asistente · herramientas de cada rol", () => {
 
   test("the server is closed with the toolbox", async () => {
     const { site, state } = connection(named("read_sitemap"));
-    const toolbox = await openToolbox("admin", { search, connectSite: async () => site });
+    const toolbox = await openToolbox("admin", { search, connectSite: async () => site, withdraw });
     assert.equal(state.closed, 0);
     await toolbox.close();
     assert.equal(state.closed, 1);
@@ -138,7 +141,7 @@ describe("Asistente · herramientas de cada rol", () => {
     const starting = Promise.withResolvers<SiteConnection>();
     const { result, names, instructions } = await ask("admin", () => starting.promise, "search_rules", 10);
     assert.deepEqual(result, answered);
-    assert.deepEqual(names, ["search_rules"]);
+    assert.deepEqual(names, ["search_rules", "withdraw_article"]);
     assert.match(instructions, CANNOT);
     starting.resolve(site);
     await new Promise(setImmediate);

@@ -24,6 +24,7 @@ Es un índice: las versiones están en [`package.json`](../package.json), los po
 | Embeddings | API de Voyage AI, con fetch | Convertir textos en vectores | El SDK de Voyage | [0017](adr/0017-embeddings-voyage.md) |
 | Modelo del asistente | `@langchain/anthropic`, `@langchain/xai`, `@langchain/google-genai` y `@langchain/ollama` | Claude, Grok, Gemini o un modelo local, elegido con `ASSISTANT_MODEL` e `initChatModel` | Importar el paquete de un proveedor fuera de `model.ts` | [0018](adr/0018-bucle-con-langgraph.md) |
 | Asistente | `langchain`, `@langchain/langgraph`, `@langchain/core` y `@langchain/mcp-adapters` | El bucle, las herramientas (también las de un servidor MCP) y el modelo, en `src/assistant/` | El SDK de un proveedor; LangChain fuera de `src/assistant/` | [0018](adr/0018-bucle-con-langgraph.md) |
+| Memoria del asistente | `@langchain/langgraph-checkpoint-postgres` | Guarda cada conversación en el esquema `assistant_memory`, cuyas tablas crea la migración `20261209230000_assistant_threads.sql` | Llamar a su `setup()` fuera de su test; abrir una conversación sin pasar por `assistant_threads` (B-15) | [0020](adr/0020-memoria-con-postgressaver.md) |
 | Sesión | `@supabase/ssr` y `@supabase/supabase-js` | Identificar al usuario, solo en el servidor | Consultar datos con ellos | [0013](adr/0013-web-con-nextjs.md) |
 
 ## Frontend

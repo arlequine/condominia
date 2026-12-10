@@ -1,6 +1,6 @@
 # Arquitectura
 
-Estado en la S10 (en curso). Este documento se actualiza en el mismo PR que cambia un módulo, un puerto o un adaptador. Las decisiones detrás de él están en [`docs/adr/`](adr/README.md).
+Estado en la S11. Este documento se actualiza en el mismo PR que cambia un módulo, un puerto o un adaptador. Las decisiones detrás de él están en [`docs/adr/`](adr/README.md).
 
 ## Módulos, puertos y adaptadores
 
@@ -73,6 +73,10 @@ flowchart LR
 
 Responde preguntas sobre los reglamentos ([spec](../specs/asistente-reglamento.md)) con un bucle de LangGraph ([ADR-0018](adr/0018-bucle-con-langgraph.md)). La pantalla `/assistant` envía cada pregunta a `src/app/api/assistant/route.ts`, que responde con eventos (`askAssistant`), uno por línea, según llegan; `chat.ts` decide qué muestra cada uno. `src/web/assistant.ts` conecta los servicios reales, y el modelo sale de `ASSISTANT_MODEL` (`model.ts`). La aplicación usa `create-agent-loop.ts`; `state-graph-loop.ts`, armada a mano, es una referencia. Las dos pasan el mismo contrato. `toolbox.ts` decide qué herramientas recibe cada rol. Los E2E no usan un modelo: `e2e/local.ts` nombra uno que no existe.
 
+**Conversaciones (S11).** Cada pregunta continúa una conversación (`threadId`). El puerto `Threads` (`ports.ts`) dice cuáles son de quien pregunta; sus adaptadores son `InMemoryThreads` y `PostgresThreads`, sobre `assistant_threads` con RLS, y cumplen `threads.contract.ts`. Solo después de esa comprobación se abre el checkpointer, `PostgresSaver` sobre el esquema `assistant_memory` (`postgres/memory.ts`), que no actúa como un usuario: lo construye `src/web/database.ts`. `conversation.ts` reconstruye lo que muestra la pantalla al abrirla. `history.ts` decide lo que recibe el modelo: las 5 últimas preguntas, y nunca una petición de herramienta sin su resultado ([ADR-0019](adr/0019-recortar-no-resumir.md)).
+
+**Aprobación (S11).** La administración tiene `withdraw_article` (`withdraw-article-tool.ts`), que pausa el grafo con `interrupt()` antes de retirar. `postgres/postgres-withdraw.ts` lee el artículo bajo RLS y lo retira con `withdrawArticle` de HU-12. La pregunta termina con un evento `approval`; la ruta acepta después las decisiones (`request.ts`) y `decideApprovals` reanuda. Solo el bucle de `createAgent` pausa (ADR-0018).
+
 ```mermaid
 flowchart LR
   inicio(("pregunta")) --> model["model<br/>llama al modelo"]
@@ -83,6 +87,8 @@ flowchart LR
   tools -. "solo administración" .-> mcp["site-inspector<br/>MCP por stdio"]
   tools -- "búsqueda caída" --> un(("UNAVAILABLE"))
   tools --> sr["searchRules<br/>en nombre de quien pregunta"]
+  tools -. "withdraw_article" .-> pausa(("approval<br/>interrupt()"))
+  pausa -- "decideApprovals" --> tools
 ```
 
 ## Base de datos (`supabase/`)
@@ -97,6 +103,7 @@ Supabase local ([ADR-0010](adr/0010-supabase-local.md)). El esquema se cambia so
 | `*_close_service_role.sql` | RNF-05: la llave secreta tampoco da acceso a las tablas |
 | `*_own_account.sql` | Acceso: cada persona puede saber el estado de su cuenta |
 | `*_rules.sql` | HU-12: pgvector, `rulebooks`, `rule_articles` y `rule_chunks`, con sus políticas ([ADR-0017](adr/0017-embeddings-voyage.md)) |
+| `*_assistant_threads.sql` | Asistente: `assistant_threads` (dueño, RLS) y el esquema `assistant_memory` de `PostgresSaver`, sin permisos para la app; borrar una conversación borra lo que guardó |
 
 - **Datos de prueba:** usuarios y contraseñas en [`datos-de-prueba.md`](datos-de-prueba.md).
 - **Cerrada por defecto:** todas las tablas tienen RLS y nadie tiene privilegios hasta que una migración los concede a `condominia_app`. La API de Supabase no accede a ninguna.
@@ -196,7 +203,7 @@ flowchart TB
 |---|---|---|
 | Unidad | `authorization.test.ts`, `normalize.test.ts` | Las funciones puras, sin el caso de uso que las tape |
 | Aceptación | `hu-01.test.ts`, `hu-02.test.ts` | Cada escenario implementado de la spec, con su mismo nombre |
-| Contrato | `catalog-repository.contract.ts`, `accounts-repository.contract.ts`, `assistant-loop.contract.ts` | Que el doble y Postgres se comportan como dice el puerto; en el asistente, que el bucle cumple su spec |
+| Contrato | `catalog-repository.contract.ts`, `accounts-repository.contract.ts`, `assistant-loop.contract.ts`, `threads.contract.ts` | Que el doble y Postgres se comportan como dice el puerto; en el asistente, que el bucle cumple su spec |
 | Integración | `src/**/*.integration.test.ts` | Los contratos contra Postgres, bajo RLS, y la concurrencia real: `npm run test:integration`. Necesita Supabase arrancado: corre en la CI, no en `npm run check` |
 | Base de datos | `supabase/tests/database/*.test.sql` | Las restricciones del esquema y el aislamiento entre usuarios, con pgTAP: `npm run test:db`. Necesita Supabase arrancado: corre en la CI, no en `npm run check` |
 | E2E | `e2e/*.spec.ts` | Los flujos principales en un navegador real, con la web compilada: acceso, aislamiento, altas y tablas. `npm run test:e2e`. Necesita Supabase arrancado y **reinicia la base local**: corre antes de cada push y en la CI |

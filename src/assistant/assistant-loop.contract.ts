@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { AIMessage, ToolMessage } from "@langchain/core/messages";
 import type { BaseMessage } from "@langchain/core/messages";
 import { fakeModel } from "@langchain/core/testing";
+import { MemorySaver } from "@langchain/langgraph";
 import { describe, test } from "vitest";
 import { err, ok } from "../catalog/types.ts";
 import { searchRules } from "../rules/search-rules.ts";
@@ -33,6 +34,19 @@ const looksFor = (query: string) => asks({ args: { query } });
 
 const toolResults = (received: BaseMessage[] = []): ToolMessage[] => received.filter((message) => ToolMessage.isInstance(message));
 
+/** The ids of the tool calls not followed right away by their result, as providers require. */
+function unansweredToolCalls(received: BaseMessage[]): string[] {
+  return received.flatMap((message, i) => {
+    if (!AIMessage.isInstance(message)) return [];
+    const answered = new Set<string>();
+    for (const other of received.slice(i + 1)) {
+      if (!ToolMessage.isInstance(other)) break;
+      answered.add(other.tool_call_id);
+    }
+    return (message.tool_calls ?? []).map((call) => call.id!).filter((id) => !answered.has(id));
+  });
+}
+
 export function describeAssistantLoopContract(name: string, loop: AssistantLoop): void {
   /** A model that says what it is told, and a search that finds an article titled like each query. */
   function world(replies: (AIMessage | Error)[], find: SearchRules = async ({ question }) => ok([match(question)])) {
@@ -43,9 +57,14 @@ export function describeAssistantLoopContract(name: string, loop: AssistantLoop)
       searched.push(cmd.question);
       return find(cmd);
     };
-    const ask = () => loop({ question: QUESTION }, { model, tools: [searchRulesTool(search)], site: "none" });
+    // One conversation per world: every ask continues it (S-01).
+    const checkpointer = new MemorySaver();
+    const ask = (question = QUESTION) => loop({ question, threadId: "thread-1" }, { model, tools: [searchRulesTool(search)], site: "none", checkpointer });
     return { model, searched, ask };
   }
+
+  /** The replies of a question that searches in every turn but the last. */
+  const searchesThenAnswers = (searches: number, answer: string) => [...Array.from({ length: searches }, (_, i) => looksFor(`${answer} ${i}`)), new AIMessage(answer)];
 
   describe(name, () => {
     test("Escenario 1: buscar y responder", async () => {
@@ -130,6 +149,55 @@ export function describeAssistantLoopContract(name: string, loop: AssistantLoop)
       assert.equal(endless.searched.length, 4);
 
       for (const text of ["", " \n "]) assert.deepEqual(await world([new AIMessage(text)]).ask(), noAnswer);
+    });
+
+    test("Escenario 19: vueltas por pregunta", async () => {
+      const endless = Array.from({ length: 10 }, () => looksFor("ruido"));
+      const { model, searched, ask } = world([...searchesThenAnswers(2, "Primera"), ...searchesThenAnswers(2, "Segunda"), ...endless]);
+      assert.deepEqual(await ask("¿Primera?"), ok({ text: "Primera", sources: [source("Primera 0"), source("Primera 1")] }));
+      assert.deepEqual(await ask("¿Segunda?"), ok({ text: "Segunda", sources: [source("Segunda 0"), source("Segunda 1")] }));
+      const before = { calls: model.callCount, searches: searched.length };
+
+      assert.deepEqual(await ask("¿Tercera?"), err({ type: "NO_ANSWER", message: messages.noAnswer() }));
+      // The third question does carry the other two: otherwise this would pass without any memory.
+      const questions = model.calls[before.calls]?.messages.filter((message) => message.type === "human").map((message) => message.text);
+      assert.deepEqual(questions, ["¿Primera?", "¿Segunda?", "¿Tercera?"]);
+      assert.equal(model.callCount - before.calls, 5);
+      assert.equal(searched.length - before.searches, 4);
+    });
+
+    test("Escenario 21: conversaciones largas", async () => {
+      const answered = [...searchesThenAnswers(1, "P1"), ...[2, 3, 4, 5].flatMap((n) => searchesThenAnswers(0, `P${n}`))];
+      const { model, searched, ask } = world([...answered, ...Array.from({ length: 10 }, () => looksFor("ruido"))]);
+      for (const n of [1, 2, 3, 4, 5]) assert.ok((await ask(`¿${n}?`)).ok);
+      const before = { calls: model.callCount, searches: searched.length };
+
+      assert.deepEqual(await ask("¿6?"), err({ type: "NO_ANSWER", message: messages.noAnswer() }));
+      const [first, last] = [model.calls[before.calls]!.messages, model.calls.at(-1)!.messages];
+      // Never anything of the first question: neither it, nor its search, nor its answer.
+      assert.deepEqual(first.filter((message) => message.type === "human").map((message) => message.text), ["¿2?", "¿3?", "¿4?", "¿5?", "¿6?"]);
+      assert.equal(first.some((message) => /P1/.test(message.text)), false);
+      assert.deepEqual(first.slice(1).map((message) => message.type), ["human", "ai", "human", "ai", "human", "ai", "human", "ai", "human"]);
+      // The sixth keeps all its own turns, and still only five of them (B-06).
+      assert.equal(last.filter((message) => message.type === "tool").length, 4);
+      assert.equal(model.callCount - before.calls, 5);
+      assert.equal(searched.length - before.searches, 4);
+    });
+
+    // Real providers reject a history with a tool call and no result: the conversation would never answer again.
+    test("a question that ended without its tool results does not break the conversation (B-06, B-07)", async () => {
+      const unavailable = { type: "UNAVAILABLE", message: "No se pudo consultar el reglamento. Inténtalo de nuevo en unos minutos" } as const;
+      let failing = true;
+      const cases: [string, ReturnType<typeof world>][] = [
+        ["after NO_ANSWER", world([...Array.from({ length: 5 }, () => looksFor("ruido")), new AIMessage("Sí")])],
+        ["after UNAVAILABLE", world([looksFor("ruido"), new AIMessage("Sí")], async ({ question }) => (failing ? ((failing = false), err(unavailable)) : ok([match(question)])))],
+      ];
+      for (const [label, { model, ask }] of cases) {
+        assert.equal((await ask("¿Primera?")).ok, false, label);
+        const before = model.callCount;
+        assert.deepEqual(await ask("¿Segunda?"), ok({ text: "Sí", sources: [] }), label);
+        assert.deepEqual(unansweredToolCalls(model.calls[before]!.messages), [], label);
+      }
     });
 
     test("the fifth turn is still in time to answer (B-06)", async () => {
