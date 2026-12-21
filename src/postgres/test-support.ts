@@ -1,11 +1,17 @@
 // Helpers for the integration tests. The URL is fixed on purpose: these tests empty tables
 // (inside a transaction that is rolled back), so they must never reach another database.
 import { randomUUID } from "node:crypto";
+import { sql } from "drizzle-orm";
+import { drizzle } from "drizzle-orm/node-postgres";
 import { Client, Pool } from "pg";
+import type { ClientBase } from "pg";
 import { onTestFinished } from "vitest";
 import type { ResidentialId, SectionId, UserId } from "../catalog/types.ts";
-import { poolTransact } from "./database.ts";
-import type { Queryable, Transact } from "./database.ts";
+import { poolTransact, withoutParameters } from "./database.ts";
+import type { Transact } from "./database.ts";
+
+/** What tests prepare and check on their own is plain SQL: it must not depend on what they test. */
+export type Queryable = Pick<ClientBase, "query">;
 
 const LOCAL_DATABASE = "postgresql://postgres:postgres@127.0.0.1:54322/postgres";
 
@@ -34,14 +40,14 @@ export async function seededDatabase(): Promise<{ client: Client; transact: Tran
   const transact: Transact = async (work) => {
     await client.query("savepoint work");
     try {
-      const value = await work(client);
+      const value = await work(drizzle(client));
       await client.query("release savepoint work");
       // `asUser` changes role until the transaction ends, and here it does not end yet.
       await client.query("reset role");
       return value;
     } catch (error) {
       await client.query("rollback to savepoint work");
-      throw error;
+      throw withoutParameters(error);
     }
   };
   return { client, transact };
@@ -74,18 +80,17 @@ export async function readAudit<Entry>(db: Queryable): Promise<Entry[]> {
 
 /** Deletes what a concurrency test committed. The audit log is append-only, so its trigger is paused meanwhile. */
 export async function deleteResidential(pool: Pool, residentialId: ResidentialId): Promise<void> {
-  const sections = "select id from public.sections where residential_id = $1";
-  const subdivisions = `select id from public.subdivisions where section_id in (${sections})`;
+  const sections = sql`select id from public.sections where residential_id = ${residentialId}`;
+  const subdivisions = sql`select id from public.subdivisions where section_id in (${sections})`;
   await poolTransact(pool)(async (db) => {
-    await db.query("alter table public.audit_entries disable trigger audit_entries_append_only");
-    await db.query(`delete from public.audit_entries where subdivision_id in (${subdivisions})`, [residentialId]);
-    await db.query("alter table public.audit_entries enable trigger audit_entries_append_only");
-    for (const table of ["rule_chunks", "rule_articles", "rulebooks"]) {
-      await db.query(`delete from public.${table} where subdivision_id in (${subdivisions})`, [residentialId]);
+    await db.execute(sql`alter table public.audit_entries disable trigger audit_entries_append_only`);
+    await db.execute(sql`delete from public.audit_entries where subdivision_id in (${subdivisions})`);
+    await db.execute(sql`alter table public.audit_entries enable trigger audit_entries_append_only`);
+    for (const table of ["rule_chunks", "rule_articles", "rulebooks", "units"]) {
+      await db.execute(sql`delete from ${sql.identifier(table)} where subdivision_id in (${subdivisions})`);
     }
-    await db.query(`delete from public.units where subdivision_id in (${subdivisions})`, [residentialId]);
-    await db.query(`delete from public.subdivisions where section_id in (${sections})`, [residentialId]);
-    await db.query("delete from public.sections where residential_id = $1", [residentialId]);
-    await db.query("delete from public.residentials where id = $1", [residentialId]);
+    await db.execute(sql`delete from public.subdivisions where section_id in (${sections})`);
+    await db.execute(sql`delete from public.sections where residential_id = ${residentialId}`);
+    await db.execute(sql`delete from public.residentials where id = ${residentialId}`);
   });
 }

@@ -109,7 +109,7 @@ Supabase local ([ADR-0010](adr/0010-supabase-local.md)). El esquema se cambia so
 - **Cerrada por defecto:** todas las tablas tienen RLS y nadie tiene privilegios hasta que una migración los concede a `condominia_app`. La API de Supabase no accede a ninguna.
 - **La normalización vive en el dominio:** la base guarda la forma normalizada y garantiza que no se repita.
 
-Los adaptadores están en `src/<módulo>/postgres/` y comparten `src/postgres/database.ts` ([ADR-0011](adr/0011-adaptadores-pg.md)). De las cuentas, solo el repositorio: los códigos y el envío de invitaciones siguen siendo dobles.
+Los adaptadores están en `src/<módulo>/postgres/` y comparten `src/postgres/`: `database.ts`, con las transacciones y el usuario de cada una, y `schema.ts`, las tablas para Drizzle ([ADR-0025](adr/0025-drizzle.md)). **Una migración que cambia una columna cambia también `schema.ts`**: lo comprueba `schema.integration.test.ts`. De las cuentas, solo el repositorio: los códigos y el envío de invitaciones siguen siendo dobles.
 
 ## Web (`src/app/`)
 

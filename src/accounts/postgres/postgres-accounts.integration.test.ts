@@ -1,6 +1,7 @@
 // Runs the account contract against Postgres, plus what only a real database can show: concurrency.
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
+import { sql } from "drizzle-orm";
 import { describe, onTestFinished, test } from "vitest";
 import { err, ok } from "../../catalog/types.ts";
 import type { AuditEntryId, ResidentialId, SectionId, UserId } from "../../catalog/types.ts";
@@ -68,12 +69,12 @@ describe("PostgresAccounts · concurrency (R-14)", () => {
     onTestFinished(async () => {
       // The audit log is append-only, so its trigger is paused to clean up.
       await poolTransact(pool)(async (db) => {
-        await db.query("alter table public.audit_entries disable trigger audit_entries_append_only");
-        await db.query("delete from public.audit_entries where account_id in (select id from public.accounts where section_id = $1)", [sectionId]);
-        await db.query("alter table public.audit_entries enable trigger audit_entries_append_only");
-        await db.query("delete from public.accounts where section_id = $1", [sectionId]);
-        await db.query("delete from public.sections where id = $1", [sectionId]);
-        await db.query("delete from public.residentials where id = $1", [residentialId]);
+        await db.execute(sql`alter table public.audit_entries disable trigger audit_entries_append_only`);
+        await db.execute(sql`delete from public.audit_entries where account_id in (select id from public.accounts where section_id = ${sectionId})`);
+        await db.execute(sql`alter table public.audit_entries enable trigger audit_entries_append_only`);
+        await db.execute(sql`delete from public.accounts where section_id = ${sectionId}`);
+        await db.execute(sql`delete from public.sections where id = ${sectionId}`);
+        await db.execute(sql`delete from public.residentials where id = ${residentialId}`);
       });
       await pool.end();
     });
