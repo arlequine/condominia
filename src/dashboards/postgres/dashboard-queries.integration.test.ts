@@ -28,7 +28,10 @@ test("Escenario 3: las cifras son las de cada persona", async () => {
 test("Escenario 4: buscar no salta el aislamiento", async () => {
   const { rows, total } = await pageOfSubdivisions(await as(ADMIN), { q: "ROBLES", page: 1 });
   assert.equal(total, 1);
-  assert.deepEqual(rows.map(({ id: _, ...rest }) => rest), [{ name: "Los Robles", section: "Norte", residential: "Valle Real", units: 41 }]);
+  assert.deepEqual(
+    rows.map(({ id: _, ...rest }) => rest),
+    [{ name: "Los Robles", section: "Norte", residential: "Valle Real", units: 41 }],
+  );
 });
 
 test("Escenario 5: las cuentas sin secretos", async () => {
@@ -40,10 +43,20 @@ test("Escenario 5: las cuentas sin secretos", async () => {
     return rest;
   };
   assert.deepEqual(of("ana@valle-real.example"), {
-    email: "ana@valle-real.example", role: "resident", status: "active", unit: "1", subdivision: "Los Robles", section: "Norte",
+    email: "ana@valle-real.example",
+    role: "resident",
+    status: "active",
+    unit: "1",
+    subdivision: "Los Robles",
+    section: "Norte",
   });
   assert.deepEqual(of("gus@valle-real.example"), {
-    email: "gus@valle-real.example", role: "guard", status: "active", unit: null, subdivision: null, section: "Norte",
+    email: "gus@valle-real.example",
+    role: "guard",
+    status: "active",
+    unit: null,
+    subdivision: null,
+    section: "Norte",
   });
 });
 
@@ -52,7 +65,10 @@ test("Escenario 6: actividad reciente primero", async () => {
   assert.equal(rows[0]!.action, "ACCOUNT_INVITED");
   assert.equal(rows[0]!.subject, "eva@valle-real.example");
   const times = rows.map((row) => row.occurredAt.getTime());
-  assert.deepEqual(times, times.toSorted((a, b) => b - a));
+  assert.deepEqual(
+    times,
+    times.toSorted((a, b) => b - a),
+  );
 });
 
 test("activity says how many units a batch had, and is searched by subdivision or email", async () => {
@@ -82,17 +98,23 @@ test("activity says which rulebook or article changed and where (HU-12)", async 
     [admin, subdivision],
   );
   const { rows } = await pageOfActivity(asUser(transact, admin as UserId), { q: "sauces", page: 1 });
-  assert.deepEqual(rows.map(({ action, subject, units }) => ({ action, subject, units })), [
-    { action: "RULE_ARTICLE_PUBLISHED", subject: "Mascotas (Sauces)", units: null },
-    { action: "RULE_ARTICLE_EDITED", subject: "Ruido (Sauces)", units: null },
-    { action: "RULE_ARTICLE_WITHDRAWN", subject: "Obras (Sauces)", units: null },
-    { action: "RULEBOOK_CREATED", subject: "Interno (Sauces)", units: null },
-  ]);
+  assert.deepEqual(
+    rows.map(({ action, subject, units }) => ({ action, subject, units })),
+    [
+      { action: "RULE_ARTICLE_PUBLISHED", subject: "Mascotas (Sauces)", units: null },
+      { action: "RULE_ARTICLE_EDITED", subject: "Ruido (Sauces)", units: null },
+      { action: "RULE_ARTICLE_WITHDRAWN", subject: "Obras (Sauces)", units: null },
+      { action: "RULEBOOK_CREATED", subject: "Interno (Sauces)", units: null },
+    ],
+  );
 });
 
 test("nobody but the admin gets accounts of others or activity, even if a page forgot to check", async () => {
   for (const email of ["gus@valle-real.example", "ana@valle-real.example"]) {
-    assert.deepEqual((await pageOfAccounts(await as(email), first)).rows.map((row) => row.email), [email]);
+    assert.deepEqual(
+      (await pageOfAccounts(await as(email), first)).rows.map((row) => row.email),
+      [email],
+    );
     assert.equal((await pageOfActivity(await as(email), first)).total, 0);
   }
 });
@@ -115,9 +137,15 @@ test("the pages add up to every row, once", async () => {
 
 test("units are sorted as numbers, not as text, and keep how they were written", async () => {
   const { rows } = await pageOfUnits(await as(ADMIN), first);
-  assert.deepEqual(rows.slice(0, 11).map((row) => row.label), ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11"]);
+  assert.deepEqual(
+    rows.slice(0, 11).map((row) => row.label),
+    ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11"],
+  );
   const { rows: robles } = await pageOfUnits(await as("robles@valle-real.example"), first);
-  assert.deepEqual(robles.slice(8, 11).map((row) => row.label), ["9", "10", "11"]);
+  assert.deepEqual(
+    robles.slice(8, 11).map((row) => row.label),
+    ["9", "10", "11"],
+  );
 });
 
 test("Escenario 8: el texto buscado es literal", async () => {

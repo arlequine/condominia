@@ -27,7 +27,10 @@ async function ask(role: Role, connectSite: ConnectSite, toolName = "search_rule
     .respond(new AIMessage("Listo"));
   const toolbox = await openToolbox(role, { search, connectSite, withdraw }, timeoutMs);
   try {
-    const result = await createAgentLoop({ question: "¿?", threadId: "t" }, { model, tools: toolbox.tools, site: toolbox.site, checkpointer: new MemorySaver() });
+    const result = await createAgentLoop(
+      { question: "¿?", threadId: "t" },
+      { model, tools: toolbox.tools, site: toolbox.site, checkpointer: new MemorySaver() },
+    );
     const [first, second] = model.calls.map((call) => call.messages);
     return { result, names: toolbox.tools.map(({ name }) => name), instructions: first![0]!.text, received: second!.at(-1)!.text };
   } finally {
@@ -35,7 +38,10 @@ async function ask(role: Role, connectSite: ConnectSite, toolName = "search_rule
   }
 }
 
-const siteWith = (files: Record<string, string>): ConnectSite => async () => connectSiteInspector(await makeSite(files));
+const siteWith =
+  (files: Record<string, string>): ConnectSite =>
+  async () =>
+    connectSiteInspector(await makeSite(files));
 const brokenSite: ConnectSite = async () => {
   throw new Error("cannot start");
 };

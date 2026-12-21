@@ -5,7 +5,7 @@ import { z } from "zod";
 import { areas, evidenceTools, severities } from "./schema.ts";
 
 // The catalog of the auditar-sitio skill is data the validator trusts: a broken catalog must fail
-// here, in `npm run check`, not halfway through an audit.
+// here, in `pnpm run check`, not halfway through an audit.
 const catalogPath = fileURLToPath(new URL("../../.claude/skills/auditar-sitio/reglas.json", import.meta.url));
 
 const prefixByArea = { accessibility: "A11Y", seo: "SEO", performance: "PERF" } as const;
@@ -21,7 +21,10 @@ const ruleSchema = z.strictObject({
   /** Which pages it applies to: every page, or only those meant to be indexed (not 404.html). */
   appliesTo: z.enum(["site", "all-pages", "indexable-pages"]),
   trigger: z.string().min(1),
-  wcag: z.string().regex(/^\d\.\d\.\d+ \((A|AA)\)$/).optional(),
+  wcag: z
+    .string()
+    .regex(/^\d\.\d\.\d+ \((A|AA)\)$/)
+    .optional(),
 });
 
 async function catalog() {

@@ -17,10 +17,7 @@ export async function publishAndIndex(
   return indexAfter(await publishArticle(cmd, deps), cmd, deps);
 }
 
-export async function editAndIndex(
-  cmd: EditArticleCommand,
-  deps: ChangeArticleDeps & IndexDeps & ReportError,
-): Promise<Result<RuleArticle, EditArticleError>> {
+export async function editAndIndex(cmd: EditArticleCommand, deps: ChangeArticleDeps & IndexDeps & ReportError): Promise<Result<RuleArticle, EditArticleError>> {
   return indexAfter(await editArticle(cmd, deps), cmd, deps);
 }
 

@@ -21,9 +21,7 @@ export type Effort = "low" | "medium" | "high" | "xhigh" | "max";
  * ("default" routes by refusal category).
  */
 export function createAnthropicJudge(client: Anthropic, model: string, effort: Effort = "medium"): JudgeModel {
-  const fallback = serverSideFallbackModels.has(model)
-    ? { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" as const }
-    : {};
+  const fallback = serverSideFallbackModels.has(model) ? { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" as const } : {};
   return async ({ system, user }) => {
     const response = await client.beta.messages.parse({
       model,

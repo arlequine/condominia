@@ -13,10 +13,22 @@ describe("Asistente · petición", () => {
   });
 
   test("the decisions, each one only with its id and what was decided (B-18)", () => {
-    assert.deepEqual(readRequest({ threadId: T, decisions: [{ id: "a", approve: true, version: 9 }, { id: "b", approve: false }] }), {
-      threadId: T,
-      decisions: [{ id: "a", approve: true }, { id: "b", approve: false }],
-    });
+    assert.deepEqual(
+      readRequest({
+        threadId: T,
+        decisions: [
+          { id: "a", approve: true, version: 9 },
+          { id: "b", approve: false },
+        ],
+      }),
+      {
+        threadId: T,
+        decisions: [
+          { id: "a", approve: true },
+          { id: "b", approve: false },
+        ],
+      },
+    );
   });
 
   test("decisions that cannot be read decide nothing: NOTHING_TO_DECIDE (B-18)", () => {

@@ -50,10 +50,7 @@ test("different tasks are different cells", () => {
 });
 
 test("a grader missing from a trial counts as not applicable; unknown costs are left out of the mean", () => {
-  const [cell] = aggregate([
-    trial({ costUsd: null, turns: null }),
-    trial({ trial: 2, grades: [grades("pass", "pass")[0]!], costUsd: 0.4, turns: 8 }),
-  ]);
+  const [cell] = aggregate([trial({ costUsd: null, turns: null }), trial({ trial: 2, grades: [grades("pass", "pass")[0]!], costUsd: 0.4, turns: 8 })]);
 
   expect(cell?.graders[1]).toEqual({ id: "prefijo", label: "Prefijo", pass: 1, fail: 0, na: 1 });
   expect(cell?.meanCostUsd).toBe(0.4);

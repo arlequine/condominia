@@ -82,23 +82,35 @@ describe("specs ↔ tests", () => {
 
       test("every implemented scenario has a test with its exact name", () => {
         const missing = scenarios.filter((s) => implemented.has(s.number) && !testNames.includes(s.title));
-        assert.deepEqual(missing.map((s) => s.title), []);
+        assert.deepEqual(
+          missing.map((s) => s.title),
+          [],
+        );
       });
 
       test("every scenario test names a scenario of the spec, once", () => {
         const titles = new Set(scenarios.map((s) => s.title));
-        assert.deepEqual(testNames.filter((name) => !titles.has(name)), []);
+        assert.deepEqual(
+          testNames.filter((name) => !titles.has(name)),
+          [],
+        );
         assert.equal(new Set(testNames).size, testNames.length, "hay tests de escenario repetidos");
       });
 
       test("every declared scenario exists in the spec", () => {
         const numbers = new Set(scenarios.map((s) => s.number));
-        assert.deepEqual([...implemented].filter((n) => !numbers.has(n)), []);
+        assert.deepEqual(
+          [...implemented].filter((n) => !numbers.has(n)),
+          [],
+        );
       });
 
       test("every scenario with a test is declared as implemented", () => {
         const undeclared = scenarios.filter((s) => testNames.includes(s.title) && !implemented.has(s.number));
-        assert.deepEqual(undeclared.map((s) => s.title), []);
+        assert.deepEqual(
+          undeclared.map((s) => s.title),
+          [],
+        );
       });
     });
   }

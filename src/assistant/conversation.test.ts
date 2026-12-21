@@ -17,7 +17,14 @@ import type { Reply } from "./scripted-model.ts";
 import { searchRulesTool } from "./search-rules-tool.ts";
 import { withdrawArticleTool } from "./withdraw-article-tool.ts";
 
-const horario: RuleMatch = { articleId: "article-1" as RuleArticleId, title: "Alberca", rulebook: "Interno", subdivision: "Los Robles", text: "De 8 a 20", similarity: 0.9 };
+const horario: RuleMatch = {
+  articleId: "article-1" as RuleArticleId,
+  title: "Alberca",
+  rulebook: "Interno",
+  subdivision: "Los Robles",
+  text: "De 8 a 20",
+  similarity: 0.9,
+};
 const source = { articleId: "article-1", title: "Alberca", rulebook: "Interno", subdivision: "Los Robles" };
 
 /** Ana, with no conversations yet, and a model that says what it is told. */
@@ -47,15 +54,23 @@ describe("Asistente · conversaciones", () => {
     // As after reloading the screen.
     const resumed = await latestThread(conversations);
     assert.equal(resumed.threadId, first.threadId);
-    assert.deepEqual(resumed.exchanges, [{ question: "¿Cuál es el horario de la alberca?", status: "done", answer: "De 8 a 20", sources: [source], error: null, approvals: [] }]);
+    assert.deepEqual(resumed.exchanges, [
+      { question: "¿Cuál es el horario de la alberca?", status: "done", answer: "De 8 a 20", sources: [source], error: null, approvals: [] },
+    ]);
 
     await ask("¿Y los fines de semana?", resumed.threadId);
-    assert.deepEqual(model.calls[2]!.filter((message) => message.type === "human").map((message) => message.text), ["¿Cuál es el horario de la alberca?", "¿Y los fines de semana?"]);
+    assert.deepEqual(
+      model.calls[2]!.filter((message) => message.type === "human").map((message) => message.text),
+      ["¿Cuál es el horario de la alberca?", "¿Y los fines de semana?"],
+    );
 
     const fresh = await startThread(conversations);
     assert.notEqual(fresh.threadId, first.threadId);
     await ask("¿Hay gimnasio?", fresh.threadId);
-    assert.deepEqual(model.calls[3]!.slice(1).map((message) => message.text), ["¿Hay gimnasio?"]);
+    assert.deepEqual(
+      model.calls[3]!.slice(1).map((message) => message.text),
+      ["¿Hay gimnasio?"],
+    );
     // The new one is now the latest.
     assert.equal((await latestThread(conversations)).threadId, fresh.threadId);
   });
@@ -65,7 +80,10 @@ describe("Asistente · conversaciones", () => {
     const { threadId } = await latestThread(conversations);
     for (const n of [1, 2, 3, 4, 5, 6]) await ask(`¿${n}?`, threadId);
     assert.equal(model.calls.at(-1)!.filter((message) => message.type === "human").length, 5);
-    assert.deepEqual((await latestThread(conversations)).exchanges.map(({ question, answer }) => `${question} ${answer}`), ["¿1? R1", "¿2? R2", "¿3? R3", "¿4? R4", "¿5? R5", "¿6? R6"]);
+    assert.deepEqual(
+      (await latestThread(conversations)).exchanges.map(({ question, answer }) => `${question} ${answer}`),
+      ["¿1? R1", "¿2? R2", "¿3? R3", "¿4? R4", "¿5? R5", "¿6? R6"],
+    );
   });
 
   test("a question that did not end with an answer comes back as such (B-06)", async () => {
@@ -73,7 +91,14 @@ describe("Asistente · conversaciones", () => {
     const { threadId } = await latestThread(conversations);
     await ask("¿Todo?", threadId);
     assert.deepEqual((await latestThread(conversations)).exchanges, [
-      { question: "¿Todo?", status: "error", answer: "", sources: [], error: "No pude completar la respuesta. Prueba con una pregunta más concreta", approvals: [] },
+      {
+        question: "¿Todo?",
+        status: "error",
+        answer: "",
+        sources: [],
+        error: "No pude completar la respuesta. Prueba con una pregunta más concreta",
+        approvals: [],
+      },
     ]);
   });
 
@@ -82,7 +107,14 @@ describe("Asistente · conversaciones", () => {
     const { threadId } = await latestThread(conversations);
     await ask("¿Algo?", threadId);
     assert.deepEqual((await latestThread(conversations)).exchanges, [
-      { question: "¿Algo?", status: "error", answer: "", sources: [], error: "El asistente no está disponible. Inténtalo de nuevo en unos minutos", approvals: [] },
+      {
+        question: "¿Algo?",
+        status: "error",
+        answer: "",
+        sources: [],
+        error: "El asistente no está disponible. Inténtalo de nuevo en unos minutos",
+        approvals: [],
+      },
     ]);
   });
 
@@ -90,7 +122,9 @@ describe("Asistente · conversaciones", () => {
     const readSitemap = { calls: 0 };
     const sitemap = tool(async () => (readSitemap.calls++, "<urlset/>"), { name: "read_sitemap", description: "El sitemap", schema: z.object({}) });
     // A new message each time: one reused would replace the first in the conversation, by its id.
-    const asksSitemap = () => [new AIMessageChunk({ content: "", tool_call_chunks: [{ name: "read_sitemap", args: "{}", id: "s1", index: 0, type: "tool_call_chunk" }] })];
+    const asksSitemap = () => [
+      new AIMessageChunk({ content: "", tool_call_chunks: [{ name: "read_sitemap", args: "{}", id: "s1", index: 0, type: "tool_call_chunk" }] }),
+    ];
     const model = new ScriptedModel([asksSitemap(), says("Listo"), asksSitemap(), says("No puedo")]);
     const conversations = { threads: new InMemoryThreads({}, "ana"), checkpointer: new MemorySaver() };
     const { threadId } = await latestThread(conversations);
@@ -112,7 +146,12 @@ describe("Asistente · conversaciones", () => {
   });
 
   test("Escenario 28: recargar con una aprobación pendiente", async () => {
-    const asksWithdraw = [new AIMessageChunk({ content: "", tool_call_chunks: [{ name: "withdraw_article", args: '{"articleId":"drones"}', id: "w", index: 0, type: "tool_call_chunk" }] })];
+    const asksWithdraw = [
+      new AIMessageChunk({
+        content: "",
+        tool_call_chunks: [{ name: "withdraw_article", args: '{"articleId":"drones"}', id: "w", index: 0, type: "tool_call_chunk" }],
+      }),
+    ];
     const model = new ScriptedModel([asksWithdraw, says("Retirado")]);
     const withdrawn: string[] = [];
     const withdraw = withdrawArticleTool({
@@ -127,10 +166,16 @@ describe("Asistente · conversaciones", () => {
     // As after reloading the screen.
     const [exchange] = (await latestThread(conversations)).exchanges;
     assert.equal(exchange?.status, "approval");
-    assert.deepEqual(exchange?.approvals.map(({ title, rulebook, subdivision }) => `${title} (${rulebook}, ${subdivision})`), ["Drones (Interno, Los Robles)"]);
+    assert.deepEqual(
+      exchange?.approvals.map(({ title, rulebook, subdivision }) => `${title} (${rulebook}, ${subdivision})`),
+      ["Drones (Interno, Los Robles)"],
+    );
 
     for await (const event of decideApprovals({ threadId, decisions: [{ id: exchange!.approvals[0]!.id, approve: true }] }, deps)) void event;
     assert.deepEqual(withdrawn, ["drones"]);
-    assert.deepEqual((await latestThread(conversations)).exchanges.map(({ status, answer }) => `${status} ${answer}`), ["done Retirado"]);
+    assert.deepEqual(
+      (await latestThread(conversations)).exchanges.map(({ status, answer }) => `${status} ${answer}`),
+      ["done Retirado"],
+    );
   });
 });

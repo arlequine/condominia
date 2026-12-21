@@ -31,7 +31,7 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
-      # Sin npm ci: el script solo usa módulos de Node y Node 24 ejecuta TypeScript.
+      # Sin pnpm install: el script solo usa módulos de Node y Node 24 ejecuta TypeScript.
       - name: adr-required
         run: node tools/guardrails/adr/main.ts
         env:
@@ -57,11 +57,13 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      # Antes de setup-node, que lo necesita para la caché. La versión sale de package.json.
+      - run: corepack enable pnpm
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
-          cache: npm
-      - run: npm ci
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
       - name: adr-review
         # El CLI solo llama al modelo si G3 terminó en "excepción declarada".
         run: node tools/guardrails/adr-review/main.ts > "$RUNNER_TEMP/review.md"

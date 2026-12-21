@@ -41,7 +41,10 @@ describe("splitIntoChunks", () => {
 
   test("only the part that does not fit is divided further", () => {
     const long = "palabra ".repeat(150).trim();
-    assert.deepEqual(splitIntoChunks(`Antes.\n\n${long}\n\nDespués.`).map((c) => c.slice(0, 8)), ["Antes.", "palabra ", "palabra ", "Después."]);
+    assert.deepEqual(
+      splitIntoChunks(`Antes.\n\n${long}\n\nDespués.`).map((c) => c.slice(0, 8)),
+      ["Antes.", "palabra ", "palabra ", "Después."],
+    );
   });
 
   test("characters are counted as people do, not as UTF-16 does", () => {

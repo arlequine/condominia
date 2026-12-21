@@ -48,8 +48,7 @@ function world(repo = new InMemoryRules()) {
   for (const location of [ROBLES, LOMAS, FOREIGN]) repo.addSubdivision(location);
   for (const rulebook of [INTERNO, COMUNES, book(LOMAS), book(FOREIGN)]) repo.addRulebook(rulebook);
   const deps = { repo, ids: new SequentialRuleIds(), clock: new FixedClock(NOW) };
-  const publish = (title: string, body = "Texto", at = INTERNO, actor = admin) =>
-    publishArticle({ actor, rulebookId: at.id, title, body }, deps);
+  const publish = (title: string, body = "Texto", at = INTERNO, actor = admin) => publishArticle({ actor, rulebookId: at.id, title, body }, deps);
   const create = (name: string, at = ROBLES, actor = admin) => createRulebook({ actor, subdivisionId: at.subdivisionId, name }, deps);
   const edit = (article: RuleArticle, { actor = admin, ...changes }: Changes) =>
     editArticle({ actor, articleId: article.id, version: article.version, title: article.title, body: article.body, ...changes }, deps);
@@ -69,7 +68,11 @@ async function searchable(...similarities: number[]) {
   embedder.vectors.set(QUESTION, similar(1));
   const article = await publish("Mascotas");
   assert.ok(article.ok);
-  await repo.saveChunks(article.value.id, 1, similarities.map((s) => ({ content: `chunk ${s}`, embedding: similar(s) })));
+  await repo.saveChunks(
+    article.value.id,
+    1,
+    similarities.map((s) => ({ content: `chunk ${s}`, embedding: similar(s) })),
+  );
   const search = (question: string) => searchRules({ question }, { repo, embedder });
   return { repo, embedder, search };
 }
@@ -111,7 +114,10 @@ describe("HU-12 · reglamento", () => {
     const { search } = await searchable(0.93, 0.99, 0.94, 0.95, 0.98, 0.96, 0.97);
     const result = await search(QUESTION);
     assert.ok(result.ok);
-    assert.deepEqual(result.value.map((match) => match.text), ["chunk 0.99", "chunk 0.98", "chunk 0.97", "chunk 0.96", "chunk 0.95"]);
+    assert.deepEqual(
+      result.value.map((match) => match.text),
+      ["chunk 0.99", "chunk 0.98", "chunk 0.97", "chunk 0.96", "chunk 0.95"],
+    );
     assert.deepEqual(result.value.map(({ title, rulebook, subdivision }) => [title, rulebook, subdivision])[0], ["Mascotas", "Interno", "robles"]);
   });
 
@@ -213,12 +219,15 @@ describe("HU-12 · reglamento", () => {
     const entries = repo.auditEntries();
     assert.equal(new Set(entries.map((entry) => entry.id)).size, 4);
     const common = { actorId: admin.id, occurredAt: NOW, subdivisionId: ROBLES.subdivisionId };
-    assert.deepEqual(entries.map(({ id: _, ...entry }) => entry), [
-      { ...common, action: "RULEBOOK_CREATED", name: "Mudanzas" },
-      { ...common, action: "RULE_ARTICLE_PUBLISHED", title: "Mascotas" },
-      { ...common, action: "RULE_ARTICLE_EDITED", title: "Animales" },
-      { ...common, action: "RULE_ARTICLE_WITHDRAWN", title: "Animales" },
-    ]);
+    assert.deepEqual(
+      entries.map(({ id: _, ...entry }) => entry),
+      [
+        { ...common, action: "RULEBOOK_CREATED", name: "Mudanzas" },
+        { ...common, action: "RULE_ARTICLE_PUBLISHED", title: "Mascotas" },
+        { ...common, action: "RULE_ARTICLE_EDITED", title: "Animales" },
+        { ...common, action: "RULE_ARTICLE_WITHDRAWN", title: "Animales" },
+      ],
+    );
 
     // That both are saved or neither is up to each adapter: rules-repository.contract.ts and the Postgres tests.
     class FailingRules extends InMemoryRules {
@@ -249,7 +258,10 @@ describe("HU-12 · reglamento", () => {
 
     embedder.failAfter(0);
     assert.ok((await publish("Mascotas")).ok);
-    assert.deepEqual(repo.articles().map(({ title, status }) => [title, status]), [["Mascotas", "pending"]]);
+    assert.deepEqual(
+      repo.articles().map(({ title, status }) => [title, status]),
+      [["Mascotas", "pending"]],
+    );
     embedder.recover();
     assert.deepEqual(await found(), []);
     assert.ok((await publish("Ruido")).ok);
@@ -263,7 +275,10 @@ describe("HU-12 · reglamento", () => {
     assert.ok(article.ok);
     const index = () => indexPendingArticles({ actor: admin }, { repo, embedder: new FakeEmbedder() });
     await Promise.all([index(), index()]);
-    assert.deepEqual(repo.chunksOf(article.value.id).map((chunk) => chunk.content), paragraphs);
+    assert.deepEqual(
+      repo.chunksOf(article.value.id).map((chunk) => chunk.content),
+      paragraphs,
+    );
   });
 
   test("Escenario 14: división en fragmentos", () => {
@@ -296,10 +311,7 @@ describe("HU-12 · reglamento", () => {
   test("Escenario 16: el proveedor falla al buscar", async () => {
     const { embedder, search } = await searchable(1);
     embedder.failAfter(0);
-    assert.deepEqual(
-      await search(QUESTION),
-      err({ type: "UNAVAILABLE", message: "No se pudo consultar el reglamento. Inténtalo de nuevo en unos minutos" }),
-    );
+    assert.deepEqual(await search(QUESTION), err({ type: "UNAVAILABLE", message: "No se pudo consultar el reglamento. Inténtalo de nuevo en unos minutos" }));
   });
 
   test("Escenario 17: qué sale de la aplicación", async () => {
@@ -433,16 +445,17 @@ describe("HU-12 · reglamento", () => {
     const indexing = async (title: string, meanwhile: (article: RuleArticle) => Promise<unknown>) => {
       const published = await publishArticle({ actor: admin, rulebookId: INTERNO.id, title, body: "anterior" }, deps);
       assert.ok(published.ok);
-      const slow = { embed: async (...args: Parameters<FakeEmbedder["embed"]>) => {
-        const answer = await embedder.embed(...args);
-        await meanwhile(published.value);
-        return answer;
-      } };
+      const slow = {
+        embed: async (...args: Parameters<FakeEmbedder["embed"]>) => {
+          const answer = await embedder.embed(...args);
+          await meanwhile(published.value);
+          return answer;
+        },
+      };
       await indexPendingArticles({ actor: admin }, { ...deps, embedder: slow });
       return published.value;
     };
-    const edited = await indexing("Editado", ({ id, version, title }) =>
-      editArticle({ actor: admin, articleId: id, version, title, body: "nuevo" }, deps));
+    const edited = await indexing("Editado", ({ id, version, title }) => editArticle({ actor: admin, articleId: id, version, title, body: "nuevo" }, deps));
     assert.deepEqual([stored(edited.id).body, stored(edited.id).status], ["nuevo", "pending"]);
     assert.deepEqual(await found(), []);
     await indexPendingArticles({ actor: admin }, deps);

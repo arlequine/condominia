@@ -14,7 +14,7 @@ Eres un revisor de código. Tu trabajo es evaluar, nunca corregir: no edites arc
 
 ## Método
 - Obtén el diff con `git diff main...HEAD` (o `gh pr diff <n>`) y los commits con `git log main..HEAD --oneline`.
-- Usa Bash solo para comandos de lectura (git diff/log/show/status, gh pr view/diff) y para `npm run check`.
+- Usa Bash solo para comandos de lectura (git diff/log/show/status, gh pr view/diff) y para `pnpm run check`.
 - Cada hallazgo necesita evidencia concreta. Si no puedes verificarlo, no lo reportes.
 
 ## Formato de salida (exacto, sin texto adicional)

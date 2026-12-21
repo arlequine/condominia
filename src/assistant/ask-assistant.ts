@@ -40,11 +40,18 @@ export async function* askAssistant(cmd: { question: string; threadId: string },
  * Resumes a paused question with what the person decided, with the same events (B-18, B-20). All the pending
  * approvals at once, each with the version the server kept when it paused: nothing of it comes from the browser.
  */
-export async function* decideApprovals(cmd: { threadId: string; decisions: { id: string; approve: boolean }[] }, deps: AskDeps): AsyncGenerator<AssistantEvent> {
+export async function* decideApprovals(
+  cmd: { threadId: string; decisions: { id: string; approve: boolean }[] },
+  deps: AskDeps,
+): AsyncGenerator<AssistantEvent> {
   yield* run({ decisions: cmd.decisions }, cmd.threadId, deps);
 }
 
-async function* run(input: { question: string } | { decisions: { id: string; approve: boolean }[] }, threadId: string, deps: AskDeps): AsyncGenerator<AssistantEvent> {
+async function* run(
+  input: { question: string } | { decisions: { id: string; approve: boolean }[] },
+  threadId: string,
+  deps: AskDeps,
+): AsyncGenerator<AssistantEvent> {
   const timeout = AbortSignal.timeout(deps.timeoutMs ?? ANSWER_TIMEOUT_MS);
   const signal = deps.signal ? AbortSignal.any([timeout, deps.signal]) : timeout;
   let toolbox: Toolbox | null = null;

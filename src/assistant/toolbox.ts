@@ -16,7 +16,11 @@ export interface Toolbox {
   close(): Promise<void>;
 }
 
-export async function openToolbox(role: Role, deps: { search: SearchRules; connectSite: ConnectSite; withdraw: WithdrawDeps }, siteTimeoutMs = SITE_TIMEOUT_MS): Promise<Toolbox> {
+export async function openToolbox(
+  role: Role,
+  deps: { search: SearchRules; connectSite: ConnectSite; withdraw: WithdrawDeps },
+  siteTimeoutMs = SITE_TIMEOUT_MS,
+): Promise<Toolbox> {
   const rules = searchRulesTool(deps.search);
   if (role !== "admin") return { tools: [rules], site: "none", close: async () => {} };
   // Withdrawing only pauses for its approval: it works with or without the site (B-18).

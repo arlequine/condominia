@@ -4,13 +4,7 @@ import { describe, test } from "vitest";
 import type { Actor, ResidentialId, SectionId, SubdivisionId, UnitId, UserId } from "../catalog/types.ts";
 import type { Account } from "./types.ts";
 import { inviteResident } from "./invite-resident.ts";
-import {
-  FakeActivationCodes,
-  FixedClock,
-  InMemoryAccounts,
-  RecordingSender,
-  SequentialAccountIds,
-} from "./in-memory/in-memory-accounts.ts";
+import { FakeActivationCodes, FixedClock, InMemoryAccounts, RecordingSender, SequentialAccountIds } from "./in-memory/in-memory-accounts.ts";
 
 /**
  * Fake for the concurrency scenario 38: after raceNext(), the next email lookup sees nothing,
@@ -106,6 +100,10 @@ describe("HU-02 · invitar residentes", () => {
     assert.deepEqual(second, { ok: false, error: EMAIL_TAKEN });
     assert.equal((await repo.findByEmail("ana@correo.mx"))?.id, first.value.accountId);
     assert.equal(repo.auditEntries().length, 1);
-    assert.deepEqual(sender.sent.map((d) => d.email), ["ana@correo.mx"], "the loser sends no code");
+    assert.deepEqual(
+      sender.sent.map((d) => d.email),
+      ["ana@correo.mx"],
+      "the loser sends no code",
+    );
   });
 });

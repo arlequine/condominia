@@ -44,8 +44,7 @@ const otherResidentialAdmin: Actor = {
   scopes: [{ kind: "residential", id: "residential-2" as ResidentialId }],
 };
 
-const range = (from: number, to: number): string[] =>
-  Array.from({ length: to - from + 1 }, (_, i) => String(from + i));
+const range = (from: number, to: number): string[] => Array.from({ length: to - from + 1 }, (_, i) => String(from + i));
 
 /** World from §4: the admin has scope over "Norte", where "Los Robles" is. "Sur" is out of scope. */
 async function world<R extends InMemoryCatalog = InMemoryCatalog>(repo: R = new InMemoryCatalog() as R) {
@@ -129,7 +128,10 @@ describe("HU-01 · alta de viviendas", () => {
     const lasPalmas = await subdivision("Las Palmas");
     const result = await addUnits(["14"], lasPalmas);
     assert.ok(result.ok);
-    assert.deepEqual(repo.unitsOf(lasPalmas.id).map((u) => u.label), ["14"]);
+    assert.deepEqual(
+      repo.unitsOf(lasPalmas.id).map((u) => u.label),
+      ["14"],
+    );
   });
 
   test("Escenario 8: ceros a la izquierda", async () => {
@@ -213,13 +215,19 @@ describe("HU-01 · alta de viviendas", () => {
       "La vivienda 13 está repetida en el lote",
       "Hay una vivienda sin identificador",
     ]);
-    assert.deepEqual(repo.unitsOf(losRobles.id).map((u) => u.label), ["14"]);
+    assert.deepEqual(
+      repo.unitsOf(losRobles.id).map((u) => u.label),
+      ["14"],
+    );
   });
 
   test("Escenario 16: se conserva el texto original", async () => {
     const { repo, losRobles, addUnits } = await world();
     await addUnits(["Casa 7a"]);
-    assert.deepEqual(repo.unitsOf(losRobles.id).map((u) => u.label), ["Casa 7a"]);
+    assert.deepEqual(
+      repo.unitsOf(losRobles.id).map((u) => u.label),
+      ["Casa 7a"],
+    );
     const result = await addUnits(["CASA 7A"]);
     assert.ok(!result.ok);
     assert.deepEqual(rejectedMessages(result.error), ["La vivienda CASA 7A ya existe"]);
@@ -230,9 +238,7 @@ describe("HU-01 · alta de viviendas", () => {
     const result = await addUnits(["1234567890123456789012"]);
     assert.ok(!result.ok);
     assert.deepEqual(rejectedReasons(result.error), ["TOO_LONG"]);
-    assert.deepEqual(rejectedMessages(result.error), [
-      "La vivienda 1234567890123456789012 supera los 20 caracteres",
-    ]);
+    assert.deepEqual(rejectedMessages(result.error), ["La vivienda 1234567890123456789012 supera los 20 caracteres"]);
     assert.equal(repo.unitsOf(losRobles.id).length, 0);
   });
 
@@ -275,7 +281,10 @@ describe("HU-01 · alta de viviendas", () => {
     };
     const result = await addUnits(["41"], losRobles, residentialAdmin);
     assert.ok(result.ok);
-    assert.deepEqual(repo.unitsOf(losRobles.id).map((u) => u.label), ["41"]);
+    assert.deepEqual(
+      repo.unitsOf(losRobles.id).map((u) => u.label),
+      ["41"],
+    );
   });
 
   test("Escenario 27: el alta deja rastro", async () => {
@@ -302,7 +311,10 @@ describe("HU-01 · alta de viviendas", () => {
     const auditBefore = repo.auditEntries().length;
     const result = await addUnits(["13", "14"]);
     assert.ok(!result.ok);
-    assert.deepEqual(repo.unitsOf(losRobles.id).map((u) => u.label), ["14"]);
+    assert.deepEqual(
+      repo.unitsOf(losRobles.id).map((u) => u.label),
+      ["14"],
+    );
     assert.equal(repo.auditEntries().length, auditBefore);
   });
 
@@ -319,10 +331,7 @@ describe("HU-01 · alta de viviendas", () => {
     const result = await addUnits(["0-14", "-15"]);
     assert.ok(!result.ok);
     assert.deepEqual(rejectedReasons(result.error), ["INVALID_FORMAT", "INVALID_FORMAT"]);
-    assert.deepEqual(rejectedMessages(result.error), [
-      "La vivienda 0-14 no tiene un formato válido",
-      "La vivienda -15 no tiene un formato válido",
-    ]);
+    assert.deepEqual(rejectedMessages(result.error), ["La vivienda 0-14 no tiene un formato válido", "La vivienda -15 no tiene un formato válido"]);
     assert.equal(repo.unitsOf(losRobles.id).length, 0);
   });
 
@@ -362,7 +371,10 @@ describe("HU-01 · alta de viviendas", () => {
     const { repo, losRobles, addUnits } = await world();
     const result = await addUnits(["Mz 3/Lt 12", "Peñón-2"]);
     assert.ok(result.ok);
-    assert.deepEqual(repo.unitsOf(losRobles.id).map((u) => u.label), ["Mz 3/Lt 12", "Peñón-2"]);
+    assert.deepEqual(
+      repo.unitsOf(losRobles.id).map((u) => u.label),
+      ["Mz 3/Lt 12", "Peñón-2"],
+    );
   });
 
   test("Escenario 37: la longitud se mide tras las mayúsculas", async () => {
@@ -395,7 +407,10 @@ describe("HU-01 · alta de viviendas", () => {
     const before = repo.auditEntries().length;
     const result = await addUnits(["  14-b "]);
     assert.ok(result.ok);
-    assert.deepEqual(repo.unitsOf(losRobles.id).map((u) => u.label), ["14-b"]);
+    assert.deepEqual(
+      repo.unitsOf(losRobles.id).map((u) => u.label),
+      ["14-b"],
+    );
     const entry = repo.auditEntries().slice(before)[0];
     assert.ok(entry?.action === "UNIT_BATCH_CREATED");
     assert.deepEqual(entry.labels, ["14-b"]);
@@ -405,7 +420,10 @@ describe("HU-01 · alta de viviendas", () => {
     const { repo, losRobles, addUnits } = await world();
     const result = await addUnits(["ß".repeat(10)]);
     assert.ok(result.ok);
-    assert.deepEqual(repo.unitsOf(losRobles.id).map((u) => u.label), ["ßßßßßßßßßß"]);
+    assert.deepEqual(
+      repo.unitsOf(losRobles.id).map((u) => u.label),
+      ["ßßßßßßßßßß"],
+    );
   });
   test("Escenario 49: administración de otra residencial", async () => {
     const { repo, losRobles, addUnits } = await world();
@@ -420,7 +438,10 @@ describe("HU-01 · alta de viviendas", () => {
     const subdivisionAdmin: Actor = { ...admin, scopes: [{ kind: "subdivision", id: losRobles.id }] };
     const result = await addUnits(["41"], losRobles, subdivisionAdmin);
     assert.ok(result.ok);
-    assert.deepEqual(repo.unitsOf(losRobles.id).map((u) => u.label), ["41"]);
+    assert.deepEqual(
+      repo.unitsOf(losRobles.id).map((u) => u.label),
+      ["41"],
+    );
   });
 
   test("Escenario 52: el ámbito de privada no cubre otra privada", async () => {
@@ -448,7 +469,10 @@ describe("HU-01 · alta de viviendas", () => {
     assert.equal(result.value.subdivisionId, losRobles.id);
     assert.deepEqual(
       result.value.units.map((u) => [u.label, u.normalizedLabel]),
-      [["1", "1"], ["2-b", "2-B"]],
+      [
+        ["1", "1"],
+        ["2-b", "2-B"],
+      ],
     );
     assert.deepEqual(result.value.units, repo.unitsOf(losRobles.id));
   });

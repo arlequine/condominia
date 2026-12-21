@@ -21,11 +21,12 @@ Control de accesos para privadas residenciales: el residente autoriza visitas co
 Requiere Node 24 o superior.
 
 ```bash
-npm install
-npm run check      # tsc, tests, cobertura y specs ↔ tests
-npm run test:e2e   # Playwright; necesita `npx supabase start` y reinicia la base local
-npm run storybook  # catálogo de componentes
-npm run mutation   # Stryker: ¿los tests comprueban algo? (corte: 85 %)
+corepack enable pnpm   # una vez: la versión sale de package.json
+pnpm install
+pnpm run check      # tsc, lint, formato, tests, cobertura y specs ↔ tests
+pnpm run test:e2e   # Playwright; necesita `pnpm exec supabase start` y reinicia la base local
+pnpm run storybook  # catálogo de componentes
+pnpm run mutation   # Stryker: ¿los tests comprueban algo? (corte: 85 %)
 ```
 
 Los guardarraíles del harness de Claude Code están en `.claude/hooks/` (ver [ADR-0004](docs/adr/0004-guardarrailes-tdd.md)). Sus pruebas: `bash .claude/hooks/test-*.sh`.

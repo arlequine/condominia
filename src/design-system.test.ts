@@ -64,7 +64,10 @@ describe("the code follows the design system", () => {
 
   test("every component of the catalog is in some story", () => {
     const code = stories.map((file) => readFileSync(file, "utf8")).join("\n");
-    assert.deepEqual(components.map((file) => basename(file)).filter((name) => !code.includes(`/${name}"`)), []);
+    assert.deepEqual(
+      components.map((file) => basename(file)).filter((name) => !code.includes(`/${name}"`)),
+      [],
+    );
   });
 });
 

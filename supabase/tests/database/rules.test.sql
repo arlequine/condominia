@@ -1,4 +1,4 @@
--- HU-12 · What the database guarantees about the rules of each subdivision. Run with: npm run test:db
+-- HU-12 · What the database guarantees about the rules of each subdivision. Run with: pnpm run test:db
 begin;
 create extension if not exists pgtap with schema extensions;
 select plan(68);

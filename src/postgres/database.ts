@@ -42,9 +42,7 @@ export function asUser(transact: Transact, userId: UserId): Transact {
   return (work) =>
     transact(async (db) => {
       // `true`: only until the transaction ends, so the next user of the connection does not inherit it.
-      await db.query("select set_config('request.jwt.claims', $1, true), set_config('role', 'condominia_app', true)", [
-        JSON.stringify({ sub: userId }),
-      ]);
+      await db.query("select set_config('request.jwt.claims', $1, true), set_config('role', 'condominia_app', true)", [JSON.stringify({ sub: userId })]);
       return work(db);
     });
 }

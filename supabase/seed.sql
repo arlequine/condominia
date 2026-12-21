@@ -1,4 +1,4 @@
--- Made-up data for local development. `npx supabase db reset` loads it after the migrations.
+-- Made-up data for local development. `pnpm exec supabase db reset` loads it after the migrations.
 -- Never for production: every user has the same password, "condominia".
 -- Checked by src/postgres/seed.integration.test.ts. Who is who: docs/datos-de-prueba.md.
 

@@ -26,10 +26,17 @@ async function managedPending(actor: Actor, { repo }: IndexDeps): Promise<RuleAr
 
 async function index({ id, version, title, body }: RuleArticle, { repo, embedder }: IndexDeps): Promise<boolean> {
   const contents = splitIntoChunks(body);
-  const embeddings = await embedder.embed(contents.map((content) => embeddingText(title, content)), "document");
+  const embeddings = await embedder.embed(
+    contents.map((content) => embeddingText(title, content)),
+    "document",
+  );
   if (!embeddings.ok) return false;
   // The article may have changed while the provider answered: the version tells (R-05).
-  await repo.saveChunks(id, version, contents.map((content, i) => ({ content, embedding: embeddings.value[i]! })));
+  await repo.saveChunks(
+    id,
+    version,
+    contents.map((content, i) => ({ content, embedding: embeddings.value[i]! })),
+  );
   return true;
 }
 

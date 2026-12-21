@@ -62,20 +62,12 @@ export class InMemoryCatalog implements SubdivisionRepository, UnitRepository {
 
   async findExistingNormalizedLabels(id: SubdivisionId, normalized: string[]): Promise<Set<string>> {
     const wanted = new Set(normalized);
-    return new Set(
-      this.units
-        .filter((unit) => unit.subdivisionId === id && wanted.has(unit.normalizedLabel))
-        .map((unit) => unit.normalizedLabel),
-    );
+    return new Set(this.units.filter((unit) => unit.subdivisionId === id && wanted.has(unit.normalizedLabel)).map((unit) => unit.normalizedLabel));
   }
 
   async saveBatch(units: Unit[], audit: AuditEntry): Promise<Result<void, { conflicts: string[] }>> {
     const conflicts = units
-      .filter((unit) =>
-        this.units.some(
-          (stored) => stored.subdivisionId === unit.subdivisionId && stored.normalizedLabel === unit.normalizedLabel,
-        ),
-      )
+      .filter((unit) => this.units.some((stored) => stored.subdivisionId === unit.subdivisionId && stored.normalizedLabel === unit.normalizedLabel))
       .map((unit) => unit.normalizedLabel);
     if (conflicts.length > 0) return err({ conflicts });
     this.units.push(...units);
@@ -98,9 +90,7 @@ export class InMemoryCatalog implements SubdivisionRepository, UnitRepository {
   }
 
   private findSubdivisionByName(sectionId: SectionId, normalizedName: string): Subdivision | undefined {
-    return [...this.subdivisions.values()].find(
-      (s) => s.sectionId === sectionId && s.normalizedName === normalizedName,
-    );
+    return [...this.subdivisions.values()].find((s) => s.sectionId === sectionId && s.normalizedName === normalizedName);
   }
 }
 

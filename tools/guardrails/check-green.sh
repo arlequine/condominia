@@ -9,12 +9,12 @@
 #   --require-check (modo CI): un repo sin script `check`, o un `check` que no
 #           informa de ningún test, es rojo. Sin la opción (modo hook), un repo
 #           sin `check` no se verifica: el hook corre en repos que no son este.
-#   env:    CHECK_GREEN_TAIL  líneas de `npm run check` que se muestran al fallar (25)
+#   env:    CHECK_GREEN_TAIL  líneas de `pnpm run check` que se muestran al fallar (25)
 #
 # Comprueba, en este orden:
 #   1. Tests apagados por texto (.skip, .only, .todo, .skipIf, .runIf, .fails)
 #      en *.test.ts y *.contract.ts, incluidos los archivos sin seguimiento.
-#   2. `npm run check` (tsc, tests y umbrales de cobertura).
+#   2. `pnpm run check` (tsc, lint, formato, tests y umbrales de cobertura).
 #   3. Tests saltados o pendientes según Vitest, se hayan apagado como se hayan
 #      apagado (ctx.skip(), {skip: true}…): lo que el texto no ve.
 #   4. Evidencia: el resumen de Vitest. Con --require-check, sin resumen no hay verde.
@@ -50,9 +50,10 @@ if [[ -n "$apagados" ]]; then
 fi
 
 # 2. La suite completa, con los mismos umbrales que se exigen a mano.
-if ! salida=$(cd "$repo" && npm run check --silent 2>&1); then
+# Sin instalar nada: en el pre-commit, node_modules es un enlace al del repo real.
+if ! salida=$(cd "$repo" && pnpm_config_verify_deps_before_run=false pnpm --silent run check 2>&1); then
   {
-    echo "\`npm run check\` falla. Solo se integra en verde."
+    echo "\`pnpm run check\` falla. Solo se integra en verde."
     echo "--- últimas líneas ---"
     tail -n "${CHECK_GREEN_TAIL:-25}" <<<"$salida"
   } >&2
@@ -77,7 +78,7 @@ fi
 resumen=$(grep -E '^[[:space:]]*(Test Files|Tests)[[:space:]]' <<<"$salida")
 if [[ -z "$resumen" ]] && ((exigir_check)); then
   {
-    echo "\`npm run check\` pasó pero Vitest no informó de ningún test: un verde sin tests no demuestra nada."
+    echo "\`pnpm run check\` pasó pero Vitest no informó de ningún test: un verde sin tests no demuestra nada."
     echo "--- últimas líneas ---"
     tail -n "${CHECK_GREEN_TAIL:-25}" <<<"$salida"
   } >&2

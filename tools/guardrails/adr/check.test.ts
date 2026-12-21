@@ -35,9 +35,7 @@ describe("dependencyChanges", () => {
   });
 
   test("a missing base (new package.json) counts every package as added", () => {
-    expect(dependencyChanges(undefined, { dependencies: { zod: "^4.0.0" } })).toEqual([
-      { name: "zod", kind: "added", section: "dependencies" },
-    ]);
+    expect(dependencyChanges(undefined, { dependencies: { zod: "^4.0.0" } })).toEqual([{ name: "zod", kind: "added", section: "dependencies" }]);
   });
 
   test("fields that are not objects are treated as empty", () => {
@@ -45,9 +43,7 @@ describe("dependencyChanges", () => {
   });
 
   test("a package.json that is not an object is treated as empty", () => {
-    expect(dependencyChanges(null, { dependencies: { zod: "1" } })).toEqual([
-      { name: "zod", kind: "added", section: "dependencies" },
-    ]);
+    expect(dependencyChanges(null, { dependencies: { zod: "1" } })).toEqual([{ name: "zod", kind: "added", section: "dependencies" }]);
   });
 
   test("changes are sorted by section and name, so the output is stable", () => {
@@ -62,9 +58,7 @@ describe("dependencyChanges", () => {
 
 describe("exemptionReason", () => {
   test("reads the reason after 'Sin ADR:' at the start of a line", () => {
-    expect(exemptionReason("## Qué cambia\nAlgo.\n\nSin ADR: dependencia de desarrollo para un spike\n")).toBe(
-      "dependencia de desarrollo para un spike",
-    );
+    expect(exemptionReason("## Qué cambia\nAlgo.\n\nSin ADR: dependencia de desarrollo para un spike\n")).toBe("dependencia de desarrollo para un spike");
   });
 
   test("is case-insensitive and trims the reason", () => {

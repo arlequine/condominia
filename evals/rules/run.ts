@@ -17,16 +17,20 @@ async function embed(texts: string[], kind: "document" | "query"): Promise<numbe
 
 // The same texts the application sends, in a single call.
 const chunks = Object.entries(articles).flatMap(([title, body]) => splitIntoChunks(body).map((content) => ({ title, text: embeddingText(title, content) })));
-const chunkVectors = await embed(chunks.map((chunk) => chunk.text), "document");
-const questionVectors = await embed(cases.map((c) => c.question), "query");
+const chunkVectors = await embed(
+  chunks.map((chunk) => chunk.text),
+  "document",
+);
+const questionVectors = await embed(
+  cases.map((c) => c.question),
+  "query",
+);
 
 // Voyage's vectors have length 1: their dot product is the cosine similarity.
 const dot = (a: number[], b: number[]) => a.reduce((sum, x, i) => sum + x * b[i]!, 0);
 const outcomes = cases.map((c, q) => ({
   ...c,
-  ranked: chunks
-    .map(({ title }, i) => ({ title, similarity: dot(questionVectors[q]!, chunkVectors[i]!) }))
-    .sort((a, b) => b.similarity - a.similarity),
+  ranked: chunks.map(({ title }, i) => ({ title, similarity: dot(questionVectors[q]!, chunkVectors[i]!) })).sort((a, b) => b.similarity - a.similarity),
 }));
 const of = (set: string) => outcomes.filter((o) => o.set === set);
 const minimum = chooseMinimum(of("tuning"));

@@ -2,9 +2,7 @@ import { expect, test } from "vitest";
 import { adjudicated, bar, cases, holdout, holdoutLabeling, labeling } from "./cases.ts";
 
 test("the calibration set keeps the person's blind labels exactly as given", () => {
-  expect(cases.map(({ id, human }) => `${id}${human === "accepted" ? "A" : "R"}`).join(" ")).toBe(
-    "1A 2A 3A 4R 5R 6A 7R 8A 9A 10R 11A 12R",
-  );
+  expect(cases.map(({ id, human }) => `${id}${human === "accepted" ? "A" : "R"}`).join(" ")).toBe("1A 2A 3A 4R 5R 6A 7R 8A 9A 10R 11A 12R");
   expect(labeling).toEqual({ by: "estudiante", date: "2026-12-04", blind: true });
 });
 

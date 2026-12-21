@@ -45,9 +45,7 @@ export async function run(args: string[], env: Record<string, string | undefined
   if (reportText === undefined) return misconfigured(`No se pudo leer ${reportPath}.`);
   const report = parseJson(reportText);
   const errors =
-    report === invalidJson
-      ? ["El archivo no es JSON válido."]
-      : await validateReport(report, { siteRoot, rules: catalog.data satisfies RuleCatalog });
+    report === invalidJson ? ["El archivo no es JSON válido."] : await validateReport(report, { siteRoot, rules: catalog.data satisfies RuleCatalog });
 
   if (errors.length === 0) return { code: 0, stdout: `Reporte válido: ${reportPath}\n`, stderr: "" };
   return {

@@ -49,10 +49,11 @@ export async function seededDatabase(): Promise<{ client: Client; transact: Tran
 
 export async function insertSection(db: Queryable, sectionId: SectionId, residentialId: ResidentialId): Promise<void> {
   await db.query("insert into public.residentials (id, name) values ($1, 'Residencial') on conflict do nothing", [residentialId]);
-  await db.query(
-    "insert into public.sections (id, residential_id, name, normalized_name) values ($1, $2, $3, $3) on conflict do nothing",
-    [sectionId, residentialId, `SECTION ${randomUUID()}`],
-  );
+  await db.query("insert into public.sections (id, residential_id, name, normalized_name) values ($1, $2, $3, $3) on conflict do nothing", [
+    sectionId,
+    residentialId,
+    `SECTION ${randomUUID()}`,
+  ]);
 }
 
 /** Makes the user an admin of the residential. */

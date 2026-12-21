@@ -32,7 +32,10 @@ describe("docs/stack.md is up to date", () => {
   test("its links lead to files that exist", () => {
     const links = linksIn(stack);
     assert.ok(links.length > 0);
-    assert.deepEqual(links.filter((link) => !existsSync(join(ROOT, "docs", link))), []);
+    assert.deepEqual(
+      links.filter((link) => !existsSync(join(ROOT, "docs", link))),
+      [],
+    );
   });
 });
 

@@ -2,15 +2,22 @@
 // Questions avoid the words of the article on purpose: finding the same words needs no embeddings.
 
 export const articles: Record<string, string> = {
-  "Ruido": "Se prohíbe la música alta y cualquier sonido que moleste a los vecinos después de las 23:00 de domingo a jueves, y después de la 1:00 los viernes y sábados.",
-  "Mascotas": "Cada vivienda puede tener como máximo dos animales de compañía. En las áreas comunes siempre van con correa, y su dueño recoge sus desechos.",
-  "Mudanzas": "Las mudanzas se hacen de lunes a sábado, de 8:00 a 18:00. Se avisa a la administración con 48 horas de anticipación para autorizar la entrada del camión.",
-  "Estacionamiento": "Cada vivienda dispone de dos cajones. Queda prohibido dejar vehículos en las calles internas, frente a otras cocheras o en los lugares de visitas por más de 24 horas.",
-  "Basura": "El camión recolector pasa los martes y viernes a las 7:00. Las bolsas se sacan cerradas, no antes de las 20:00 del día previo, y separando orgánico de inorgánico.",
-  "Obras y remodelaciones": "Toda construcción necesita permiso por escrito de la mesa directiva. Los albañiles trabajan de lunes a viernes, de 8:00 a 17:00, y el escombro se retira cada semana.",
-  "Fachadas": "Las casas conservan los colores aprobados: blanco, arena y terracota. No se permite cambiar ventanas, portones ni tejas visibles desde la calle sin autorización.",
-  "Velocidad": "El límite dentro de la privada es de 20 km/h. Los peatones y ciclistas tienen siempre preferencia.",
-  "Arrendamiento": "El propietario que alquile su vivienda registra al inquilino ante la administración. Se prohíben las rentas por menos de seis meses, incluidas las de plataformas de hospedaje.",
+  Ruido:
+    "Se prohíbe la música alta y cualquier sonido que moleste a los vecinos después de las 23:00 de domingo a jueves, y después de la 1:00 los viernes y sábados.",
+  Mascotas: "Cada vivienda puede tener como máximo dos animales de compañía. En las áreas comunes siempre van con correa, y su dueño recoge sus desechos.",
+  Mudanzas:
+    "Las mudanzas se hacen de lunes a sábado, de 8:00 a 18:00. Se avisa a la administración con 48 horas de anticipación para autorizar la entrada del camión.",
+  Estacionamiento:
+    "Cada vivienda dispone de dos cajones. Queda prohibido dejar vehículos en las calles internas, frente a otras cocheras o en los lugares de visitas por más de 24 horas.",
+  Basura:
+    "El camión recolector pasa los martes y viernes a las 7:00. Las bolsas se sacan cerradas, no antes de las 20:00 del día previo, y separando orgánico de inorgánico.",
+  "Obras y remodelaciones":
+    "Toda construcción necesita permiso por escrito de la mesa directiva. Los albañiles trabajan de lunes a viernes, de 8:00 a 17:00, y el escombro se retira cada semana.",
+  Fachadas:
+    "Las casas conservan los colores aprobados: blanco, arena y terracota. No se permite cambiar ventanas, portones ni tejas visibles desde la calle sin autorización.",
+  Velocidad: "El límite dentro de la privada es de 20 km/h. Los peatones y ciclistas tienen siempre preferencia.",
+  Arrendamiento:
+    "El propietario que alquile su vivienda registra al inquilino ante la administración. Se prohíben las rentas por menos de seis meses, incluidas las de plataformas de hospedaje.",
   "Áreas comunes":
     "La alberca abre de martes a domingo, de 7:00 a 21:00. Los lunes permanece cerrada por limpieza. Los menores de 12 años entran siempre acompañados por un adulto. Es obligatorio ducharse antes de entrar y usar traje de baño. No se permiten envases de vidrio, alimentos ni bebidas alcohólicas a menos de tres metros del agua. No hay salvavidas: cada persona es responsable de su seguridad y la de sus invitados.\n\n" +
     "El salón de eventos se reserva con una semana de anticipación y un depósito de $2,000, que se devuelve si se entrega limpio y sin daños. El aforo máximo es de 60 personas y el evento termina a la medianoche. Quien reserva responde por lo que hagan sus invitados. Cada vivienda puede reservarlo como máximo una vez al mes, y solo si está al corriente de sus obligaciones con la privada.\n\n" +

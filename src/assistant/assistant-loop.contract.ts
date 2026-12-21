@@ -64,7 +64,10 @@ export function describeAssistantLoopContract(name: string, loop: AssistantLoop)
   }
 
   /** The replies of a question that searches in every turn but the last. */
-  const searchesThenAnswers = (searches: number, answer: string) => [...Array.from({ length: searches }, (_, i) => looksFor(`${answer} ${i}`)), new AIMessage(answer)];
+  const searchesThenAnswers = (searches: number, answer: string) => [
+    ...Array.from({ length: searches }, (_, i) => looksFor(`${answer} ${i}`)),
+    new AIMessage(answer),
+  ];
 
   describe(name, () => {
     test("Escenario 1: buscar y responder", async () => {
@@ -76,7 +79,10 @@ export function describeAssistantLoopContract(name: string, loop: AssistantLoop)
       assert.equal(model.callCount, 3);
 
       const [first, , third] = model.calls.map((call) => call.messages);
-      assert.deepEqual(first?.map((message) => message.type), ["system", "human"]);
+      assert.deepEqual(
+        first?.map((message) => message.type),
+        ["system", "human"],
+      );
       assert.equal(first?.[1]?.text, QUESTION);
       const [noise, pool] = toolResults(third);
       assert.match(noise!.text, /Texto de ruido/);
@@ -97,7 +103,10 @@ export function describeAssistantLoopContract(name: string, loop: AssistantLoop)
       assert.deepEqual(searched, ["ruido", "alberca"]);
       assert.equal(model.callCount, 2);
       const results = toolResults(model.calls[1]?.messages);
-      assert.deepEqual(results.map((message) => message.tool_call_id), ["call-0", "call-1"]);
+      assert.deepEqual(
+        results.map((message) => message.tool_call_id),
+        ["call-0", "call-1"],
+      );
       assert.match(results[0]!.text, /Texto de ruido/);
       assert.match(results[1]!.text, /Texto de alberca/);
     });
@@ -175,9 +184,18 @@ export function describeAssistantLoopContract(name: string, loop: AssistantLoop)
       assert.deepEqual(await ask("¿6?"), err({ type: "NO_ANSWER", message: messages.noAnswer() }));
       const [first, last] = [model.calls[before.calls]!.messages, model.calls.at(-1)!.messages];
       // Never anything of the first question: neither it, nor its search, nor its answer.
-      assert.deepEqual(first.filter((message) => message.type === "human").map((message) => message.text), ["¿2?", "¿3?", "¿4?", "¿5?", "¿6?"]);
-      assert.equal(first.some((message) => /P1/.test(message.text)), false);
-      assert.deepEqual(first.slice(1).map((message) => message.type), ["human", "ai", "human", "ai", "human", "ai", "human", "ai", "human"]);
+      assert.deepEqual(
+        first.filter((message) => message.type === "human").map((message) => message.text),
+        ["¿2?", "¿3?", "¿4?", "¿5?", "¿6?"],
+      );
+      assert.equal(
+        first.some((message) => /P1/.test(message.text)),
+        false,
+      );
+      assert.deepEqual(
+        first.slice(1).map((message) => message.type),
+        ["human", "ai", "human", "ai", "human", "ai", "human", "ai", "human"],
+      );
       // The sixth keeps all its own turns, and still only five of them (B-06).
       assert.equal(last.filter((message) => message.type === "tool").length, 4);
       assert.equal(model.callCount - before.calls, 5);
@@ -190,7 +208,10 @@ export function describeAssistantLoopContract(name: string, loop: AssistantLoop)
       let failing = true;
       const cases: [string, ReturnType<typeof world>][] = [
         ["after NO_ANSWER", world([...Array.from({ length: 5 }, () => looksFor("ruido")), new AIMessage("Sí")])],
-        ["after UNAVAILABLE", world([looksFor("ruido"), new AIMessage("Sí")], async ({ question }) => (failing ? ((failing = false), err(unavailable)) : ok([match(question)])))],
+        [
+          "after UNAVAILABLE",
+          world([looksFor("ruido"), new AIMessage("Sí")], async ({ question }) => (failing ? ((failing = false), err(unavailable)) : ok([match(question)]))),
+        ],
       ];
       for (const [label, { model, ask }] of cases) {
         assert.equal((await ask("¿Primera?")).ok, false, label);
@@ -206,7 +227,10 @@ export function describeAssistantLoopContract(name: string, loop: AssistantLoop)
     });
 
     test("a tool call that cannot be read is not an answer (B-06)", async () => {
-      const garbled = new AIMessage({ content: "Voy a revisar", invalid_tool_calls: [{ name: "search_rules", args: "{", id: "x", type: "invalid_tool_call" }] });
+      const garbled = new AIMessage({
+        content: "Voy a revisar",
+        invalid_tool_calls: [{ name: "search_rules", args: "{", id: "x", type: "invalid_tool_call" }],
+      });
       assert.deepEqual(await world([garbled]).ask(), err({ type: "NO_ANSWER", message: messages.noAnswer() }));
     });
 

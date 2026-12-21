@@ -2,14 +2,7 @@
 import { canManageSubdivision } from "./authorization.ts";
 import { MAX_BATCH_SIZE, MAX_LABEL_LENGTH } from "./limits.ts";
 import { messages } from "./messages.ts";
-import {
-  displayText,
-  hasOnlyAllowedCharacters,
-  normalizeLabel,
-  startsWithLetterOrDigit,
-  textLength,
-  visibleText,
-} from "./normalize.ts";
+import { displayText, hasOnlyAllowedCharacters, normalizeLabel, startsWithLetterOrDigit, textLength, visibleText } from "./normalize.ts";
 import type { UnitDeps } from "./ports.ts";
 import { err, ok } from "./types.ts";
 import type { Actor, LabelPair, Result, SubdivisionId, Unit } from "./types.ts";
@@ -25,13 +18,7 @@ export interface UnitBatchCreated {
   units: Unit[];
 }
 
-export type RejectionReason =
-  | "EMPTY"
-  | "INVALID_CHARACTERS"
-  | "INVALID_FORMAT"
-  | "TOO_LONG"
-  | "DUPLICATE_IN_BATCH"
-  | "ALREADY_EXISTS";
+export type RejectionReason = "EMPTY" | "INVALID_CHARACTERS" | "INVALID_FORMAT" | "TOO_LONG" | "DUPLICATE_IN_BATCH" | "ALREADY_EXISTS";
 
 export interface UnitProblem {
   reason: RejectionReason;
@@ -47,10 +34,7 @@ export type CreateUnitBatchError =
   | { type: "BATCH_REJECTED"; problems: UnitProblem[] };
 
 /** Per-label checks (R-04, R-05, R-06, R-09). Pure. Returns shown and normalized forms. At most one problem per label, in batch order. */
-export function validateBatch(
-  labels: string[],
-  existing: Set<string>,
-): Result<LabelPair[], CreateUnitBatchError> {
+export function validateBatch(labels: string[], existing: Set<string>): Result<LabelPair[], CreateUnitBatchError> {
   const problems: UnitProblem[] = [];
   const pairs: LabelPair[] = [];
   const seen = new Set<string>();
@@ -70,12 +54,7 @@ export function validateBatch(
   return problems.length > 0 ? err({ type: "BATCH_REJECTED", problems }) : ok(pairs);
 }
 
-function findProblem(
-  label: string,
-  normalized: string,
-  seen: Set<string>,
-  existing: Set<string>,
-): UnitProblem | null {
+function findProblem(label: string, normalized: string, seen: Set<string>, existing: Set<string>): UnitProblem | null {
   if (normalized === "") {
     return { reason: "EMPTY", label, message: messages.emptyLabel() };
   }
@@ -98,10 +77,7 @@ function findProblem(
   return null;
 }
 
-export async function createUnitBatch(
-  cmd: CreateUnitBatchCommand,
-  deps: UnitDeps,
-): Promise<Result<UnitBatchCreated, CreateUnitBatchError>> {
+export async function createUnitBatch(cmd: CreateUnitBatchCommand, deps: UnitDeps): Promise<Result<UnitBatchCreated, CreateUnitBatchError>> {
   // 1. Role (R-14), no lookups.
   if (cmd.actor.role !== "admin") {
     return err({ type: "FORBIDDEN", message: messages.forbidden() });

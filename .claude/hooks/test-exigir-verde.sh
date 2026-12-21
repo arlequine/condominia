@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Prueba de regresión de exigir-verde.sh.
-# Crea repos temporales con un `npm run check` falso (pasa o falla a voluntad)
+# Crea repos temporales con un `pnpm run check` falso (pasa o falla a voluntad)
 # y pasa cada comando por el hook, comparando la decisión con la esperada.
 #
 #   uso: bash .claude/hooks/test-exigir-verde.sh

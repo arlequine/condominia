@@ -29,9 +29,7 @@ export class PostgresThreads implements Threads {
   async start(): Promise<string> {
     // The owner comes from the session, never from an argument.
     return this.transact(async (db) => {
-      const { rows } = await db.query<{ id: string }>(
-        "insert into public.assistant_threads (owner_id) values (private.user_id()) returning id",
-      );
+      const { rows } = await db.query<{ id: string }>("insert into public.assistant_threads (owner_id) values (private.user_id()) returning id");
       return rows[0]!.id;
     });
   }

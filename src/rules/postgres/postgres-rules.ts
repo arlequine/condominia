@@ -71,20 +71,26 @@ export class PostgresRules implements RulebookRepository, RuleArticleRepository,
   async save(article: RuleArticle, audit: RuleAuditEntry): Promise<Result<void, { conflict: true }>> {
     // No version or status: every article starts pending at version 1, and the app role cannot choose others.
     return this.saveUnlessRepeated(TITLE_KEY, audit, (db) =>
-      db.query(
-        "insert into public.rule_articles (id, rulebook_id, subdivision_id, title, normalized_title, body) values ($1, $2, $3, $4, $5, $6)",
-        [article.id, article.rulebookId, article.subdivisionId, article.title, article.normalizedTitle, article.body],
-      ),
+      db.query("insert into public.rule_articles (id, rulebook_id, subdivision_id, title, normalized_title, body) values ($1, $2, $3, $4, $5, $6)", [
+        article.id,
+        article.rulebookId,
+        article.subdivisionId,
+        article.title,
+        article.normalizedTitle,
+        article.body,
+      ]),
     );
   }
 
   async saveEdit(article: RuleArticle, audit: RuleAuditEntry): Promise<Result<void, { conflict: "version" | "title" }>> {
     try {
-      return await this.change(article.id, article.version - 1, audit, "title = $3, normalized_title = $4, body = $5, version = version + 1, status = 'pending'", [
-        article.title,
-        article.normalizedTitle,
-        article.body,
-      ]);
+      return await this.change(
+        article.id,
+        article.version - 1,
+        audit,
+        "title = $3, normalized_title = $4, body = $5, version = version + 1, status = 'pending'",
+        [article.title, article.normalizedTitle, article.body],
+      );
     } catch (error) {
       if (violatesUnique(error, TITLE_KEY)) return err({ conflict: "title" });
       throw error;
@@ -96,17 +102,15 @@ export class PostgresRules implements RulebookRepository, RuleArticleRepository,
   }
 
   /** The change, the chunks that no longer say what the article says, and the audit entry: all or nothing (R-03, R-16). */
-  private change(
-    id: RuleArticleId,
-    version: number,
-    audit: RuleAuditEntry,
-    set: string,
-    values: string[],
-  ): Promise<Result<void, { conflict: "version" }>> {
+  private change(id: RuleArticleId, version: number, audit: RuleAuditEntry, set: string, values: string[]): Promise<Result<void, { conflict: "version" }>> {
     return this.transact(async (db) => {
       // First of all, because it locks the row: if it is being indexed, either its chunks are already there to be
       // deleted below, or they will find another version and be discarded (R-05).
-      const { rowCount } = await db.query(`update public.rule_articles set ${set} where id = $1 and version = $2 and status <> 'withdrawn'`, [id, version, ...values]);
+      const { rowCount } = await db.query(`update public.rule_articles set ${set} where id = $1 and version = $2 and status <> 'withdrawn'`, [
+        id,
+        version,
+        ...values,
+      ]);
       if (rowCount === 0) return err({ conflict: "version" });
       await db.query("delete from public.rule_chunks where article_id = $1", [id]);
       await insertAudit(db, audit);

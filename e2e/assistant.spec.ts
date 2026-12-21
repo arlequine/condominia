@@ -66,7 +66,13 @@ test("Escenarios 22 y 27: la pantalla pregunta por cada retiro y envía las deci
   await page.route("/api/assistant", async (route) => {
     const body = route.request().postDataJSON() as Record<string, unknown>;
     sent.push(body);
-    const events = "decisions" in body ? [{ type: "text", text: "Retiré Drones" }, { type: "done", sources: [] }] : [{ type: "approval", approvals: [approval("1", "Drones"), approval("2", "Ruido")] }];
+    const events =
+      "decisions" in body
+        ? [
+            { type: "text", text: "Retiré Drones" },
+            { type: "done", sources: [] },
+          ]
+        : [{ type: "approval", approvals: [approval("1", "Drones"), approval("2", "Ruido")] }];
     await route.fulfill({ contentType: "application/x-ndjson", body: events.map((event) => `${JSON.stringify(event)}\n`).join("") });
   });
   await page.goto("/assistant");
@@ -82,7 +88,13 @@ test("Escenarios 22 y 27: la pantalla pregunta por cada retiro y envía las deci
   expect(sent).toHaveLength(1);
   await page.getByRole("button", { name: "Rechazar" }).click();
   await expect(page.getByText("Retiré Drones")).toBeVisible();
-  expect(sent[1]).toEqual({ threadId: (sent[0] as { threadId: string }).threadId, decisions: [{ id: "1", approve: true }, { id: "2", approve: false }] });
+  expect(sent[1]).toEqual({
+    threadId: (sent[0] as { threadId: string }).threadId,
+    decisions: [
+      { id: "1", approve: true },
+      { id: "2", approve: false },
+    ],
+  });
   await expect(page.getByRole("button", { name: "Aprobar" })).toHaveCount(0);
 });
 
@@ -90,7 +102,13 @@ test("Escenario 24: preguntar con un retiro pendiente lo rechaza en la pantalla"
   const page = await as("admin@valle-real.example");
   await page.route("/api/assistant", async (route) => {
     const body = route.request().postDataJSON() as { question: string };
-    const events = body.question === "Retira drones" ? [{ type: "approval", approvals: [{ id: "1", articleId: "a", title: "Drones", rulebook: "Interno", subdivision: "Los Robles" }] }] : [{ type: "text", text: "No lo retiré" }, { type: "done", sources: [] }];
+    const events =
+      body.question === "Retira drones"
+        ? [{ type: "approval", approvals: [{ id: "1", articleId: "a", title: "Drones", rulebook: "Interno", subdivision: "Los Robles" }] }]
+        : [
+            { type: "text", text: "No lo retiré" },
+            { type: "done", sources: [] },
+          ];
     await route.fulfill({ contentType: "application/x-ndjson", body: events.map((event) => `${JSON.stringify(event)}\n`).join("") });
   });
   await page.goto("/assistant");

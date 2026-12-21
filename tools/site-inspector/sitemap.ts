@@ -24,10 +24,7 @@ type FileRead = { status: "missing" } | { status: "symlink" } | { status: "ok"; 
 
 /** Reads robots.txt and sitemap.xml at the site root. Missing or invalid files are findings, not failures. */
 export async function readSitemapSummary(root: string): Promise<SitemapSummary> {
-  const [robots, sitemap] = await Promise.all([
-    readAtRoot(root, "robots.txt"),
-    readAtRoot(root, "sitemap.xml"),
-  ]);
+  const [robots, sitemap] = await Promise.all([readAtRoot(root, "robots.txt"), readAtRoot(root, "sitemap.xml")]);
   return { robots: summarizeRobots(robots), sitemap: summarizeSitemap(sitemap) };
 }
 
@@ -87,8 +84,13 @@ function summarizeSitemap(file: FileRead): SitemapReport {
 /** The <url> entries of a urlset or the <sitemap> entries of a sitemap index; undefined for any other root. */
 function sitemapEntries(document: Record<string, unknown>): unknown[] | undefined {
   // The validator already guarantees a single root element.
-  const rootName = Object.keys(document).filter((name) => name !== "?xml").join();
-  const childName = new Map([["urlset", "url"], ["sitemapindex", "sitemap"]]).get(rootName);
+  const rootName = Object.keys(document)
+    .filter((name) => name !== "?xml")
+    .join();
+  const childName = new Map([
+    ["urlset", "url"],
+    ["sitemapindex", "sitemap"],
+  ]).get(rootName);
   if (childName === undefined) return undefined;
   // An empty root parses as "", whose child is undefined like a root without children.
   const rootElement = document[rootName] as Record<string, unknown>;

@@ -4,12 +4,12 @@
 # Copia lo que va a entrar a una carpeta temporal y corre ahí check-green.sh: el
 # resto del árbol de trabajo no puede arreglar ni romper el resultado.
 #
-# Se activa con `npm install` o `npm ci` (script `prepare` de package.json).
+# Se activa con `pnpm install` (script `prepare` de package.json).
 #
 # Límites conocidos:
 #   - `git commit --no-verify` se lo salta, y git no lo ejecuta en un rebase, un
 #     cherry-pick ni una fusión automática. En el PR, G2 comprueba el estado final.
-#   - Usa las dependencias instaladas: un commit que cambia package-lock.json se
+#   - Usa las dependencias instaladas: un commit que cambia pnpm-lock.yaml se
 #     comprueba con lo que haya en node_modules.
 
 set -uo pipefail

@@ -7,8 +7,7 @@ import { run } from "./run.ts";
 
 let repo: string;
 
-const git = (...args: string[]) =>
-  execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@t", ...args], { cwd: repo, encoding: "utf8" }).trim();
+const git = (...args: string[]) => execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@t", ...args], { cwd: repo, encoding: "utf8" }).trim();
 
 const commit = (files: Record<string, string>) => {
   for (const [path, content] of Object.entries(files)) {
@@ -119,8 +118,7 @@ test("the same PR passes with a reasoned exemption, which stays visible for revi
 
   expect(result).toEqual({
     code: 0,
-    stdout:
-      "G3: el PR cambia dependencias (añade parse5 (dependencies)) sin ADR, por excepción declarada: «parser estándar y sustituible». Revísala.\n",
+    stdout: "G3: el PR cambia dependencias (añade parse5 (dependencies)) sin ADR, por excepción declarada: «parser estándar y sustituible». Revísala.\n",
     stderr: "",
   });
 });

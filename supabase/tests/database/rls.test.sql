@@ -1,4 +1,4 @@
--- Data isolation: specs/rnf-05-aislamiento.md, one block per scenario. Run with: npm run test:db
+-- Data isolation: specs/rnf-05-aislamiento.md, one block per scenario. Run with: pnpm run test:db
 begin;
 create extension if not exists pgtap with schema extensions;
 select plan(64);

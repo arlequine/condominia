@@ -70,7 +70,10 @@ if (!dryRun) {
           // A failed call is not a verdict: stop instead of calibrating against a gap.
           // What was already answered is kept, with the error, but never summarized.
           const message = `Caso ${c.id}, ensayo ${trial} (${model}): ${(error as Error).message}`;
-          const partial = [...measured.map((m) => ({ model: m.model, results: m.results })), { model, results: [...results, { id: c.id, human: c.human, replies }] }];
+          const partial = [
+            ...measured.map((m) => ({ model: m.model, results: m.results })),
+            { model, results: [...results, { id: c.id, human: c.human, replies }] },
+          ];
           mkdirSync(dir, { recursive: true });
           writeFileSync(join(dir, "incomplete.json"), `${JSON.stringify({ error: message, partial }, null, 2)}\n`);
           console.error(`${message}\nMe detengo sin calificar. Lo parcial queda en ${join(dir, "incomplete.json")}`);

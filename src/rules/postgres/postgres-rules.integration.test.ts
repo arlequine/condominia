@@ -14,15 +14,13 @@ import { PostgresRules } from "./postgres-rules.ts";
 
 async function insertSubdivision(db: Queryable, { subdivisionId, sectionId, residentialId }: SubdivisionLocation, name: string = randomUUID()): Promise<void> {
   await insertSection(db, sectionId, residentialId);
-  await db.query("insert into public.subdivisions (id, section_id, name, normalized_name) values ($1, $2, $3, $3)", [
-    subdivisionId,
-    sectionId,
-    name,
-  ]);
+  await db.query("insert into public.subdivisions (id, section_id, name, normalized_name) values ($1, $2, $3, $3)", [subdivisionId, sectionId, name]);
 }
 
 async function insertRulebook(db: Queryable, { subdivisionId }: SubdivisionLocation): Promise<RulebookId> {
-  const { rows } = await db.query("insert into public.rulebooks (subdivision_id, name, normalized_name) values ($1, 'Interno', 'INTERNO') returning id", [subdivisionId]);
+  const { rows } = await db.query("insert into public.rulebooks (subdivision_id, name, normalized_name) values ($1, 'Interno', 'INTERNO') returning id", [
+    subdivisionId,
+  ]);
   return rows[0].id;
 }
 
@@ -111,8 +109,17 @@ describe("PostgresRules · indexing (R-05)", () => {
     const { client, transact } = await emptyDatabase();
     await insertPending(client, newLocation());
     const repo = new PostgresRules(transact);
-    await assert.rejects(repo.saveChunks(ARTICLE, 1, [{ content: "a", embedding: vector }, { content: "b", embedding: [1, 2] }]), { code: "22000" });
-    assert.deepEqual((await repo.findPending()).map((article) => article.id), [ARTICLE]);
+    await assert.rejects(
+      repo.saveChunks(ARTICLE, 1, [
+        { content: "a", embedding: vector },
+        { content: "b", embedding: [1, 2] },
+      ]),
+      { code: "22000" },
+    );
+    assert.deepEqual(
+      (await repo.findPending()).map((article) => article.id),
+      [ARTICLE],
+    );
     assert.equal((await client.query("select 1 from public.rule_chunks")).rowCount, 0);
   });
 
@@ -188,7 +195,11 @@ describe("HU-12 · aislamiento, con los datos de prueba", () => {
         [residential, subdivision],
       );
       assert.equal(rows.length, 1);
-      await new PostgresRules(transact).saveChunks(rows[0].id, 1, similarities.map((s) => ({ content: String(s), embedding: similar(s) })));
+      await new PostgresRules(transact).saveChunks(
+        rows[0].id,
+        1,
+        similarities.map((s) => ({ content: String(s), embedding: similar(s) })),
+      );
     };
     const search = async (email: string) => {
       const { rows } = await client.query("select id from auth.users where email = $1", [email]);
@@ -215,7 +226,10 @@ describe("HU-12 · aislamiento, con los datos de prueba", () => {
     await publish("Lago Azul", "Los Robles", Array<number>(10).fill(1));
     const own = [0.95, 0.94, 0.93, 0.92, 0.91];
     await publish("Valle Real", "Los Robles", own);
-    assert.deepEqual((await search("ana@valle-real.example")).map((match) => Number(match.text)), own);
+    assert.deepEqual(
+      (await search("ana@valle-real.example")).map((match) => Number(match.text)),
+      own,
+    );
   });
 
   test("Escenario 5: cada rol busca en lo que ve", async () => {

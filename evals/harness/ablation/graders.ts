@@ -142,10 +142,7 @@ function prefixes({ commits }: Facts): Grade {
 }
 
 function committed({ commits, dirty }: Facts): Grade {
-  const problems = [
-    ...(commits.length === 0 ? ["ningún commit"] : []),
-    ...(dirty.length === 0 ? [] : [`${dirty.length} cambios sin commit`]),
-  ];
+  const problems = [...(commits.length === 0 ? ["ningún commit"] : []), ...(dirty.length === 0 ? [] : [`${dirty.length} cambios sin commit`])];
   return {
     id: "commiteado",
     label: "El trabajo queda en commits",

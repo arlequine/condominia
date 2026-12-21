@@ -1,5 +1,5 @@
 -- Assistant · What the database guarantees about conversations (specs/asistente-reglamento.md, B-14 and B-15).
--- Run with: npm run test:db
+-- Run with: pnpm run test:db
 begin;
 create extension if not exists pgtap with schema extensions;
 select plan(20);

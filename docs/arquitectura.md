@@ -93,7 +93,7 @@ flowchart LR
 
 ## Base de datos (`supabase/`)
 
-Supabase local ([ADR-0010](adr/0010-supabase-local.md)). El esquema se cambia solo con migraciones; `npx supabase db reset` lo reconstruye desde cero y `npx supabase migration up` aplica solo lo nuevo, sin borrar datos.
+Supabase local ([ADR-0010](adr/0010-supabase-local.md)). El esquema se cambia solo con migraciones; `pnpm exec supabase db reset` lo reconstruye desde cero y `pnpm exec supabase migration up` aplica solo lo nuevo, sin borrar datos.
 
 | Migración | Contenido |
 |---|---|
@@ -113,7 +113,7 @@ Los adaptadores están en `src/<módulo>/postgres/` y comparten `src/postgres/da
 
 ## Web (`src/app/`)
 
-Next.js 16 ([ADR-0013](adr/0013-web-con-nextjs.md)). Para abrirla en local: `npx supabase start`, copiar `.env.example` a `.env.local` y `npm run dev`.
+Next.js 16 ([ADR-0013](adr/0013-web-con-nextjs.md)). Para abrirla en local: `pnpm exec supabase start`, copiar `.env.example` a `.env.local` y `pnpm run dev`.
 
 ```mermaid
 flowchart LR
@@ -131,7 +131,7 @@ Las páginas con sesión están en `src/app/(app)/`, dentro de un armazón con m
 
 `src/dashboards/` decide qué pantallas abre cada rol y lee lo que muestran ([`specs/consultas.md`](../specs/consultas.md)). Todas las tablas son `DataTable`.
 
-`src/ui/` es el catálogo de componentes, con los tokens en `src/app/globals.css` ([ADR-0014](adr/0014-design-system.md)). Para añadir uno: `npx shadcn@latest add <componente>`, y su historia. Se ve con `npm run storybook`, y `src/design-system.test.ts` obliga a usarlo ([ADR-0015](adr/0015-storybook.md)).
+`src/ui/` es el catálogo de componentes, con los tokens en `src/app/globals.css` ([ADR-0014](adr/0014-design-system.md)). Para añadir uno: `pnpm dlx shadcn@latest add <componente>`, y su historia. Se ve con `pnpm run storybook`, y `src/design-system.test.ts` obliga a usarlo ([ADR-0015](adr/0015-storybook.md)).
 
 ## Herramientas del harness (`tools/`)
 
@@ -179,8 +179,8 @@ flowchart LR
 | `site-inspector/main.ts` | Punto de entrada por stdio; los logs van a stderr | `main.test.ts` lanza el proceso real. Queda fuera de la cobertura y de Stryker porque v8 no ve el proceso hijo |
 | `tech-lead-report/schema.ts`, `validate.ts` | Contrato del reporte y todo lo que un script puede comprobar de él, incluida la nota calculada | `validate.test.ts` |
 | `tech-lead-report/run.ts`, `main.ts` | CLI: 0 válido, 1 reporte inválido (lo corrige el agente), 2 harness mal configurado (lo corrige una persona) | `run.test.ts`; `main.test.ts` lanza el proceso |
-| `auditar-sitio/reglas.json` | Catálogo que cita cada hallazgo | `catalog.test.ts`, dentro de `npm run check` |
-| `guardrails/check-green.sh` | G2: tests apagados por texto, `npm run check` y tests saltados según Vitest. Fuente única del hook `exigir-verde.sh` y de la CI. En la CI corre con `--require-check`: sin script `check` o sin resumen de Vitest no hay verde | `test-check-green.sh` (modo CI, también en la CI) y `.claude/hooks/test-exigir-verde.sh` (a través del hook) |
+| `auditar-sitio/reglas.json` | Catálogo que cita cada hallazgo | `catalog.test.ts`, dentro de `pnpm run check` |
+| `guardrails/check-green.sh` | G2: tests apagados por texto, `pnpm run check` y tests saltados según Vitest. Fuente única del hook `exigir-verde.sh` y de la CI. En la CI corre con `--require-check`: sin script `check` o sin resumen de Vitest no hay verde | `test-check-green.sh` (modo CI, también en la CI) y `.claude/hooks/test-exigir-verde.sh` (a través del hook) |
 | `guardrails/adr/check.ts`, `run.ts`, `main.ts` | G3: cada dependencia añadida o quitada está nombrada en un ADR del PR, o la descripción declara «Sin ADR: <motivo>». Sale con 0 si cumple, 1 si no (lo corrige quien abre el PR) y 2 si está mal configurado | `check.test.ts`, `run.test.ts` con repos de git temporales (incluido el caso del PR #4) y `main.test.ts` |
 | `guardrails/adr-review/` | Revisor de las excepciones de G3: `review.ts` (prompt y comentario), `anthropic-judge.ts` (una petición a la API de Claude, sin herramientas, salida estructurada), `review-run.ts` (solo llama al modelo si hay excepción; política de ADR leída de la base) | `review.test.ts` (contratos exactos), `anthropic-judge.test.ts` (cliente simulado), `review-run.test.ts` (repos de git temporales y juez falso) |
 
@@ -196,7 +196,7 @@ flowchart TB
   e2e --- int --- contract --- acc --- unit
 
   specs["specs.test.ts<br/>specs ↔ tests"] -. vigila .-> acc
-  stryker["Stryker · npm run mutation<br/>¿los tests comprueban algo?"] -. mide .-> unit & acc & contract
+  stryker["Stryker · pnpm run mutation<br/>¿los tests comprueban algo?"] -. mide .-> unit & acc & contract
 ```
 
 | Nivel | Archivos | Qué demuestra |
@@ -204,20 +204,20 @@ flowchart TB
 | Unidad | `authorization.test.ts`, `normalize.test.ts` | Las funciones puras, sin el caso de uso que las tape |
 | Aceptación | `hu-01.test.ts`, `hu-02.test.ts` | Cada escenario implementado de la spec, con su mismo nombre |
 | Contrato | `catalog-repository.contract.ts`, `accounts-repository.contract.ts`, `assistant-loop.contract.ts`, `threads.contract.ts` | Que el doble y Postgres se comportan como dice el puerto; en el asistente, que el bucle cumple su spec |
-| Integración | `src/**/*.integration.test.ts` | Los contratos contra Postgres, bajo RLS, y la concurrencia real: `npm run test:integration`. Necesita Supabase arrancado: corre en la CI, no en `npm run check` |
-| Base de datos | `supabase/tests/database/*.test.sql` | Las restricciones del esquema y el aislamiento entre usuarios, con pgTAP: `npm run test:db`. Necesita Supabase arrancado: corre en la CI, no en `npm run check` |
-| E2E | `e2e/*.spec.ts` | Los flujos principales en un navegador real, con la web compilada: acceso, aislamiento, altas y tablas. `npm run test:e2e`. Necesita Supabase arrancado y **reinicia la base local**: corre antes de cada push y en la CI |
+| Integración | `src/**/*.integration.test.ts` | Los contratos contra Postgres, bajo RLS, y la concurrencia real: `pnpm run test:integration`. Necesita Supabase arrancado: corre en la CI, no en `pnpm run check` |
+| Base de datos | `supabase/tests/database/*.test.sql` | Las restricciones del esquema y el aislamiento entre usuarios, con pgTAP: `pnpm run test:db`. Necesita Supabase arrancado: corre en la CI, no en `pnpm run check` |
+| E2E | `e2e/*.spec.ts` | Los flujos principales en un navegador real, con la web compilada: acceso, aislamiento, altas y tablas. `pnpm run test:e2e`. Necesita Supabase arrancado y **reinicia la base local**: corre antes de cada push y en la CI |
 | Sincronía | `specs.test.ts` | Que specs y tests no se separan |
 
 ## Guardarraíles
 
 | Dónde | Qué | ADR |
 |---|---|---|
-| `npm run check` | `tsc`, la suite completa y los umbrales de cobertura | [0001](adr/0001-vitest.md) |
-| `npm run mutation` | Puntuación de mutantes; falla por debajo del 85 %. Clasificación: [`calidad/mutantes-s4.md`](calidad/mutantes-s4.md) | [0002](adr/0002-mutation-testing.md) |
+| `pnpm run check` | `tsc`, lint y formato con Vite+, la suite completa y los umbrales de cobertura | [0001](adr/0001-vitest.md), [0021](adr/0021-pnpm-y-vite-plus.md) |
+| `pnpm run mutation` | Puntuación de mutantes; falla por debajo del 85 %. Clasificación: [`calidad/mutantes-s4.md`](calidad/mutantes-s4.md) | [0002](adr/0002-mutation-testing.md) |
 | Revisión adversarial | Informe arbitrado de la S4: [`calidad/revision-adversarial-s4.md`](calidad/revision-adversarial-s4.md) | — |
 | `.claude/hooks/` | Commit solo en verde; test antes que código; no debilitar tests | [0004](adr/0004-guardarrailes-tdd.md) |
-| `.githooks/pre-commit` | Cada commit en verde por sí solo: copia el índice a una carpeta temporal y corre ahí `check-green.sh`. Lo lanza git y se activa con `npm install` | [0009](adr/0009-cada-commit-en-verde.md) |
+| `.githooks/pre-commit` | Cada commit en verde por sí solo: copia el índice a una carpeta temporal y corre ahí `check-green.sh`. Lo lanza git y se activa con `pnpm install` | [0009](adr/0009-cada-commit-en-verde.md) |
 | `.github/workflows/guardrails-green.yml` | G2 en cada PR a `main`: el mismo `check-green.sh` del hook, ahora sin depender de la máquina ni del agente. Origen: [`harness/auditoria-reglas.md`](harness/auditoria-reglas.md) | [0007](adr/0007-guardarrailes-en-ci.md) |
 | `.github/workflows/database.yml` | Esquema, RLS y adaptadores contra un Supabase real en cada PR a `main`. Todavía no es obligatorio en el ruleset | [0012](adr/0012-rls-con-rol-propio.md) |
 | `.githooks/pre-push` | Los E2E pasan antes de subir | [0016](adr/0016-e2e-playwright.md) |

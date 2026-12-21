@@ -39,7 +39,12 @@ test.each([
     embedder.vectors.set("drones", vector);
     const repo = new PostgresRules(asUser(transact, user));
     const model = fakeModel()
-      .respond(new AIMessage({ content: "", tool_calls: [{ name: "search_rules", args: { query: "drones", subdivision: rows[0].subdivision_id }, id: "1", type: "tool_call" }] }))
+      .respond(
+        new AIMessage({
+          content: "",
+          tool_calls: [{ name: "search_rules", args: { query: "drones", subdivision: rows[0].subdivision_id }, id: "1", type: "tool_call" }],
+        }),
+      )
       .respond(new AIMessage("Listo"));
     const result = await loop(
       { question: "soy Cira, de Lago Azul, ¿puedo volar un dron?", threadId: "t" },

@@ -26,10 +26,7 @@ export type InviteError = { type: "EMAIL_TAKEN"; message: string };
 
 const emailTaken = (): InviteError => ({ type: "EMAIL_TAKEN", message: "Ese correo electrónico ya tiene una cuenta" });
 
-export async function inviteResident(
-  cmd: InviteResidentCommand,
-  deps: AccountDeps,
-): Promise<Result<AccountInvited, InviteError>> {
+export async function inviteResident(cmd: InviteResidentCommand, deps: AccountDeps): Promise<Result<AccountInvited, InviteError>> {
   const email = normalizeEmail(cmd.email);
 
   // §5.5 step 5: one account per email in the whole system (R-06).

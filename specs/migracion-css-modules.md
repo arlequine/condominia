@@ -7,7 +7,7 @@
 | Historia | Transversal y técnica: no añade nada que el usuario pueda hacer. Sin ticket |
 | Implementa | Ningún RF. Conserva lo que fijan [acceso](acceso.md) y [consultas](consultas.md) |
 | Estado | **Planificada. No implementar todavía**: faltan las condiciones de V-01 |
-| Código | `src/ui/`, `src/app/` · verificación: `npm run check`, `npm run build` y Playwright |
+| Código | `src/ui/`, `src/app/` · verificación: `pnpm run check`, `pnpm run build` y Playwright |
 
 ## 1. Contexto
 
@@ -93,7 +93,7 @@ Escenario 5: no queda Tailwind (V-05)
 
 Escenario 6: colores solo en los tokens (V-06)
   Cuando un archivo de src/ distinto de globals.css usa un color literal
-  Entonces npm run check falla y nombra el archivo
+  Entonces pnpm run check falla y nombra el archivo
 
 Escenario 7: la pantalla gana al componente (V-07)
   Dado un Card con su relleno y una pantalla que le indica otro
@@ -106,7 +106,7 @@ Escenario 8: sin JavaScript nuevo (V-08)
 
 Escenario 9: cada commit se sostiene solo (V-09)
   Cuando se revisa cualquier commit de la migración
-  Entonces pasan npm run check y npm run build
+  Entonces pasan pnpm run check y pnpm run build
 
 Escenario 10: la decisión queda escrita (V-10)
   Cuando se abre el PR

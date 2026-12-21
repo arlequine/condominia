@@ -1,0 +1,12 @@
+# Exact versions: an update is a visible change in package.json (ADR-0021).
+saveExact: true
+# A version waits 24 h before it can be installed: most malicious releases are found and removed by then.
+minimumReleaseAge: 1440
+minimumReleaseAgeStrict: true
+# pnpm would install on its own before running a script. The pre-commit runs the suite in a temporary folder that
+# links these node_modules: an install there would change the ones of the repository.
+verifyDepsBeforeRun: false
+# Packages that may run code when they are installed. Any other one fails the installation.
+strictDepBuilds: true
+allowBuilds:
+  esbuild: true

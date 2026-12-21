@@ -76,9 +76,7 @@ export function run(env: Record<string, string | undefined>, cwd: string = proce
     case "adr":
       return ok(`G3: el PR cambia dependencias (${describe(result.changes)}) y trae ADR: ${result.adrFiles.join(", ")}.`);
     case "exempted":
-      return ok(
-        `G3: el PR cambia dependencias (${describe(result.changes)}) sin ADR, por excepción declarada: «${result.reason}». Revísala.`,
-      );
+      return ok(`G3: el PR cambia dependencias (${describe(result.changes)}) sin ADR, por excepción declarada: «${result.reason}». Revísala.`);
     case "missing":
       return {
         code: 1,

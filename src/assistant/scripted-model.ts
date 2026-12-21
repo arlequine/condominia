@@ -58,5 +58,8 @@ export const says = (...parts: string[]): AIMessageChunk[] => parts.map((part) =
 
 export const looksFor = (query: string, before = ""): AIMessageChunk[] => [
   ...(before ? says(before) : []),
-  new AIMessageChunk({ content: "", tool_call_chunks: [{ name: "search_rules", args: JSON.stringify({ query }), id: `call-${query}`, index: 0, type: "tool_call_chunk" }] }),
+  new AIMessageChunk({
+    content: "",
+    tool_call_chunks: [{ name: "search_rules", args: JSON.stringify({ query }), id: `call-${query}`, index: 0, type: "tool_call_chunk" }],
+  }),
 ];

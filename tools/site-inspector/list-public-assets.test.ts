@@ -15,7 +15,7 @@ describe("list_public_assets", () => {
       "sitemap.xml": "<urlset/>",
       "manifest.json": "{}",
       "favicon.ico": "ico",
-      "CNAME": "example.com",
+      CNAME: "example.com",
     });
 
     const result = await callTool(root, "list_public_assets");

@@ -37,7 +37,10 @@ describe("Asistente · pantalla", () => {
     const waiting = play({ type: "text", text: "Lo retiro" }, { type: "approval", approvals: [drones] });
     assert.deepEqual(waiting, { ...asked("¿Música?"), status: "approval", approvals: [drones] });
     // Once decided, it continues like any answer, and the buttons go.
-    const decided: AssistantEvent[] = [{ type: "text", text: "Listo" }, { type: "done", sources: [] }];
+    const decided: AssistantEvent[] = [
+      { type: "text", text: "Listo" },
+      { type: "done", sources: [] },
+    ];
     assert.deepEqual(decided.reduce(showEvent, waiting), {
       ...asked("¿Música?"),
       status: "done",
@@ -55,11 +58,7 @@ describe("Asistente · pantalla", () => {
   });
 
   test("events travel one per line, and arrive whole however the bytes are cut", async () => {
-    const events: AssistantEvent[] = [
-      { type: "text", text: "Línea\ncon salto y ñ" },
-      { type: "tool" },
-      { type: "done", sources: [ruido] },
-    ];
+    const events: AssistantEvent[] = [{ type: "text", text: "Línea\ncon salto y ñ" }, { type: "tool" }, { type: "done", sources: [ruido] }];
     const bytes = new TextEncoder().encode(events.map(encodeEvent).join(""));
     // One byte at a time: a multibyte character and a line are split in two.
     const body = new ReadableStream<Uint8Array>({
