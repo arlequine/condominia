@@ -4,7 +4,7 @@
 #   deny (exit 2): un `git commit` cuando
 #                  - algún test está marcado con .skip, .only, .todo, .skipIf,
 #                    .runIf o .fails (aviso temprano, por texto), o
-#                  - `npm run check` falla (tsc, tests o umbrales de cobertura), o
+#                  - `pnpm run check` falla (tsc, tests o umbrales de cobertura), o
 #                  - Vitest informa de tests saltados o pendientes (skipped/todo),
 #                    se hayan apagado como se hayan apagado (ctx.skip(), {skip: true}…).
 #   allow        : cualquier otro comando, o un repo sin script `check`.
@@ -20,7 +20,7 @@
 #     `X=1 git commit` o `git add . & git commit`. No ve `eval "$c"`, scripts,
 #     alias ni variables que contengan el comando.
 #   - Prefiere el falso positivo: `echo git commit` también dispara la verificación.
-#     Solo cuesta correr `npm run check`; si está en verde, el comando sigue.
+#     Solo cuesta correr `pnpm run check`; si está en verde, el comando sigue.
 #   - Corre en el repo del `cwd` de la sesión. Un `git -C otro-repo commit` se
 #     verifica en el repo del cwd, no en el otro.
 #   - El agente puede editar este archivo o .claude/settings.json: el hook protege

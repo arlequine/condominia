@@ -7,7 +7,7 @@
 | Historia | Transversal: afecta a [HU-01](hu-01-alta-privada-viviendas.md), [HU-02](hu-02-residentes-guardias.md) y a toda historia que guarde datos · Tickets T-01 y T-02 |
 | Implementa | RNF-05 (parcial: aislamiento del catálogo y las cuentas), RNF-04 (parcial: auditoría de solo escritura) |
 | Estado | Aprobada por el estudiante (2026-12-07) |
-| Código | `supabase/migrations/*_rls.sql` · verificación: `npm run test:db` ([`rls.test.sql`](../supabase/tests/database/rls.test.sql), un bloque por escenario) |
+| Código | `supabase/migrations/*_rls.sql` · verificación: `pnpm run test:db` ([`rls.test.sql`](../supabase/tests/database/rls.test.sql), un bloque por escenario) |
 
 ## 1. Contexto
 

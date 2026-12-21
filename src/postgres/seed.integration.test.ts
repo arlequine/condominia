@@ -13,7 +13,7 @@ afterAll(() => pool.end());
 /** The rows of a query; it must return some, or every check on them would pass without checking anything. */
 async function rowsOf(query: string) {
   const { rows } = await pool.query(query);
-  assert.ok(rows.length > 0, `sin filas: ${query}. ¿Falta \`npx supabase db reset\`?`);
+  assert.ok(rows.length > 0, `sin filas: ${query}. ¿Falta \`pnpm exec supabase db reset\`?`);
   return rows;
 }
 

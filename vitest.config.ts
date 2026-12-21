@@ -14,7 +14,7 @@ export default defineConfig({
       exclude: ["**/*.test.ts", "tools/**/test-support.ts", "tools/**/main.ts", "evals/harness/reviewer-cost.ts", "evals/**/run.ts", "src/**/*.contract.ts", "src/**/types.ts", "src/**/ports.ts", "src/**/postgres/*.ts", "src/app/**", "src/web/**", "src/proxy.ts"],
       reporter: ["text", "html"],
       reportsDirectory: "reports/coverage",
-      // Coverage is a floor, not proof: mutation testing (npm run mutation) is what shows the tests check anything.
+      // Coverage is a floor, not proof: mutation testing (pnpm run mutation) is what shows the tests check anything.
       thresholds: { lines: 100, functions: 100, statements: 99, branches: 97 },
     },
   },

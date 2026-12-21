@@ -25,7 +25,7 @@ Si un cambio no tiene ninguna de esas tres cosas, la spec es papeleo: añade una
 
 | Caso | Por qué no | Qué hacer en su lugar |
 |---|---|---|
-| **Refactor sin cambio de comportamiento**: renombrar, mover, extraer funciones, formato, actualizar dependencias | Los escenarios no cambian, así que los tests ya son el contrato | Cambio con `npm run check` en verde antes y después. Commit `chore:` que diga qué se reorganizó |
+| **Refactor sin cambio de comportamiento**: renombrar, mover, extraer funciones, formato, actualizar dependencias | Los escenarios no cambian, así que los tests ya son el contrato | Cambio con `pnpm run check` en verde antes y después. Commit `chore:` que diga qué se reorganizó |
 | **Bug que una spec ya cubre**: el código no cumple un escenario que ya existe | La spec ya dice qué es correcto; no hay nada que decidir | Arreglar el código con `fix:` y, si el escenario no tenía test fiel, corregir el test. La spec no sube de versión |
 | **Exploración o spike**: probar Supabase, un prototipo de interfaz, medir un enfoque | Todavía no se sabe qué se quiere; una spec escrita ahora fija una idea sin probar | Rama desechable (`spike-<tema>`), sin fusionar. Las conclusiones se apuntan como pregunta `P-NN` en la spec o el PRD que corresponda. Si el spike se queda, **entonces** se escribe la spec |
 | **Comportamiento que se juzga por calidad, no por reglas exactas**: el tono del asistente, cómo resume, cómo interpreta un mensaje ambiguo (S10–S12) | Un "Entonces" con texto literal no puede verificar una respuesta generada | Evals con casos y una rúbrica. Lo que **sí** lleva spec son las herramientas que el asistente invoca (crear un pase, por ejemplo), porque ahí hay reglas exactas |
@@ -62,7 +62,7 @@ En CondominIA esto no tiene excepciones: **toda historia del backlog** sigue SDD
 Saltarse la spec no significa saltarse el resto:
 
 - Se trabaja en la rama de la sesión, con commits pequeños y su prefijo.
-- `npm run check` en verde, y un test nuevo si el cambio corrige un bug.
+- `pnpm run check` en verde, y un test nuevo si el cambio corrige un bug.
 - El PR lo revisa el agente `pr-review` y lo aprueba el estudiante.
 - **Si durante el cambio aparece una regla** (una decisión que admite dos respuestas razonables), se para: la decisión va a una spec o a una pregunta `P-NN` antes de seguir. Así se encontró P-09 en HU-01.
 

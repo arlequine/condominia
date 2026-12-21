@@ -1,4 +1,4 @@
--- What only the database can guarantee for HU-01 and HU-02. Run with: npm run test:db
+-- What only the database can guarantee for HU-01 and HU-02. Run with: pnpm run test:db
 -- Runs as postgres, which bypasses RLS: access policies are tested separately.
 begin;
 create extension if not exists pgtap with schema extensions;

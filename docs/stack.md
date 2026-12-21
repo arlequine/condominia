@@ -42,7 +42,7 @@ Es un índice: las versiones están en [`package.json`](../package.json), los po
 
 | Capa | Usamos | Para qué | No usar | Decisión |
 |---|---|---|---|---|
-| Tests y cobertura | `vitest` y `@vitest/coverage-v8` | `npm run check` | Jest, `node:test` | [0001](adr/0001-vitest.md) |
+| Tests y cobertura | `vitest` y `@vitest/coverage-v8` | `pnpm run check` | Jest, `node:test` | [0001](adr/0001-vitest.md) |
 | Aserciones | El módulo assert/strict de Node | Comprobar resultados | `expect` de Vitest | [0001](adr/0001-vitest.md) |
 | Mutantes | `@stryker-mutator/core` y `@stryker-mutator/vitest-runner` | Saber si los tests comprueban algo | La cobertura como prueba | [0002](adr/0002-mutation-testing.md) |
 | Base de datos | pgTAP | Esquema y RLS | — | [0012](adr/0012-rls-con-rol-propio.md) |

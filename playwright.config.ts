@@ -20,7 +20,7 @@ export default defineConfig({
     trace: "retain-on-failure",
   },
   webServer: {
-    command: `npm run build && npm start -- -p ${PORT}`,
+    command: `pnpm run build && pnpm run start -p ${PORT}`,
     url: `http://localhost:${PORT}/login`,
     env: LOCAL_ENV,
     reuseExistingServer: false,

@@ -1,6 +1,6 @@
 # Datos de prueba
 
-Datos ficticios para desarrollar en local ([`supabase/seed.sql`](../supabase/seed.sql)). Se cargan en cada `npx supabase db reset`, que **borra todo lo demás** de la base local.
+Datos ficticios para desarrollar en local ([`supabase/seed.sql`](../supabase/seed.sql)). Se cargan en cada `pnpm exec supabase db reset`, que **borra todo lo demás** de la base local.
 
 Todos los usuarios tienen la contraseña `condominia`.
 

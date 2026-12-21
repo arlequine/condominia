@@ -7,7 +7,7 @@
 | Historia | [HU-01](../docs/backlog/historias.md) · Ticket T-01 |
 | Implementa | RF-01 (parcial: privada y viviendas), RNF-04 (auditoría del alta), RNF-05 (aislamiento del alta) |
 | Estado | Implementada (2026-11-23) |
-| Código | [`src/catalog/`](../src/catalog/) · verificación: `npm run check` (v0.3.1: 54 escenarios, un test cada uno) |
+| Código | [`src/catalog/`](../src/catalog/) · verificación: `pnpm run check` (v0.3.1: 54 escenarios, un test cada uno) |
 
 ## 1. Contexto
 

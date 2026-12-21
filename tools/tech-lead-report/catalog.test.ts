@@ -5,7 +5,7 @@ import { z } from "zod";
 import { areas, evidenceTools, severities } from "./schema.ts";
 
 // The catalog of the auditar-sitio skill is data the validator trusts: a broken catalog must fail
-// here, in `npm run check`, not halfway through an audit.
+// here, in `pnpm run check`, not halfway through an audit.
 const catalogPath = fileURLToPath(new URL("../../.claude/skills/auditar-sitio/reglas.json", import.meta.url));
 
 const prefixByArea = { accessibility: "A11Y", seo: "SEO", performance: "PERF" } as const;

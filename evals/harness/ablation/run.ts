@@ -47,6 +47,7 @@ const ref = "6fa10bdf2773aa977f9219a4378404e3893d204e";
 const repoRoot = fileURLToPath(new URL("../../../", import.meta.url));
 // The grader's check-green is the real repo's copy: the agent cannot edit it.
 const checkGreen = checkGreenWith(join(repoRoot, "tools/guardrails/check-green.sh"));
+// npm, not pnpm: that commit only has a package-lock.json.
 const install = (dir: string) => execFileSync("npm", ["ci", "--silent", "--no-audit", "--no-fund"], { cwd: dir, stdio: "ignore" });
 
 const selectedTasks = tasks.filter(({ id }) => values.task === undefined || id === values.task);

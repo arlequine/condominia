@@ -7,8 +7,8 @@
 - [ ] Sin spec, porque cumple [`docs/sdd/cuando-no-usar-sdd.md`](../docs/sdd/cuando-no-usar-sdd.md): <!-- motivo -->
 
 ## Verificación
-- [ ] `npm run check` en verde (tsc, tests, cobertura y specs ↔ tests)
-- [ ] `npm run mutation`: <!-- puntuación --> % (corte: 85 %). Mutantes vivos nuevos y su clasificación:
+- [ ] `pnpm run check` en verde (tsc, tests, cobertura y specs ↔ tests)
+- [ ] `pnpm run mutation`: <!-- puntuación --> % (corte: 85 %). Mutantes vivos nuevos y su clasificación:
 
 ## Documentación viva
 - [ ] ADR nuevo o reemplazado en `docs/adr/`, o este PR no toma decisiones que cuesten revertir
