@@ -9,6 +9,8 @@
     "!src/**/ports.ts",
     "!src/**/*.contract.ts",
     "!src/**/postgres/*.ts",
+    "!src/api/api.ts",
+    "!src/api/services.ts",
     "!src/app/**",
     "!src/web/**",
     "!src/proxy.ts",

@@ -1,4 +1,4 @@
-// What POST /api/assistant accepts (specs/asistente-reglamento.md §5): a question, or the decisions, never both.
+// What POST /v1/assistant/answers accepts (specs/asistente-reglamento.md §5): a question, or the decisions, never both.
 import assert from "node:assert/strict";
 import { describe, test } from "vitest";
 import { readRequest } from "./request.ts";

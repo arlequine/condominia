@@ -28,7 +28,7 @@ test("Escenario 3: una pregunta vacía no llega al modelo", async ({ as }) => {
 });
 
 test("sin sesión, la ruta no responde", async ({ request }) => {
-  const response = await request.post("/api/assistant", { data: { question: "¿Perros?" }, maxRedirects: 0 });
+  const response = await request.post("/v1/assistant/answers", { data: { question: "¿Perros?" }, maxRedirects: 0 });
   expect(response.headers()["content-type"] ?? "").not.toContain("ndjson");
 });
 
@@ -52,7 +52,7 @@ test("Escenario 17: la pantalla abre una conversación y empieza otra", async ({
 test("Escenario 18: la ruta no continúa una conversación que no es de quien pregunta", async ({ as }) => {
   const page = await as("ana@valle-real.example");
   for (const threadId of ["00000000-0000-4000-8000-0000000000ff", "no-es-un-id", undefined]) {
-    const response = await page.request.post("/api/assistant", { data: { question: "¿Perros?", threadId } });
+    const response = await page.request.post("/v1/assistant/answers", { data: { question: "¿Perros?", threadId } });
     expect(await response.text()).toContain('"code":"THREAD_NOT_FOUND"');
   }
 });
@@ -63,7 +63,7 @@ test("Escenarios 22 y 27: la pantalla pregunta por cada retiro y envía las deci
   const page = await as("admin@valle-real.example");
   const sent: unknown[] = [];
   const approval = (id: string, title: string) => ({ id, articleId: `a-${id}`, title, rulebook: "Interno", subdivision: "Los Robles" });
-  await page.route("/api/assistant", async (route) => {
+  await page.route("/v1/assistant/answers", async (route) => {
     const body = route.request().postDataJSON() as Record<string, unknown>;
     sent.push(body);
     const events =
@@ -100,7 +100,7 @@ test("Escenarios 22 y 27: la pantalla pregunta por cada retiro y envía las deci
 
 test("Escenario 24: preguntar con un retiro pendiente lo rechaza en la pantalla", async ({ as }) => {
   const page = await as("admin@valle-real.example");
-  await page.route("/api/assistant", async (route) => {
+  await page.route("/v1/assistant/answers", async (route) => {
     const body = route.request().postDataJSON() as { question: string };
     const events =
       body.question === "Retira drones"

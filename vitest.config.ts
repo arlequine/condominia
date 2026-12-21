@@ -21,6 +21,9 @@ export default defineConfig({
         "src/**/types.ts",
         "src/**/ports.ts",
         "src/**/postgres/*.ts",
+        // Its tests need a database: vitest.integration.config.ts.
+        "src/api/api.ts",
+        "src/api/services.ts",
         "src/app/**",
         "src/web/**",
         "src/proxy.ts",

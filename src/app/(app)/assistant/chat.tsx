@@ -8,7 +8,6 @@ import { asked, decodeEvents, showEvent } from "../../../assistant/chat.ts";
 import type { Exchange } from "../../../assistant/chat.ts";
 import type { Decision } from "../../../assistant/request.ts";
 import { messages } from "../../../assistant/messages.ts";
-import { startThreadAction } from "../../actions.ts";
 import { Alert, AlertDescription } from "../../../ui/alert.tsx";
 import { Button } from "../../../ui/button.tsx";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../../../ui/card.tsx";
@@ -31,7 +30,9 @@ export function Chat({ threadId: opened, resumed }: { threadId: string; resumed:
   async function startNew(clear: boolean) {
     setStarting(true);
     try {
-      setThreadId((await startThreadAction()).threadId);
+      const response = await fetch("/v1/assistant/threads", { method: "POST" });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      setThreadId(((await response.json()) as { threadId: string }).threadId);
       if (clear) setExchanges([]);
     } finally {
       setStarting(false);
@@ -59,7 +60,7 @@ export function Chat({ threadId: opened, resumed }: { threadId: string; resumed:
     const update = (change: (exchange: Exchange) => Exchange) => setExchanges((all) => all.map((exchange, i) => (i === index ? change(exchange) : exchange)));
     let ended = false;
     try {
-      const response = await fetch("/api/assistant", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+      const response = await fetch("/v1/assistant/answers", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
       if (!response.ok || response.body === null) throw new Error(`HTTP ${response.status}`);
       for await (const received of decodeEvents(response.body)) {
         ended ||= received.type === "done" || received.type === "error" || received.type === "approval";
