@@ -7,7 +7,7 @@ export default defineConfig({
     // The width the code already had: the first format changed as little as possible.
     printWidth: 160,
     // Prose, and what other tools write.
-    ignorePatterns: ["**/*.md", "**/*.yml", "**/*.yaml", "**/*.json", "**/*.css"],
+    ignorePatterns: ["**/*.md", "**/*.yml", "**/*.yaml", "**/*.json", "**/*.jsonc", "**/*.css"],
   },
   lint: {
     plugins: ["typescript", "unicorn", "oxc", "vitest", "import", "promise"],

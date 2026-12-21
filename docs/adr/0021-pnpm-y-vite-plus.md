@@ -18,7 +18,7 @@ El proyecto usaba npm con rangos `^`: una instalación sin lockfile podía traer
 - **`vite-plus`**, por ahora solo para lint (Oxlint) y formato (Oxfmt), con `vp`. Se configura en `vite.config.ts`. Next.js sigue compilando la web, y Vitest conserva su configuración.
   - Solo las reglas de la categoría `correctness`, como errores y con información de tipos. Las que chocan con un uso deliberado se apagan ahí, con su motivo.
   - Ancho de 160, el que ya tenía el código: es el que menos líneas cambió.
-  - No formatea Markdown, YAML, JSON ni CSS.
+  - No formatea Markdown, YAML, JSON ni CSS. `pnpm run check` no arregla nada: solo avisa.
 - **`typescript` 6**, y no el 7: `vue-tsc` 3.4.4 falla al arrancar con el 7.1.2. Vuelve al 7 cuando una versión estable de `vue-tsc` lo admita.
 
 ## Alternativas descartadas
