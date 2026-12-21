@@ -34,6 +34,7 @@ El proyecto usaba npm con rangos `^`: una instalación sin lockfile podía traer
 - El cambio de npm a pnpm no movió ninguna versión: el lockfile se convirtió con `pnpm import` y se comparó con el anterior.
 - Una corrección urgente publicada hoy no se puede instalar hasta mañana, salvo con una excepción en `minimumReleaseAgeExclude`.
 - `vite-plus` trae su propio Vitest. El del proyecto tiene que ser el mismo, o hay dos copias: se actualizan a la vez.
+- pnpm no deja ver paquetes que no se declaran. Stryker ya no encuentra solo su complemento de Vitest: está en `plugins`, en `stryker.config.json`.
 - El formateo inicial está en un commit propio, anotado en `.git-blame-ignore-revs`.
 - La ablación (`evals/harness/ablation/`) sigue instalando con npm: parte de un commit anterior a este cambio.
 
