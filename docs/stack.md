@@ -20,7 +20,7 @@ Es un índice: las versiones están en [`package.json`](../package.json), los po
 | Servidor | `next` | Leer con Server Components y escribir con Server Actions | Una API REST propia | [0013](adr/0013-web-con-nextjs.md) |
 | Frontera con el navegador | `server-only` | Que la compilación falle si un Client Component importa credenciales | — | [0013](adr/0013-web-con-nextjs.md) |
 | Base de datos | PostgreSQL con Supabase, en local y con la CLI `supabase` | Datos y migraciones | Supabase en la nube (hasta la S14); la CLI global | [0010](adr/0010-supabase-local.md) |
-| Acceso a datos | `pg` | SQL a mano, con una transacción por operación | Un ORM; `supabase-js` para leer o escribir tablas | [0011](adr/0011-adaptadores-pg.md) |
+| Acceso a datos | `drizzle-orm`, sobre `pg` | Consultas tipadas, con una transacción por operación | Consultar fuera de `transactAs(userId)`; `supabase-js` para leer o escribir tablas | [0025](adr/0025-drizzle.md) |
 | Aislamiento | RLS, con un rol propio | Que `condominia_app`, el rol de la app, no vea datos ajenos | Permisos para los roles de la API de Supabase | [0012](adr/0012-rls-con-rol-propio.md) |
 | Vectores | pgvector, extensión de PostgreSQL | Buscar en los reglamentos por su significado | Un índice vectorial: con RLS, descarta resultados válidos | — |
 | Embeddings | API de Voyage AI, con fetch | Convertir textos en vectores | El SDK de Voyage | [0017](adr/0017-embeddings-voyage.md) |

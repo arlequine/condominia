@@ -1,12 +1,25 @@
 // What the Postgres adapters share. Business outcomes are values; any other database error is thrown.
+import { sql } from "drizzle-orm";
+import { DrizzleQueryError } from "drizzle-orm/errors";
+import { drizzle } from "drizzle-orm/node-postgres";
+import type { NodePgDatabase } from "drizzle-orm/node-postgres";
 import { DatabaseError } from "pg";
-import type { ClientBase, Pool } from "pg";
+import type { Pool } from "pg";
 import type { UserId } from "../catalog/types.ts";
 
-export type Queryable = Pick<ClientBase, "query">;
+/** One connection, inside a transaction. */
+export type Database = NodePgDatabase;
 
 /** Runs the work in one transaction: if it throws, nothing is saved. */
-export type Transact = <T>(work: (db: Queryable) => Promise<T>) => Promise<T>;
+export type Transact = <T>(work: (db: Database) => Promise<T>) => Promise<T>;
+
+/**
+ * Drizzle wraps what Postgres says in an error whose message has the parameters of the query: emails, questions, hashes
+ * of codes. Errors are logged, and those must never be (RNF-05, B-14 of the assistant).
+ */
+export function withoutParameters(error: unknown): unknown {
+  return error instanceof DrizzleQueryError ? error.cause : error;
+}
 
 export function poolTransact(pool: Pool): Transact {
   return async (work) => {
@@ -19,13 +32,13 @@ export function poolTransact(pool: Pool): Transact {
     client.on("error", markBroken);
     try {
       await client.query("begin");
-      const value = await work(client);
+      const value = await work(drizzle(client));
       await client.query("commit");
       return value;
     } catch (error) {
       // If even the rollback fails, the connection must not go back to the pool.
       await client.query("rollback").catch(markBroken);
-      throw error;
+      throw withoutParameters(error);
     } finally {
       // A broken client may still report errors while it closes.
       if (!broken) client.off("error", markBroken);
@@ -42,7 +55,7 @@ export function asUser(transact: Transact, userId: UserId): Transact {
   return (work) =>
     transact(async (db) => {
       // `true`: only until the transaction ends, so the next user of the connection does not inherit it.
-      await db.query("select set_config('request.jwt.claims', $1, true), set_config('role', 'condominia_app', true)", [JSON.stringify({ sub: userId })]);
+      await db.execute(sql`select set_config('request.jwt.claims', ${JSON.stringify({ sub: userId })}, true), set_config('role', 'condominia_app', true)`);
       return work(db);
     });
 }

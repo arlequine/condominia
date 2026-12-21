@@ -1,15 +1,16 @@
 // Postgres adapter for the rules port (spec HU-12 §5). Schema: supabase/migrations/*_rules.sql.
+import { and, desc, eq, gte, ne, sql } from "drizzle-orm";
 import { selectSubdivision } from "../../catalog/postgres/postgres-catalog.ts";
 import { err, ok } from "../../catalog/types.ts";
 import type { Result, SubdivisionId, SubdivisionLocation } from "../../catalog/types.ts";
 import { isUuid, violatesUnique } from "../../postgres/database.ts";
-import type { Queryable, Transact } from "../../postgres/database.ts";
+import type { Database, Transact } from "../../postgres/database.ts";
+import { auditEntries, ruleArticles, rulebooks, ruleChunks, subdivisions } from "../../postgres/schema.ts";
 import type { RuleArticleRepository, RulebookRepository, RuleSearch } from "../ports.ts";
 import type { RuleArticle, RuleArticleId, RuleAuditEntry, Rulebook, RulebookId, RuleChunk, RuleMatch } from "../types.ts";
 
 const TITLE_KEY = "rule_articles_title_key";
-const RULEBOOK = `id, subdivision_id as "subdivisionId", name, normalized_name as "normalizedName"`;
-const ARTICLE = `id, rulebook_id as "rulebookId", subdivision_id as "subdivisionId", title, normalized_title as "normalizedTitle", body, version, status`;
+const inForce = ne(ruleArticles.status, "withdrawn");
 
 export class PostgresRules implements RulebookRepository, RuleArticleRepository, RuleSearch {
   private readonly transact: Transact;
@@ -24,73 +25,62 @@ export class PostgresRules implements RulebookRepository, RuleArticleRepository,
   async findRulebook(id: RulebookId): Promise<Rulebook | null> {
     if (!isUuid(id)) return null;
     return this.transact(async (db) => {
-      const { rows } = await db.query<Rulebook>(`select ${RULEBOOK} from public.rulebooks where id = $1`, [id]);
-      return rows[0] ?? null;
+      const [rulebook] = await db.select().from(rulebooks).where(eq(rulebooks.id, id));
+      return rulebook ?? null;
     });
   }
 
   async findRulebookByName(subdivisionId: SubdivisionId, normalizedName: string): Promise<Rulebook | null> {
     return this.transact(async (db) => {
-      const { rows } = await db.query<Rulebook>(`select ${RULEBOOK} from public.rulebooks where subdivision_id = $1 and normalized_name = $2`, [
-        subdivisionId,
-        normalizedName,
-      ]);
-      return rows[0] ?? null;
+      const [rulebook] = await db
+        .select()
+        .from(rulebooks)
+        .where(and(eq(rulebooks.subdivisionId, subdivisionId), eq(rulebooks.normalizedName, normalizedName)));
+      return rulebook ?? null;
     });
   }
 
   async saveRulebook(rulebook: Rulebook, audit: RuleAuditEntry): Promise<Result<void, { conflict: true }>> {
-    return this.saveUnlessRepeated("rulebooks_subdivision_id_normalized_name_key", audit, (db) =>
-      db.query("insert into public.rulebooks (id, subdivision_id, name, normalized_name) values ($1, $2, $3, $4)", [
-        rulebook.id,
-        rulebook.subdivisionId,
-        rulebook.name,
-        rulebook.normalizedName,
-      ]),
-    );
+    return this.saveUnlessRepeated("rulebooks_subdivision_id_normalized_name_key", audit, (db) => db.insert(rulebooks).values(rulebook));
   }
 
   async findArticle(id: RuleArticleId): Promise<RuleArticle | null> {
     if (!isUuid(id)) return null;
     return this.transact(async (db) => {
-      const { rows } = await db.query<RuleArticle>(`select ${ARTICLE} from public.rule_articles where id = $1 and status <> 'withdrawn'`, [id]);
-      return rows[0] ?? null;
+      const [article] = await db
+        .select()
+        .from(ruleArticles)
+        .where(and(eq(ruleArticles.id, id), inForce));
+      return article ?? null;
     });
   }
 
   async findByNormalizedTitle(rulebookId: RulebookId, normalizedTitle: string): Promise<RuleArticle | null> {
     return this.transact(async (db) => {
-      const { rows } = await db.query<RuleArticle>(
-        `select ${ARTICLE} from public.rule_articles where rulebook_id = $1 and normalized_title = $2 and status <> 'withdrawn'`,
-        [rulebookId, normalizedTitle],
-      );
-      return rows[0] ?? null;
+      const [article] = await db
+        .select()
+        .from(ruleArticles)
+        .where(and(eq(ruleArticles.rulebookId, rulebookId), eq(ruleArticles.normalizedTitle, normalizedTitle), inForce));
+      return article ?? null;
     });
   }
 
   async save(article: RuleArticle, audit: RuleAuditEntry): Promise<Result<void, { conflict: true }>> {
     // No version or status: every article starts pending at version 1, and the app role cannot choose others.
+    // Not db.insert: it names every column, also those two.
+    const { id, rulebookId, subdivisionId, title, normalizedTitle, body } = article;
     return this.saveUnlessRepeated(TITLE_KEY, audit, (db) =>
-      db.query("insert into public.rule_articles (id, rulebook_id, subdivision_id, title, normalized_title, body) values ($1, $2, $3, $4, $5, $6)", [
-        article.id,
-        article.rulebookId,
-        article.subdivisionId,
-        article.title,
-        article.normalizedTitle,
-        article.body,
-      ]),
+      db.execute(
+        sql`insert into public.rule_articles (id, rulebook_id, subdivision_id, title, normalized_title, body)
+            values (${id}, ${rulebookId}, ${subdivisionId}, ${title}, ${normalizedTitle}, ${body})`,
+      ),
     );
   }
 
   async saveEdit(article: RuleArticle, audit: RuleAuditEntry): Promise<Result<void, { conflict: "version" | "title" }>> {
+    const { id, version, title, normalizedTitle, body } = article;
     try {
-      return await this.change(
-        article.id,
-        article.version - 1,
-        audit,
-        "title = $3, normalized_title = $4, body = $5, version = version + 1, status = 'pending'",
-        [article.title, article.normalizedTitle, article.body],
-      );
+      return await this.change(id, version - 1, audit, { title, normalizedTitle, body, version, status: "pending" });
     } catch (error) {
       if (violatesUnique(error, TITLE_KEY)) return err({ conflict: "title" });
       throw error;
@@ -98,21 +88,20 @@ export class PostgresRules implements RulebookRepository, RuleArticleRepository,
   }
 
   async saveWithdrawal(id: RuleArticleId, version: number, audit: RuleAuditEntry): Promise<Result<void, { conflict: "version" }>> {
-    return this.change(id, version, audit, "status = 'withdrawn'", []);
+    return this.change(id, version, audit, { status: "withdrawn" });
   }
 
   /** The change, the chunks that no longer say what the article says, and the audit entry: all or nothing (R-03, R-16). */
-  private change(id: RuleArticleId, version: number, audit: RuleAuditEntry, set: string, values: string[]): Promise<Result<void, { conflict: "version" }>> {
+  private change(id: RuleArticleId, version: number, audit: RuleAuditEntry, changes: Partial<RuleArticle>): Promise<Result<void, { conflict: "version" }>> {
     return this.transact(async (db) => {
       // First of all, because it locks the row: if it is being indexed, either its chunks are already there to be
       // deleted below, or they will find another version and be discarded (R-05).
-      const { rowCount } = await db.query(`update public.rule_articles set ${set} where id = $1 and version = $2 and status <> 'withdrawn'`, [
-        id,
-        version,
-        ...values,
-      ]);
+      const { rowCount } = await db
+        .update(ruleArticles)
+        .set(changes)
+        .where(and(eq(ruleArticles.id, id), eq(ruleArticles.version, version), inForce));
       if (rowCount === 0) return err({ conflict: "version" });
-      await db.query("delete from public.rule_chunks where article_id = $1", [id]);
+      await db.delete(ruleChunks).where(eq(ruleChunks.articleId, id));
       await insertAudit(db, audit);
       return ok(undefined);
     });
@@ -122,7 +111,7 @@ export class PostgresRules implements RulebookRepository, RuleArticleRepository,
   private async saveUnlessRepeated(
     constraint: string,
     audit: RuleAuditEntry,
-    insert: (db: Queryable) => Promise<unknown>,
+    insert: (db: Database) => Promise<unknown>,
   ): Promise<Result<void, { conflict: true }>> {
     try {
       await this.transact(async (db) => {
@@ -139,50 +128,46 @@ export class PostgresRules implements RulebookRepository, RuleArticleRepository,
   async findClosest(embedding: number[], options: { minSimilarity: number; limit: number }): Promise<RuleMatch[]> {
     return this.transact(async (db) => {
       // It does not filter by user: RLS does, in this same query, so what they cannot see takes no place (R-07).
-      // <=> is the cosine distance: 1 - similarity.
-      const { rows } = await db.query<RuleMatch>(
-        `select * from (
-           select c.article_id as "articleId", a.title, b.name as rulebook, d.name as subdivision, c.content as text,
-                  1 - (c.embedding operator(extensions.<=>) $1::extensions.vector) as similarity
-           from public.rule_chunks c
-           join public.rule_articles a on a.id = c.article_id
-           join public.rulebooks b on b.id = a.rulebook_id
-           join public.subdivisions d on d.id = c.subdivision_id
-         ) as chunk
-         where similarity >= $2 order by similarity desc limit $3`,
-        [JSON.stringify(embedding), options.minSimilarity, options.limit],
-      );
-      return rows;
+      // <=> is the cosine distance: 1 - similarity. Its schema is named because the operator is not in the search_path of the app.
+      const similarity = sql<number>`1 - (${ruleChunks.embedding} operator(extensions.<=>) ${JSON.stringify(embedding)}::extensions.vector)`;
+      const chunk = db
+        .select({
+          articleId: ruleChunks.articleId,
+          title: ruleArticles.title,
+          rulebook: sql<string>`${rulebooks.name}`.as("rulebook"),
+          subdivision: sql<string>`${subdivisions.name}`.as("subdivision"),
+          text: ruleChunks.content,
+          similarity: similarity.as("similarity"),
+        })
+        .from(ruleChunks)
+        .innerJoin(ruleArticles, eq(ruleArticles.id, ruleChunks.articleId))
+        .innerJoin(rulebooks, eq(rulebooks.id, ruleArticles.rulebookId))
+        .innerJoin(subdivisions, eq(subdivisions.id, ruleChunks.subdivisionId))
+        .as("chunk");
+      return db.select().from(chunk).where(gte(chunk.similarity, options.minSimilarity)).orderBy(desc(chunk.similarity)).limit(options.limit);
     });
   }
 
   async findPending(): Promise<RuleArticle[]> {
     return this.transact(async (db) => {
-      const { rows } = await db.query<RuleArticle>(`select ${ARTICLE} from public.rule_articles where status = 'pending' order by id`);
-      return rows;
+      return db.select().from(ruleArticles).where(eq(ruleArticles.status, "pending")).orderBy(ruleArticles.id);
     });
   }
 
   async saveChunks(id: RuleArticleId, version: number, chunks: RuleChunk[]): Promise<void> {
     await this.transact(async (db) => {
       // The update locks the row: of two at once, the second waits here and then finds it indexed or changed (R-05).
-      await db.query(
-        `with article as (
-           update public.rule_articles set status = 'indexed' where id = $1 and status = 'pending' and version = $4 returning id, subdivision_id
-         )
-         insert into public.rule_chunks (article_id, subdivision_id, position, content, embedding)
-         select article.id, article.subdivision_id, chunk.position - 1, chunk.content, chunk.embedding::extensions.vector
-         from article, unnest($2::text[], $3::text[]) with ordinality as chunk (content, embedding, position)`,
-        [id, chunks.map((chunk) => chunk.content), chunks.map((chunk) => JSON.stringify(chunk.embedding)), version],
-      );
+      const [article] = await db
+        .update(ruleArticles)
+        .set({ status: "indexed" })
+        .where(and(eq(ruleArticles.id, id), eq(ruleArticles.status, "pending"), eq(ruleArticles.version, version)))
+        .returning({ subdivisionId: ruleArticles.subdivisionId });
+      if (article === undefined) return;
+      await db.insert(ruleChunks).values(chunks.map((chunk, position) => ({ articleId: id, ...article, position, ...chunk })));
     });
   }
 }
 
-async function insertAudit(db: Queryable, { id, actorId, occurredAt, action, subdivisionId, ...details }: RuleAuditEntry): Promise<void> {
-  await db.query(
-    `insert into public.audit_entries (id, actor_id, occurred_at, action, subdivision_id, details)
-     values ($1, $2, $3, $4, $5, $6)`,
-    [id, actorId, occurredAt, action, subdivisionId, details],
-  );
+async function insertAudit(db: Database, { id, actorId, occurredAt, action, subdivisionId, ...details }: RuleAuditEntry): Promise<void> {
+  await db.insert(auditEntries).values({ id, actorId, occurredAt, action, subdivisionId, details });
 }

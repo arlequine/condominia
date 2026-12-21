@@ -1,5 +1,8 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
+import { inspect } from "node:util";
+import { sql } from "drizzle-orm";
+import { DatabaseError } from "pg";
 import { describe, onTestFinished, test } from "vitest";
 import { asUser, poolTransact } from "./database.ts";
 import type { UserId } from "../catalog/types.ts";
@@ -17,7 +20,7 @@ describe("poolTransact", () => {
     const id = randomUUID();
     await assert.rejects(
       transact(async (db) => {
-        await db.query("insert into public.residentials (id, name) values ($1, 'Residencial')", [id]);
+        await db.execute(sql`insert into public.residentials (id, name) values (${id}, 'Residencial')`);
         throw new Error("boom");
       }),
       /boom/,
@@ -26,10 +29,18 @@ describe("poolTransact", () => {
     assert.deepEqual(rows, []);
   });
 
+  test("the error is what Postgres said, without the parameters of the query, which may be personal data (RNF-05)", async () => {
+    const { transact } = setUp();
+    const failure = await transact((db) => db.execute(sql`select ${"ana@valle-real.example"}::text, 1 / 0`)).catch((error: unknown) => error);
+    assert.ok(failure instanceof DatabaseError);
+    assert.equal(failure.message, "division by zero");
+    assert.ok(!inspect(failure).includes("ana@"));
+  });
+
   test("a connection that dies halfway does not go back to the pool", async () => {
     const { pool, transact } = setUp();
     pool.on("error", () => {});
-    await assert.rejects(transact((db) => db.query("select pg_terminate_backend(pg_backend_pid())")));
+    await assert.rejects(transact((db) => db.execute(sql`select pg_terminate_backend(pg_backend_pid())`)));
     assert.equal(pool.totalCount, 0);
     assert.equal(await transact(async () => "alive"), "alive");
   });
@@ -44,7 +55,7 @@ describe("asUser", () => {
     onTestFinished(() => pool.end());
     const userId = randomUUID() as string as UserId;
 
-    const inside = await asUser(poolTransact(pool), userId)((db) => db.query(WHO));
+    const inside = await asUser(poolTransact(pool), userId)((db) => db.execute(sql.raw(WHO)));
     assert.deepEqual(inside.rows, [{ role: "condominia_app", userId }]);
 
     const after = await pool.query(WHO);
@@ -55,9 +66,9 @@ describe("asUser", () => {
     const pool = localPool(2);
     onTestFinished(() => pool.end());
     const users = Array.from({ length: 20 }, () => randomUUID() as string as UserId);
-    const seen = await Promise.all(users.map((user) => asUser(poolTransact(pool), user)((db) => db.query(WHO))));
+    const seen = await Promise.all(users.map((user) => asUser(poolTransact(pool), user)((db) => db.execute(sql.raw(WHO)))));
     assert.deepEqual(
-      seen.map((result) => result.rows[0].userId),
+      seen.map((result) => result.rows[0]!["userId"]),
       users,
     );
   });

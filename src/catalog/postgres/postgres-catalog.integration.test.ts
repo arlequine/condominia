@@ -93,7 +93,7 @@ describe("PostgresCatalog · concurrency (R-12)", () => {
       await vi.waitFor(async () => {
         const { rows } = await pool.query(
           `select count(*)::int as n from pg_stat_activity
-           where wait_event_type = 'Lock' and pid <> $1 and query like 'insert into public.units%'`,
+           where wait_event_type = 'Lock' and pid <> $1 and query like 'insert into "units"%'`,
           [blockerRows[0].pid],
         );
         assert.equal(rows[0].n, 2);

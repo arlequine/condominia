@@ -4,7 +4,7 @@ import { randomUUID } from "node:crypto";
 import { describe, onTestFinished, test } from "vitest";
 import type { AuditEntryId, ResidentialId, SectionId, SubdivisionId, SubdivisionLocation, UserId } from "../../catalog/types.ts";
 import { asUser, poolTransact } from "../../postgres/database.ts";
-import type { Queryable } from "../../postgres/database.ts";
+import type { Queryable } from "../../postgres/test-support.ts";
 import { deleteResidential, emptyDatabase, insertScope, insertSection, localPool, readAudit, seededDatabase } from "../../postgres/test-support.ts";
 import { FakeEmbedder } from "../in-memory/fake-embedder.ts";
 import { searchRules } from "../search-rules.ts";

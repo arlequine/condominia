@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | Aceptado |
+| Estado | Reemplazado por [ADR-0025](0025-drizzle.md) |
 | Fecha | 2026-12-07 |
 | Sesión | S7 |
 

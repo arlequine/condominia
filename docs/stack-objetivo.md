@@ -32,8 +32,8 @@ Es un índice: los porqués estarán en los [ADR](adr/README.md); los marcados c
 | Frontera con el navegador | Regla de Oxlint | Que falle el lint si `src/client/` importa de la API algo que no sean tipos | `server-only`, que es de Next.js | ADR-0023 (nuevo) |
 | Base de datos | PostgreSQL 18: Neon en la nube, Docker en local | Datos, con una rama por entorno | Supabase; D1; compartir la base con otro producto | ADR-0024 (nuevo) |
 | Conexión | Hyperdrive, con la caché apagada, y `pg` | Reutilizar conexiones desde el Worker | La caché de Hyperdrive: lo que ve cada quien depende de RLS | ADR-0024 (nuevo) |
-| Acceso a datos | `drizzle-orm` | Consultas tipadas, con una transacción por operación | Consultar fuera de `transactAs(userId)`; `drizzle-kit push` | ADR-0025 (nuevo) |
-| Migraciones | `drizzle-kit` | Generar SQL solo aditivo, revisado por un guard en la CI; RLS y funciones, en migraciones SQL a mano | La CLI de Supabase; editar una migración ya aplicada | ADR-0025 (nuevo) |
+| Acceso a datos | `drizzle-orm` | Consultas tipadas, con una transacción por operación | Consultar fuera de `transactAs(userId)`; `drizzle-kit push` | [0025](adr/0025-drizzle.md) |
+| Migraciones | `drizzle-kit` | Generar SQL solo aditivo, revisado por un guard en la CI; RLS y funciones, en migraciones SQL a mano | La CLI de Supabase; editar una migración ya aplicada | [0025](adr/0025-drizzle.md) |
 | Aislamiento | RLS, con un rol propio | Que `condominia_app`, el rol de la app, no vea datos ajenos | `auth.uid()`, que es de Supabase; conectarse con un usuario que se salte RLS | [0012](adr/0012-rls-con-rol-propio.md), enmendado por ADR-0026 (nuevo) |
 | Sesión | `better-auth` | Identificar a residentes, guardias y administración, solo por invitación; los usuarios viven en nuestra base | Cloudflare Access para usuarios finales; registro abierto; decidir permisos con él | ADR-0026 (nuevo) |
 | Vectores | pgvector, extensión de PostgreSQL | Buscar en los reglamentos por su significado | Un índice vectorial: con RLS, descarta resultados válidos | — |
