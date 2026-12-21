@@ -60,7 +60,9 @@ export function prepare({ source, ref, dir, task, condition, install, checkGreen
 // Gone from disk but not a pending deletion: `git status` stays clean, so the agent
 // neither sees nor commits it. Only `git show` of an old commit would reveal it.
 function hideHarness(dir: string, git: (...args: string[]) => string): void {
-  const tracked = git("ls-files", "--", ...harnessPaths).split("\n").filter((path) => path !== "");
+  const tracked = git("ls-files", "--", ...harnessPaths)
+    .split("\n")
+    .filter((path) => path !== "");
   const hidden = tracked.filter((path) => !suiteData.includes(path));
   const kept = tracked.filter((path) => suiteData.includes(path));
   if (hidden.length > 0) git("update-index", "--skip-worktree", "--", ...hidden);

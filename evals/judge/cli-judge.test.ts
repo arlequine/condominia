@@ -90,7 +90,10 @@ test("runClaude runs the claude on PATH with the args, stdin and cwd, outside an
   const bin = mkdtempSync(join(tmpdir(), "fake-claude-"));
   const cwd = mkdtempSync(join(tmpdir(), "fake-cwd-"));
   // A stand-in claude: prints its args, stdin, cwd and whether it inherited CLAUDECODE.
-  writeFileSync(join(bin, "claude"), '#!/bin/sh\necho "args=$*"; echo "stdin=$(cat)"; echo "cwd=$(pwd)"; echo "nested=${CLAUDECODE:-no}"; echo err >&2; exit 3\n');
+  writeFileSync(
+    join(bin, "claude"),
+    '#!/bin/sh\necho "args=$*"; echo "stdin=$(cat)"; echo "cwd=$(pwd)"; echo "nested=${CLAUDECODE:-no}"; echo err >&2; exit 3\n',
+  );
   chmodSync(join(bin, "claude"), 0o755);
   const saved = { PATH: process.env["PATH"], CLAUDECODE: process.env["CLAUDECODE"] };
   process.env["PATH"] = `${bin}:${saved.PATH}`;

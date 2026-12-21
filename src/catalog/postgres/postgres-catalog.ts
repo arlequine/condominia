@@ -89,10 +89,7 @@ export class PostgresCatalog implements SubdivisionRepository, UnitRepository {
 /** Shared with the accounts adapter: both ports look sections up. */
 export async function selectSection(db: Queryable, id: SectionId): Promise<SectionLocation | null> {
   if (!isUuid(id)) return null;
-  const { rows } = await db.query<SectionLocation>(
-    `select id as "sectionId", residential_id as "residentialId" from public.sections where id = $1`,
-    [id],
-  );
+  const { rows } = await db.query<SectionLocation>(`select id as "sectionId", residential_id as "residentialId" from public.sections where id = $1`, [id]);
   return rows[0] ?? null;
 }
 
@@ -120,8 +117,7 @@ async function insertUnits(db: Queryable, units: Unit[]): Promise<void> {
 }
 
 async function insertAudit(db: Queryable, audit: AuditEntry): Promise<void> {
-  const [sectionId, details] =
-    audit.action === "SUBDIVISION_CREATED" ? [audit.sectionId, { name: audit.name }] : [null, { labels: audit.labels }];
+  const [sectionId, details] = audit.action === "SUBDIVISION_CREATED" ? [audit.sectionId, { name: audit.name }] : [null, { labels: audit.labels }];
   await db.query(
     `insert into public.audit_entries (id, actor_id, occurred_at, action, section_id, subdivision_id, details)
      values ($1, $2, $3, $4, $5, $6, $7)`,

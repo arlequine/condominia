@@ -21,7 +21,8 @@ const limitTurns = createMiddleware({
   afterModel: {
     canJumpTo: ["end"],
     // Only the turns of this question: the conversation keeps those of the earlier ones (B-06).
-    hook: ({ messages }) => (thisQuestion(messages).filter((message) => AIMessage.isInstance(message)).length >= MAX_TURNS ? { jumpTo: "end" as const } : undefined),
+    hook: ({ messages }) =>
+      thisQuestion(messages).filter((message) => AIMessage.isInstance(message)).length >= MAX_TURNS ? { jumpTo: "end" as const } : undefined,
   },
 });
 
@@ -67,12 +68,22 @@ export async function* streamAgentLoop(
   { model, tools, site, checkpointer }: AssistantDeps,
   signal?: AbortSignal,
 ): AsyncGenerator<LoopEvent, LoopEnd> {
-  const agent = createAgent({ model, tools, systemPrompt: instructionsFor(site), middleware: [limitTurns, onlyRejectionsForTheModel, onlyWhatTheModelReceives], checkpointer });
+  const agent = createAgent({
+    model,
+    tools,
+    systemPrompt: instructionsFor(site),
+    middleware: [limitTurns, onlyRejectionsForTheModel, onlyWhatTheModelReceives],
+    checkpointer,
+  });
   let messages: BaseMessage[] = [];
   const paused: Approval[] = [];
   const start = "question" in input ? { messages: [{ role: "user", content: input.question }] } : new Command({ resume: input.resume });
   try {
-    const stream = await agent.stream(start, { configurable: { thread_id: input.threadId }, streamMode: ["messages", "updates", "values"], ...(signal && { signal }) });
+    const stream = await agent.stream(start, {
+      configurable: { thread_id: input.threadId },
+      streamMode: ["messages", "updates", "values"],
+      ...(signal && { signal }),
+    });
     for await (const [mode, data] of stream) {
       if (mode === "messages") {
         const [part] = data;

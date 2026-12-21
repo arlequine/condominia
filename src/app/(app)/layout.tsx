@@ -38,9 +38,7 @@ const NAVIGATION: { label: string; links: { href: PagePath; label: string; icon:
 ];
 
 function navigationOf(role: Role): NavGroup[] {
-  return NAVIGATION.map(({ label, links }) => ({ label, links: links.filter(({ href }) => canOpen(role, href)) })).filter(
-    ({ links }) => links.length > 0,
-  );
+  return NAVIGATION.map(({ label, links }) => ({ label, links: links.filter(({ href }) => canOpen(role, href)) })).filter(({ links }) => links.length > 0);
 }
 
 export default async function AppLayout({ children }: { children: ReactNode }) {
@@ -49,9 +47,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
     return (
       <main className="mx-auto flex min-h-svh max-w-sm flex-col justify-center gap-4 p-4">
         <Alert>
-          <AlertTitle className="line-clamp-none">
-            {access.kind === "deactivated" ? "Cuenta desactivada" : "Tu cuenta no tiene acceso a CondominIA"}
-          </AlertTitle>
+          <AlertTitle className="line-clamp-none">{access.kind === "deactivated" ? "Cuenta desactivada" : "Tu cuenta no tiene acceso a CondominIA"}</AlertTitle>
         </Alert>
         <LogOut />
       </main>
@@ -73,9 +69,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
 
   return (
     <div className="min-h-svh md:grid md:grid-cols-[15rem_minmax(0,1fr)]">
-      <aside className="hidden bg-sidebar p-4 text-sidebar-foreground md:sticky md:top-0 md:block md:h-svh md:overflow-y-auto">
-        {menu}
-      </aside>
+      <aside className="hidden bg-sidebar p-4 text-sidebar-foreground md:sticky md:top-0 md:block md:h-svh md:overflow-y-auto">{menu}</aside>
       <div>
         <header className="flex items-center gap-2 border-b bg-card px-4 py-2">
           <MobileMenu>{menu}</MobileMenu>

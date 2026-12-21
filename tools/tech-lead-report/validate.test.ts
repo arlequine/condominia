@@ -139,9 +139,7 @@ describe("validateReport", () => {
   });
 
   test("rejects a declared grade that does not follow from the findings", async () => {
-    expect(await validate(report({ grade: "B" }))).toEqual([
-      "La nota declarada es B, pero según los hallazgos es C.",
-    ]);
+    expect(await validate(report({ grade: "B" }))).toEqual(["La nota declarada es B, pero según los hallazgos es C."]);
   });
 
   test("rejects findings that are not ordered from blocker to minor", async () => {
@@ -172,9 +170,7 @@ describe("validateReport", () => {
     ["a file the site does not publish", "assets/missing.js"],
     ["a path that leaves the site root", "../secret.txt"],
   ])("rejects evidence that points to %s", async (_case, path) => {
-    const errors = await validate(
-      report({ findings: [{ ...heavyBundle, evidence: { ...heavyBundle.evidence, path } }], grade: "B" }),
-    );
+    const errors = await validate(report({ findings: [{ ...heavyBundle, evidence: { ...heavyBundle.evidence, path } }], grade: "B" }));
 
     expect(errors).toEqual([`TL-002: la evidencia cita ${path}, que el sitio no publica.`]);
   });
@@ -186,9 +182,7 @@ describe("validateReport", () => {
   });
 
   test("reports every problem at once, so the agent can fix them in one pass", async () => {
-    const errors = await validate(
-      report({ findings: [missingAlt, { ...sitemapMissing, rule: "SEO-INVENTED" }], grade: "A" }),
-    );
+    const errors = await validate(report({ findings: [missingAlt, { ...sitemapMissing, rule: "SEO-INVENTED" }], grade: "A" }));
 
     expect(errors).toEqual([
       "Los hallazgos deben ir de bloqueante a menor: TL-001 (blocker) va después de TL-003 (minor).",

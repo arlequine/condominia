@@ -6,17 +6,7 @@ import { randomUUID } from "node:crypto";
 import { describe, test } from "vitest";
 import type { SubdivisionRepository, UnitRepository } from "./ports.ts";
 import { err, ok } from "./types.ts";
-import type {
-  AuditEntry,
-  AuditEntryId,
-  ResidentialId,
-  SectionId,
-  Subdivision,
-  SubdivisionId,
-  Unit,
-  UnitId,
-  UserId,
-} from "./types.ts";
+import type { AuditEntry, AuditEntryId, ResidentialId, SectionId, Subdivision, SubdivisionId, Unit, UnitId, UserId } from "./types.ts";
 
 /** What each adapter provides for the admin who acts: the repository under test, plus setup and inspection outside the ports. */
 export interface CatalogFixture {

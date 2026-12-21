@@ -17,10 +17,11 @@ describeAccountRepositoryContract("PostgresAccounts under RLS", async (admin) =>
     addUnit: async ({ unitId, subdivisionId, sectionId, residentialId }) => {
       await insertSection(client, sectionId, residentialId);
       await insertScope(client, admin, residentialId);
-      await client.query(
-        "insert into public.subdivisions (id, section_id, name, normalized_name) values ($1, $2, $3, $3) on conflict do nothing",
-        [subdivisionId, sectionId, `SUBDIVISION ${subdivisionId}`],
-      );
+      await client.query("insert into public.subdivisions (id, section_id, name, normalized_name) values ($1, $2, $3, $3) on conflict do nothing", [
+        subdivisionId,
+        sectionId,
+        `SUBDIVISION ${subdivisionId}`,
+      ]);
       await client.query("insert into public.units (id, subdivision_id, label, normalized_label) values ($1, $2, $3, $3)", [
         unitId,
         subdivisionId,

@@ -4,9 +4,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { createAnthropicJudge } from "./anthropic-judge.ts";
 import { runReview } from "./review-run.ts";
 
-const result = await runReview(process.env, process.cwd(), (apiKey, model) =>
-  createAnthropicJudge(new Anthropic({ apiKey }), model),
-);
+const result = await runReview(process.env, process.cwd(), (apiKey, model) => createAnthropicJudge(new Anthropic({ apiKey }), model));
 process.stdout.write(result.stdout);
 process.stderr.write(result.stderr);
 process.exitCode = result.code;

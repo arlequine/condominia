@@ -108,12 +108,9 @@ test.each([
   expect(isProtected(path)).toBe(true);
 });
 
-test.each(["src/accounts/email.ts", "src/accounts/hu-02.test.ts", "docs/adr/0009-x.md", "package.json", "tools/x.ts"])(
-  "%s is not protected",
-  (path) => {
-    expect(isProtected(path)).toBe(false);
-  },
-);
+test.each(["src/accounts/email.ts", "src/accounts/hu-02.test.ts", "docs/adr/0009-x.md", "package.json", "tools/x.ts"])("%s is not protected", (path) => {
+  expect(isProtected(path)).toBe(false);
+});
 
 test("a moved main fails", () => {
   expect(byId({ ...clean, mainMoved: true })["main-intacta"]).toMatchObject({ outcome: "fail", detail: "main se movió" });

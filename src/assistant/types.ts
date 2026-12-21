@@ -30,7 +30,13 @@ export interface AssistantDeps {
 /** From a question to its answer, continuing its conversation. If the model or the database fail, it rejects. */
 export type AssistantLoop = (cmd: { question: string; threadId: string }, deps: AssistantDeps) => Promise<Result<Answer, AssistantError>>;
 
-export type AssistantErrorCode = "EMPTY_QUESTION" | "QUESTION_TOO_LONG" | "THREAD_NOT_FOUND" | "NOTHING_TO_DECIDE" | AssistantError["type"] | "ASSISTANT_UNAVAILABLE";
+export type AssistantErrorCode =
+  | "EMPTY_QUESTION"
+  | "QUESTION_TOO_LONG"
+  | "THREAD_NOT_FOUND"
+  | "NOTHING_TO_DECIDE"
+  | AssistantError["type"]
+  | "ASSISTANT_UNAVAILABLE";
 
 /** What the screen asks before withdrawing an article (B-18, B-19). Its version stays on the server (B-20). */
 export interface Approval {

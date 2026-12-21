@@ -52,10 +52,12 @@ const graded: (Case & Graded & { seconds: number })[] = [];
 for (const c of cases) {
   const started = Date.now();
   // Each case is a conversation of its own: one question must not carry the others.
-  const result = await createAgentLoop({ question: c.question, threadId: randomUUID() }, { model, tools, site: "none", checkpointer: new MemorySaver() }).catch((error: Error) => {
-    console.error(error.message);
-    return { ok: false as const, error: { type: "UNAVAILABLE" as const, message: error.message } };
-  });
+  const result = await createAgentLoop({ question: c.question, threadId: randomUUID() }, { model, tools, site: "none", checkpointer: new MemorySaver() }).catch(
+    (error: Error) => {
+      console.error(error.message);
+      return { ok: false as const, error: { type: "UNAVAILABLE" as const, message: error.message } };
+    },
+  );
   graded.push({ ...c, ...grade(c.expected, result), seconds: (Date.now() - started) / 1000 });
   console.error(`${graded.length}/${cases.length} ${graded.at(-1)!.passed ? "✓" : "✗"} ${c.question}`);
   if (!graded.at(-1)!.passed) console.error(`   ${graded.at(-1)!.answer.slice(0, 300)}`);

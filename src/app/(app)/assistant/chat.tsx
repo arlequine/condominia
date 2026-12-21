@@ -56,8 +56,7 @@ export function Chat({ threadId: opened, resumed }: { threadId: string; resumed:
   }
 
   async function send(index: number, body: object) {
-    const update = (change: (exchange: Exchange) => Exchange) =>
-      setExchanges((all) => all.map((exchange, i) => (i === index ? change(exchange) : exchange)));
+    const update = (change: (exchange: Exchange) => Exchange) => setExchanges((all) => all.map((exchange, i) => (i === index ? change(exchange) : exchange)));
     let ended = false;
     try {
       const response = await fetch("/api/assistant", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });

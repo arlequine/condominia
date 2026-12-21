@@ -38,9 +38,7 @@ test("the log line shows every token count, the reasoning share and the cost", (
     cacheCreationInputTokens: 0,
   });
 
-  expect(line).toBe(
-    "Revisor: uso de claude-opus-5-5 · entrada 1200 · caché leída 0 · caché escrita 0 · salida 300 (razonamiento 250) · costo 0.010800 USD\n",
-  );
+  expect(line).toBe("Revisor: uso de claude-opus-5-5 · entrada 1200 · caché leída 0 · caché escrita 0 · salida 300 (razonamiento 250) · costo 0.010800 USD\n");
 });
 
 test("the log line omits the reasoning share when unknown and says when the cost is unknown", () => {

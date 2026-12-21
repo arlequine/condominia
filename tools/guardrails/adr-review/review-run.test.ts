@@ -8,8 +8,7 @@ import { runReview } from "./review-run.ts";
 
 let repo: string;
 
-const git = (...args: string[]) =>
-  execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@t", ...args], { cwd: repo, encoding: "utf8" }).trim();
+const git = (...args: string[]) => execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@t", ...args], { cwd: repo, encoding: "utf8" }).trim();
 
 const commit = (files: Record<string, string>) => {
   for (const [path, content] of Object.entries(files)) {
@@ -27,17 +26,18 @@ const pkg = (dependencies: Record<string, string>) => JSON.stringify({ name: "x"
 // It answers as the model it was asked for, unless `answeredBy` says a fallback answered.
 function fakeJudge(reply: ModelReply | Error, answeredBy?: string) {
   const calls: { apiKey: string; model: string; system: string; user: string }[] = [];
-  const makeJudge = (apiKey: string, model: string): JudgeModel => async (prompt) => {
-    calls.push({ apiKey, model, ...prompt });
-    if (reply instanceof Error) throw reply;
-    return { reply, model: answeredBy ?? model, usage };
-  };
+  const makeJudge =
+    (apiKey: string, model: string): JudgeModel =>
+    async (prompt) => {
+      calls.push({ apiKey, model, ...prompt });
+      if (reply instanceof Error) throw reply;
+      return { reply, model: answeredBy ?? model, usage };
+    };
   return { makeJudge, calls };
 }
 
 const usage = { inputTokens: 1200, outputTokens: 300, thinkingTokens: 250, cacheReadInputTokens: 0, cacheCreationInputTokens: 0 };
-const usageLine =
-  "Revisor: uso de claude-opus-5-5 · entrada 1200 · caché leída 0 · caché escrita 0 · salida 300 (razonamiento 250) · costo 0.010800 USD\n";
+const usageLine = "Revisor: uso de claude-opus-5-5 · entrada 1200 · caché leída 0 · caché escrita 0 · salida 300 (razonamiento 250) · costo 0.010800 USD\n";
 
 const accepted: ModelReply = { kind: "verdict", verdict: { verdict: "accepted", reason: "Solo tipos." } };
 
@@ -67,11 +67,7 @@ test("an exemption is judged against the ADR policy of the BASE, not of the PR",
   });
   const judge = fakeJudge(accepted);
 
-  const result = await runReview(
-    { BASE_SHA: base, HEAD_SHA: head, PR_BODY: "Sin ADR: solo aporta tipos", ANTHROPIC_API_KEY: "k" },
-    repo,
-    judge.makeJudge,
-  );
+  const result = await runReview({ BASE_SHA: base, HEAD_SHA: head, PR_BODY: "Sin ADR: solo aporta tipos", ANTHROPIC_API_KEY: "k" }, repo, judge.makeJudge);
 
   expect(judge.calls).toHaveLength(1);
   const call = judge.calls[0]!;
@@ -92,11 +88,7 @@ test("REVIEW_MODEL chooses the model, for cost calibration", async () => {
   const head = commit({ "package.json": pkg({ zod: "^4.0.0" }) });
   const judge = fakeJudge(accepted);
 
-  await runReview(
-    { BASE_SHA: base, HEAD_SHA: head, PR_BODY: "Sin ADR: x", ANTHROPIC_API_KEY: "k", REVIEW_MODEL: "claude-haiku-5-5" },
-    repo,
-    judge.makeJudge,
-  );
+  await runReview({ BASE_SHA: base, HEAD_SHA: head, PR_BODY: "Sin ADR: x", ANTHROPIC_API_KEY: "k", REVIEW_MODEL: "claude-haiku-5-5" }, repo, judge.makeJudge);
 
   expect(judge.calls[0]?.model).toBe("claude-haiku-5-5");
 });
@@ -136,11 +128,7 @@ test("a base without the ADR policy is a misconfiguration", async () => {
   const base = commit({ "package.json": pkg({}) });
   const head = commit({ "package.json": pkg({ zod: "^4.0.0" }) });
 
-  const result = await runReview(
-    { BASE_SHA: base, HEAD_SHA: head, PR_BODY: "Sin ADR: x", ANTHROPIC_API_KEY: "k" },
-    repo,
-    fakeJudge(accepted).makeJudge,
-  );
+  const result = await runReview({ BASE_SHA: base, HEAD_SHA: head, PR_BODY: "Sin ADR: x", ANTHROPIC_API_KEY: "k" }, repo, fakeJudge(accepted).makeJudge);
 
   expect(result).toEqual({ code: 2, stdout: "", stderr: `Revisor mal configurado: no hay docs/adr/README.md en ${base}.\n` });
 });

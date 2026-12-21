@@ -5,9 +5,7 @@ import type { Actor, SectionLocation, SubdivisionLocation } from "./types.ts";
 
 export function canManageSection(actor: Actor, at: SectionLocation): boolean {
   return actor.scopes.some(
-    (scope) =>
-      (scope.kind === "residential" && scope.id === at.residentialId) ||
-      (scope.kind === "section" && scope.id === at.sectionId),
+    (scope) => (scope.kind === "residential" && scope.id === at.residentialId) || (scope.kind === "section" && scope.id === at.sectionId),
   );
 }
 

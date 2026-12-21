@@ -21,7 +21,10 @@ const ruleSchema = z.strictObject({
   /** Which pages it applies to: every page, or only those meant to be indexed (not 404.html). */
   appliesTo: z.enum(["site", "all-pages", "indexable-pages"]),
   trigger: z.string().min(1),
-  wcag: z.string().regex(/^\d\.\d\.\d+ \((A|AA)\)$/).optional(),
+  wcag: z
+    .string()
+    .regex(/^\d\.\d\.\d+ \((A|AA)\)$/)
+    .optional(),
 });
 
 async function catalog() {

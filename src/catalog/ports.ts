@@ -1,16 +1,5 @@
 // Ports the use cases need from the outside (spec §5.6).
-import type {
-  AuditEntry,
-  AuditEntryId,
-  Result,
-  SectionId,
-  SectionLocation,
-  Subdivision,
-  SubdivisionId,
-  SubdivisionLocation,
-  Unit,
-  UnitId,
-} from "./types.ts";
+import type { AuditEntry, AuditEntryId, Result, SectionId, SectionLocation, Subdivision, SubdivisionId, SubdivisionLocation, Unit, UnitId } from "./types.ts";
 
 export interface SubdivisionRepository {
   findSection(id: SectionId): Promise<SectionLocation | null>;

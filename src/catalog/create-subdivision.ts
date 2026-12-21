@@ -21,10 +21,7 @@ export type CreateSubdivisionError =
   | { type: "SECTION_NOT_FOUND"; message: string }
   | { type: "ALREADY_EXISTS"; message: string };
 
-export async function createSubdivision(
-  cmd: CreateSubdivisionCommand,
-  deps: SubdivisionDeps,
-): Promise<Result<Subdivision, CreateSubdivisionError>> {
+export async function createSubdivision(cmd: CreateSubdivisionCommand, deps: SubdivisionDeps): Promise<Result<Subdivision, CreateSubdivisionError>> {
   // 1. Role (R-14), no lookups.
   if (cmd.actor.role !== "admin") {
     return err({ type: "FORBIDDEN", message: messages.forbidden() });

@@ -65,9 +65,7 @@ function orderErrors(findings: readonly Finding[]): string[] {
   return findings.slice(1).flatMap((finding, index) => {
     const previous = findings[index] as Finding;
     return rank[finding.severity] < rank[previous.severity]
-      ? [
-          `Los hallazgos deben ir de bloqueante a menor: ${finding.id} (${finding.severity}) va después de ${previous.id} (${previous.severity}).`,
-        ]
+      ? [`Los hallazgos deben ir de bloqueante a menor: ${finding.id} (${finding.severity}) va después de ${previous.id} (${previous.severity}).`]
       : [];
   });
 }
@@ -95,7 +93,5 @@ function findingErrors(finding: Finding, rules: RuleCatalog, published: Readonly
 
 function gradeErrors(report: Report): string[] {
   const expected = gradeFor(report.findings, report.inspected);
-  return report.grade === expected
-    ? []
-    : [`La nota declarada es ${report.grade}, pero según los hallazgos es ${expected}.`];
+  return report.grade === expected ? [] : [`La nota declarada es ${report.grade}, pero según los hallazgos es ${expected}.`];
 }

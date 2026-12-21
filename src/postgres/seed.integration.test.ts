@@ -65,7 +65,11 @@ describe("seed · rows the domain could have saved", () => {
       from public.subdivisions d`);
     for (const row of rows) assert.deepEqual(row, { created: 1, audited: row.units, units: row.units });
 
-    const actions = { invited: ["ACCOUNT_INVITED"], active: ["ACCOUNT_INVITED", "ACCOUNT_ACTIVATED"], deactivated: ["ACCOUNT_INVITED", "ACCOUNT_ACTIVATED", "ACCOUNT_DEACTIVATED"] };
+    const actions = {
+      invited: ["ACCOUNT_INVITED"],
+      active: ["ACCOUNT_INVITED", "ACCOUNT_ACTIVATED"],
+      deactivated: ["ACCOUNT_INVITED", "ACCOUNT_ACTIVATED", "ACCOUNT_DEACTIVATED"],
+    };
     const accounts = await rowsOf(`
       select a.email, a.status, coalesce(array_agg(e.action order by e.seq) filter (where e.id is not null), '{}') as actions
       from public.accounts a left join public.audit_entries e on e.account_id = a.id group by a.id`);
@@ -90,25 +94,28 @@ describe("seed · cases that make a leak visible", () => {
   });
 
   test("there is an admin for each kind of scope, and one for each residential", async () => {
-    const [kinds] = await rowsOf("select bool_or(residential_id is not null) as r, bool_or(section_id is not null) as s, bool_or(subdivision_id is not null) as d from public.admin_scopes");
+    const [kinds] = await rowsOf(
+      "select bool_or(residential_id is not null) as r, bool_or(section_id is not null) as s, bool_or(subdivision_id is not null) as d from public.admin_scopes",
+    );
     assert.deepEqual(kinds, { r: true, s: true, d: true });
-    const orphans = await pool.query("select name from public.residentials where id not in (select residential_id from public.admin_scopes where residential_id is not null)");
+    const orphans = await pool.query(
+      "select name from public.residentials where id not in (select residential_id from public.admin_scopes where residential_id is not null)",
+    );
     assert.deepEqual(orphans.rows, []);
   });
 
   test("there are residents and guards, active and without access", async () => {
     const rows = await rowsOf("select distinct role, status from public.accounts order by 1, 2");
-    assert.deepEqual(rows.map(({ role, status }) => `${role} ${status}`), [
-      "guard active",
-      "guard deactivated",
-      "resident active",
-      "resident deactivated",
-      "resident invited",
-    ]);
+    assert.deepEqual(
+      rows.map(({ role, status }) => `${role} ${status}`),
+      ["guard active", "guard deactivated", "resident active", "resident deactivated", "resident invited"],
+    );
   });
 
   test("whoever has activated their account can log in; an invited person cannot yet", async () => {
-    const rows = await rowsOf("select a.email, a.status, u.id is not null as login from public.accounts a left join auth.users u on u.id = a.id and u.email = a.email");
+    const rows = await rowsOf(
+      "select a.email, a.status, u.id is not null as login from public.accounts a left join auth.users u on u.id = a.id and u.email = a.email",
+    );
     for (const { email, status, login } of rows) assert.equal(login, status !== "invited", email);
   });
 });

@@ -35,7 +35,14 @@ describe("VoyageEmbedder", () => {
   });
 
   test("the embeddings come in the order of the texts, whatever the order of the answer", async () => {
-    const { embedder } = setUp(() => answer({ data: [{ index: 1, embedding: vector(0.2) }, { index: 0, embedding: vector(0.1) }] }));
+    const { embedder } = setUp(() =>
+      answer({
+        data: [
+          { index: 1, embedding: vector(0.2) },
+          { index: 0, embedding: vector(0.1) },
+        ],
+      }),
+    );
     assert.deepEqual(await embedder.embed(["a", "b"], "document"), ok([vector(0.1), vector(0.2)]));
   });
 
@@ -58,7 +65,16 @@ describe("VoyageEmbedder", () => {
     ["it has another shape", () => answer({ embeddings: [] })],
     ["a vector has another size", () => answer({ data: [{ index: 0, embedding: [1, 2] }] })],
     ["a text is missing", () => answer({ data: [] })],
-    ["a text is repeated", () => answer({ data: [{ index: 0, embedding: vector(1) }, { index: 0, embedding: vector(1) }] })],
+    [
+      "a text is repeated",
+      () =>
+        answer({
+          data: [
+            { index: 0, embedding: vector(1) },
+            { index: 0, embedding: vector(1) },
+          ],
+        }),
+    ],
     ["it answers another text", () => answer({ data: [{ index: 1, embedding: vector(1) }] })],
   ])("an answer that cannot be trusted is a failure: %s", async (_, respond) => {
     const { embedder, reported } = setUp(respond);
@@ -70,10 +86,7 @@ describe("VoyageEmbedder", () => {
     ["query", { query: 10, document: 60_000 }],
     ["document", { query: 60_000, document: 10 }],
   ] as const)("a %s that takes too long is a failure (R-04, R-10)", async (kind, timeouts) => {
-    const { embedder, reported } = setUp(
-      (signal) => new Promise((_, reject) => signal.addEventListener("abort", () => reject(signal.reason))),
-      timeouts,
-    );
+    const { embedder, reported } = setUp((signal) => new Promise((_, reject) => signal.addEventListener("abort", () => reject(signal.reason))), timeouts);
     assert.deepEqual(await embedder.embed(["a"], kind), unavailable);
     assert.deepEqual(reported, ["Voyage: TimeoutError"]);
   });

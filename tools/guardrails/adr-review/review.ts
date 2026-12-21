@@ -12,10 +12,7 @@ export const verdictSchema = z.object({
 });
 export type Verdict = z.infer<typeof verdictSchema>;
 
-export type ModelReply =
-  | { kind: "verdict"; verdict: Verdict }
-  | { kind: "refusal" }
-  | { kind: "unparsed"; stopReason: string };
+export type ModelReply = { kind: "verdict"; verdict: Verdict } | { kind: "refusal" } | { kind: "unparsed"; stopReason: string };
 
 export interface Prompt {
   system: string;

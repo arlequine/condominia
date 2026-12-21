@@ -15,7 +15,14 @@ import { conversationMemory, MEMORY_SCHEMA } from "./memory.ts";
 const pool = localPool(4);
 afterAll(() => pool.end());
 
-const alberca: RuleMatch = { articleId: "article-1" as RuleArticleId, title: "Alberca", rulebook: "Interno", subdivision: "Los Robles", text: "De 8:00 a 20:00", similarity: 0.9 };
+const alberca: RuleMatch = {
+  articleId: "article-1" as RuleArticleId,
+  title: "Alberca",
+  rulebook: "Interno",
+  subdivision: "Los Robles",
+  text: "De 8:00 a 20:00",
+  similarity: 0.9,
+};
 
 test("its tables come from the migration: setup() has nothing to do", async () => {
   const versions = async () => (await pool.query(`select array_agg(v order by v) as v from ${MEMORY_SCHEMA}.checkpoint_migrations`)).rows[0].v;
@@ -33,7 +40,9 @@ test("a conversation comes back whole, with the articles its searches found (B-1
     .respond(new AIMessage({ content: "", tool_calls: [{ name: "search_rules", args: { query: "alberca" }, id: "1", type: "tool_call" }] }))
     .respond(new AIMessage("De 8:00 a 20:00"));
   const tools = [searchRulesTool(async () => ok([alberca]))];
-  assert.ok((await createAgentLoop({ question: "¿Horario de la alberca?", threadId }, { model, tools, site: "none", checkpointer: conversationMemory(pool) })).ok);
+  assert.ok(
+    (await createAgentLoop({ question: "¿Horario de la alberca?", threadId }, { model, tools, site: "none", checkpointer: conversationMemory(pool) })).ok,
+  );
 
   // Another instance, as another request of the server would have.
   const saved = await conversationMemory(pool).getTuple({ configurable: { thread_id: threadId } });

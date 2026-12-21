@@ -24,7 +24,10 @@ const pool = localPool(4);
 afterAll(() => pool.end());
 
 const withdraws = (articleId: string): AIMessageChunk[] => [
-  new AIMessageChunk({ content: "", tool_call_chunks: [{ name: "withdraw_article", args: JSON.stringify({ articleId }), id: "w", index: 0, type: "tool_call_chunk" }] }),
+  new AIMessageChunk({
+    content: "",
+    tool_call_chunks: [{ name: "withdraw_article", args: JSON.stringify({ articleId }), id: "w", index: 0, type: "tool_call_chunk" }],
+  }),
 ];
 
 /** The administration of Valle Real, with the seed, asking in a new conversation. */
@@ -54,11 +57,11 @@ async function asValleReal() {
   const asks = (replies: Reply[]) => {
     const model = new ScriptedModel(replies);
     const deps: AskDeps = {
-    model: async () => model,
-    openToolbox: async () => ({ tools: [withdrawArticleTool(postgresWithdraw(actor!, asUser(transact, admin)))], site: "none", close: async () => {} }),
-    // The owner is checked in postgres-threads.integration.test.ts.
-    threads: new InMemoryThreads({ [threadId]: "admin" }, "admin"),
-    checkpointer: conversationMemory(pool),
+      model: async () => model,
+      openToolbox: async () => ({ tools: [withdrawArticleTool(postgresWithdraw(actor!, asUser(transact, admin)))], site: "none", close: async () => {} }),
+      // The owner is checked in postgres-threads.integration.test.ts.
+      threads: new InMemoryThreads({ [threadId]: "admin" }, "admin"),
+      checkpointer: conversationMemory(pool),
     };
     return {
       model,

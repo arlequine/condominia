@@ -100,10 +100,7 @@ async function selectAccount(db: Queryable, condition: "id = $1" | "email = $1",
 }
 
 async function countOpen(db: Queryable, condition: "unit_id = $1" | "section_id = $1", value: string): Promise<number> {
-  const { rows } = await db.query<{ n: number }>(
-    `select count(*)::int as n from public.accounts where ${condition} and status <> 'deactivated'`,
-    [value],
-  );
+  const { rows } = await db.query<{ n: number }>(`select count(*)::int as n from public.accounts where ${condition} and status <> 'deactivated'`, [value]);
   return rows[0]!.n;
 }
 
@@ -111,8 +108,7 @@ function toAccount(row: AccountRow): Account {
   return {
     id: row.id,
     email: row.email,
-    assignment:
-      row.role === "resident" ? { role: "resident", unitId: row.unit_id! } : { role: "guard", sectionId: row.section_id! },
+    assignment: row.role === "resident" ? { role: "resident", unitId: row.unit_id! } : { role: "guard", sectionId: row.section_id! },
     status: row.status,
     activation: row.code_hash === null ? null : { codeHash: row.code_hash, expiresAt: row.code_expires_at! },
   };

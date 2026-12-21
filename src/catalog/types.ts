@@ -14,10 +14,7 @@ export const err = <E>(error: E): { ok: false; error: E } => ({ ok: false, error
 
 export type Role = "admin" | "resident" | "guard";
 
-export type AdminScope =
-  | { kind: "residential"; id: ResidentialId }
-  | { kind: "section"; id: SectionId }
-  | { kind: "subdivision"; id: SubdivisionId };
+export type AdminScope = { kind: "residential"; id: ResidentialId } | { kind: "section"; id: SectionId } | { kind: "subdivision"; id: SubdivisionId };
 
 export interface Actor {
   id: UserId;

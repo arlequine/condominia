@@ -56,6 +56,9 @@ describe("asUser", () => {
     onTestFinished(() => pool.end());
     const users = Array.from({ length: 20 }, () => randomUUID() as string as UserId);
     const seen = await Promise.all(users.map((user) => asUser(poolTransact(pool), user)((db) => db.query(WHO))));
-    assert.deepEqual(seen.map((result) => result.rows[0].userId), users);
+    assert.deepEqual(
+      seen.map((result) => result.rows[0].userId),
+      users,
+    );
   });
 });

@@ -11,10 +11,7 @@ import type { RuleMatch } from "./types.ts";
 export type SearchRulesError = { type: "EMPTY_QUESTION" | "QUESTION_TOO_LONG" | "UNAVAILABLE"; message: string };
 
 /** Whoever asks is whoever the repository acts for: it only finds what they can see (R-07). */
-export async function searchRules(
-  cmd: { question: string },
-  deps: { repo: RuleSearch; embedder: Embedder },
-): Promise<Result<RuleMatch[], SearchRulesError>> {
+export async function searchRules(cmd: { question: string }, deps: { repo: RuleSearch; embedder: Embedder }): Promise<Result<RuleMatch[], SearchRulesError>> {
   // Before calling the provider: each call costs (R-09).
   const question = cleanBody(cmd.question);
   if (question === "") return err({ type: "EMPTY_QUESTION", message: messages.emptyQuestion() });

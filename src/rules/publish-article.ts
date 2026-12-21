@@ -18,10 +18,7 @@ export interface PublishArticleCommand {
 
 export type PublishArticleError = ArticleTextError | { type: "FORBIDDEN" | "RULEBOOK_NOT_FOUND" | "ALREADY_EXISTS"; message: string };
 
-export async function publishArticle(
-  cmd: PublishArticleCommand,
-  deps: PublishArticleDeps,
-): Promise<Result<RuleArticle, PublishArticleError>> {
+export async function publishArticle(cmd: PublishArticleCommand, deps: PublishArticleDeps): Promise<Result<RuleArticle, PublishArticleError>> {
   // 1. Role (R-02), no lookups.
   if (cmd.actor.role !== "admin") return err({ type: "FORBIDDEN", message: messages.forbidden() });
 

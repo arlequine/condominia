@@ -81,10 +81,26 @@ describe("validate-report CLI", () => {
   });
 
   test.each([
-    ["no report path", (_r: string, rules: string, root: string) => ["--rules", rules, "--root", root], "Uso: validate-report <reporte.json> --rules <reglas.json> [--root <carpeta del sitio>]"],
-    ["two report paths", (r: string, rules: string, root: string) => [r, r, "--rules", rules, "--root", root], "Uso: validate-report <reporte.json> --rules <reglas.json> [--root <carpeta del sitio>]"],
-    ["an unknown option", (r: string, rules: string, root: string) => [r, "--rules", rules, "--root", root, "--fix"], "Uso: validate-report <reporte.json> --rules <reglas.json> [--root <carpeta del sitio>]"],
-    ["no --rules", (r: string, _rules: string, root: string) => [r, "--root", root], "Uso: validate-report <reporte.json> --rules <reglas.json> [--root <carpeta del sitio>]"],
+    [
+      "no report path",
+      (_r: string, rules: string, root: string) => ["--rules", rules, "--root", root],
+      "Uso: validate-report <reporte.json> --rules <reglas.json> [--root <carpeta del sitio>]",
+    ],
+    [
+      "two report paths",
+      (r: string, rules: string, root: string) => [r, r, "--rules", rules, "--root", root],
+      "Uso: validate-report <reporte.json> --rules <reglas.json> [--root <carpeta del sitio>]",
+    ],
+    [
+      "an unknown option",
+      (r: string, rules: string, root: string) => [r, "--rules", rules, "--root", root, "--fix"],
+      "Uso: validate-report <reporte.json> --rules <reglas.json> [--root <carpeta del sitio>]",
+    ],
+    [
+      "no --rules",
+      (r: string, _rules: string, root: string) => [r, "--root", root],
+      "Uso: validate-report <reporte.json> --rules <reglas.json> [--root <carpeta del sitio>]",
+    ],
     ["no root at all", (r: string, rules: string) => [r, "--rules", rules], "Falta la carpeta del sitio: usa --root o SITE_INSPECTOR_ROOT."],
   ])("exits 2 with usage help when there is %s", async (_case, args, message) => {
     const { reportPath, rulesPath, siteRoot } = await setup();

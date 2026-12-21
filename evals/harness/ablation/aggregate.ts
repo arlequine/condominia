@@ -73,9 +73,7 @@ export function rate({ pass, fail, na }: GraderRate): string {
 
 export function table(cells: Cell[]): string {
   const header = `| Grader | ${cells.map((c) => `${c.task} · ${c.condition} · ${c.model.replace(/^claude-/, "")}`).join(" | ")} |`;
-  const graderRows = (cells[0]?.graders ?? []).map(
-    ({ id, label }) => `| ${label} | ${cells.map((c) => cellRate(c, id)).join(" | ")} |`,
-  );
+  const graderRows = (cells[0]?.graders ?? []).map(({ id, label }) => `| ${label} | ${cells.map((c) => cellRate(c, id)).join(" | ")} |`);
   return [
     header,
     `|---|${cells.map(() => "---").join("|")}|`,

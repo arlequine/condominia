@@ -21,9 +21,7 @@ async function Units({ actor, params }: { actor: Actor; params: ListParams }) {
   const [data, subdivisions] = await Promise.all([pageOfUnits(transact, params), listSubdivisions(transact)]);
   // An admin manages every subdivision they see (RNF-05, A-02). Only a hint: createUnitBatch checks it again.
   const manageable =
-    actor.role === "admin"
-      ? subdivisions.map(({ id, name, section, residential }) => ({ id, label: `${residential} / ${section} / ${name}` }))
-      : [];
+    actor.role === "admin" ? subdivisions.map(({ id, name, section, residential }) => ({ id, label: `${residential} / ${section} / ${name}` })) : [];
 
   return (
     <DataTable

@@ -14,7 +14,14 @@ import { searchRulesTool } from "./search-rules-tool.ts";
 const QUESTION = "¿Puedo tener un perro?";
 const [ANA, OTHER_OF_ANA, CIRA] = ["00000000-0000-4000-8000-00000000000a", "00000000-0000-4000-8000-00000000000b", "00000000-0000-4000-8000-00000000000c"];
 const THREAD_NOT_FOUND = { type: "error", code: "THREAD_NOT_FOUND", message: "Esta conversación ya no está disponible. Empieza una nueva" };
-const ruido: RuleMatch = { articleId: "article-1" as RuleArticleId, title: "Ruido", rulebook: "Interno", subdivision: "Los Robles", text: "Hasta las 23:00", similarity: 0.9 };
+const ruido: RuleMatch = {
+  articleId: "article-1" as RuleArticleId,
+  title: "Ruido",
+  rulebook: "Interno",
+  subdivision: "Los Robles",
+  text: "Hasta las 23:00",
+  similarity: 0.9,
+};
 const UNAVAILABLE = { type: "error", code: "ASSISTANT_UNAVAILABLE", message: "El asistente no está disponible. Inténtalo de nuevo en unos minutos" };
 
 let logged: ReturnType<typeof vi.spyOn>;
@@ -118,9 +125,16 @@ describe("Asistente · eventos", () => {
     // The instructions, and the questions and answers of its own conversation: nothing about who asks.
     assert.deepEqual(
       model.calls.map((messages) => messages.map((message) => message.type)),
-      [["system", "human"], ["system", "human", "ai", "human"], ["system", "human"]],
+      [
+        ["system", "human"],
+        ["system", "human", "ai", "human"],
+        ["system", "human"],
+      ],
     );
-    assert.deepEqual(model.calls[1]!.slice(1).map((message) => message.text), ["¿Primera?", "Uno", "¿Segunda?"]);
+    assert.deepEqual(
+      model.calls[1]!.slice(1).map((message) => message.text),
+      ["¿Primera?", "Uno", "¿Segunda?"],
+    );
     assert.equal(model.calls[2]![1]!.text, "¿Tercera?");
     assert.equal(model.calls[0]![0]!.text, model.calls[2]![0]!.text);
     for (const [logged_] of logged.mock.calls) assert.doesNotMatch(String(logged_), /Primera|Segunda|Tercera|Uno|Dos|Tres/);

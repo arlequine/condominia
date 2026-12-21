@@ -24,7 +24,8 @@ function world() {
   const repo = new InMemoryRules();
   repo.addSubdivision(ROBLES);
   repo.addSubdivision(CEDROS);
-  for (const { subdivisionId } of [ROBLES, CEDROS]) repo.addRulebook({ id: rulebookOf(subdivisionId), subdivisionId, name: "Interno", normalizedName: "INTERNO" });
+  for (const { subdivisionId } of [ROBLES, CEDROS])
+    repo.addRulebook({ id: rulebookOf(subdivisionId), subdivisionId, name: "Interno", normalizedName: "INTERNO" });
   const embedder = new FakeEmbedder();
   const deps = { repo, embedder, ids: new SequentialRuleIds(), clock: new FixedClock(new Date("2026-12-08T10:00:00")) };
   const article = (title: string, at = ROBLES, body = "Texto") => ({ actor: adminOf(at), rulebookId: rulebookOf(at.subdivisionId), title, body });

@@ -20,12 +20,7 @@ export function MobileMenu({ children }: { children: ReactNode }) {
           <MenuIcon />
         </Button>
       </SheetTrigger>
-      <SheetContent
-        side="left"
-        aria-describedby={undefined}
-        className="gap-0 bg-sidebar p-4 text-sidebar-foreground"
-        onClick={closeOnLink}
-      >
+      <SheetContent side="left" aria-describedby={undefined} className="gap-0 bg-sidebar p-4 text-sidebar-foreground" onClick={closeOnLink}>
         <SheetTitle className="sr-only">Menú</SheetTitle>
         {children}
       </SheetContent>

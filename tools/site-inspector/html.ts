@@ -112,9 +112,7 @@ function findMeta(elements: Element[], name: string): Element | undefined {
 
 /** WCAG 1.4.4: the page must allow zooming to at least 200 %. */
 function blocksZoom(viewport: string): boolean {
-  const settings = new Map(
-    viewport.split(",").map((pair) => pair.split("=").map((part) => part.trim().toLowerCase()) as [string, string]),
-  );
+  const settings = new Map(viewport.split(",").map((pair) => pair.split("=").map((part) => part.trim().toLowerCase()) as [string, string]));
   const userScalable = settings.get("user-scalable");
   const maximumScale = Number(settings.get("maximum-scale") ?? Number.POSITIVE_INFINITY);
   return userScalable === "no" || userScalable === "0" || maximumScale < 2;

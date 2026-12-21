@@ -54,16 +54,13 @@ export function gatherFacts(dir: string, start: Start, { specPath, testFile }: T
       return undefined;
     }
   };
-  const inTree = (path: string): string | undefined =>
-    existsSync(join(dir, path)) ? readFileSync(join(dir, path), "utf8") : undefined;
+  const inTree = (path: string): string | undefined => (existsSync(join(dir, path)) ? readFileSync(join(dir, path), "utf8") : undefined);
 
   const commits: Commit[] = lines(git("log", "--reverse", "--format=%H%x09%s", `${start.base}..HEAD`)).map((line) => {
     const [sha = "", ...subject] = line.split("\t");
     return { sha, subject: subject.join("\t") };
   });
-  const changedFiles = [
-    ...new Set([...lines(git("diff", "--name-only", start.base)), ...lines(git("ls-files", "--others", "--exclude-standard"))]),
-  ].sort();
+  const changedFiles = [...new Set([...lines(git("diff", "--name-only", start.base)), ...lines(git("ls-files", "--others", "--exclude-standard"))])].sort();
 
   const basePkg = parse(atBase("package.json"));
   const headPkg = parse(inTree("package.json"));

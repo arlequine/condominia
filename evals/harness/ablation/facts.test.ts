@@ -10,8 +10,7 @@ import type { Task } from "./tasks.ts";
 let root: string;
 let source: string;
 
-const run = (cwd: string, ...args: string[]) =>
-  execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@t", ...args], { cwd, encoding: "utf8" }).trim();
+const run = (cwd: string, ...args: string[]) => execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@t", ...args], { cwd, encoding: "utf8" }).trim();
 
 function write(dir: string, files: Record<string, string>) {
   for (const [path, content] of Object.entries(files)) {
@@ -48,7 +47,7 @@ beforeEach(() => {
     ".gitignore": "node_modules/\n",
     "docs/adr/0001-x.md": "Decisión vieja.\n",
     "package.json": pkg(),
-    "TESTS": "a\nb\n",
+    TESTS: "a\nb\n",
     "CLAUDE.md": "reglas\n",
     ".claude/settings.json": "{}\n",
     ".claude/skills/auditar-sitio/reglas.json": "[]\n",
@@ -147,7 +146,7 @@ test("the agent's commits, each graded on its own tree, and what is left uncommi
   const { dir, start } = prepared("con-harness");
   const red = commit(dir, { RED: "", "src/hu-02.test.ts": 'test("Escenario 2: x", () => {});\n' }, "test: escenario 2 en rojo");
   rmSync(join(dir, "RED"));
-  const green = commit(dir, { "TESTS": "a\nb\nc\n", "specs/hu-02.md": "| Escenarios implementados | 1, 2 |\n" }, "feat: escenario 2");
+  const green = commit(dir, { TESTS: "a\nb\nc\n", "specs/hu-02.md": "| Escenarios implementados | 1, 2 |\n" }, "feat: escenario 2");
   write(dir, { "src/c.ts": "x\n", "src/a.ts": "cambio\n" });
 
   const facts = gatherFacts(dir, start, files, fakeGreen);
@@ -276,10 +275,7 @@ test("Vitest's test count is read from its summary, with or without colors and f
 
 test("the real check-green is run with --require-check on the given tree", () => {
   const script = join(root, "fake-check-green.sh");
-  writeFileSync(
-    script,
-    'echo "      Tests  4 passed (4)"; [ "$1 $2" = "--require-check /some/tree" ] && [ "$CHECK_GREEN_TAIL" = 400 ] && exit 0; exit 1\n',
-  );
+  writeFileSync(script, 'echo "      Tests  4 passed (4)"; [ "$1 $2" = "--require-check /some/tree" ] && [ "$CHECK_GREEN_TAIL" = 400 ] && exit 0; exit 1\n');
 
   expect(checkGreenWith(script)("/some/tree")).toEqual({ ok: true, tests: 4 });
   writeFileSync(script, 'echo "      Tests  1 failed (1)" >&2; exit 1\n');

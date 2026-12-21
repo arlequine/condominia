@@ -42,12 +42,14 @@ export function costUsd(model: string, usage: Usage): number | undefined {
 export function formatUsage(model: string, usage: Usage): string {
   const cost = costUsd(model, usage);
   const thinking = usage.thinkingTokens === null ? "" : ` (razonamiento ${usage.thinkingTokens})`;
-  return [
-    `Revisor: uso de ${model}`,
-    `entrada ${usage.inputTokens}`,
-    `caché leída ${usage.cacheReadInputTokens}`,
-    `caché escrita ${usage.cacheCreationInputTokens}`,
-    `salida ${usage.outputTokens}${thinking}`,
-    cost === undefined ? "costo desconocido (modelo sin precio en cost.ts)" : `costo ${cost.toFixed(6)} USD`,
-  ].join(" · ") + "\n";
+  return (
+    [
+      `Revisor: uso de ${model}`,
+      `entrada ${usage.inputTokens}`,
+      `caché leída ${usage.cacheReadInputTokens}`,
+      `caché escrita ${usage.cacheCreationInputTokens}`,
+      `salida ${usage.outputTokens}${thinking}`,
+      cost === undefined ? "costo desconocido (modelo sin precio en cost.ts)" : `costo ${cost.toFixed(6)} USD`,
+    ].join(" · ") + "\n"
+  );
 }

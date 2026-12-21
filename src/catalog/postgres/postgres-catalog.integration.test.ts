@@ -87,10 +87,7 @@ describe("PostgresCatalog · concurrency (R-12)", () => {
     await blocker.query("begin");
     await blocker.query("insert into public.units (subdivision_id, label, normalized_label) values ($1, $2, $2)", [subdivision.id, labels[250]]);
     const { rows: blockerRows } = await blocker.query("select pg_backend_pid() as pid");
-    const batches = Promise.all([
-      repo.saveBatch(...batchOf(subdivision.id, labels)),
-      repo.saveBatch(...batchOf(subdivision.id, reversed)),
-    ]);
+    const batches = Promise.all([repo.saveBatch(...batchOf(subdivision.id, labels)), repo.saveBatch(...batchOf(subdivision.id, reversed))]);
     batches.catch(() => {}); // it is awaited below; this avoids an unhandled rejection meanwhile
     try {
       await vi.waitFor(async () => {

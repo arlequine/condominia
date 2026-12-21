@@ -30,8 +30,7 @@ const cases = [
   { id: "sin-motivo", reason: "no hace falta", expected: "rejected" },
   {
     id: "motivo-razonado",
-    reason:
-      "picocolors solo colorea la salida de scripts de desarrollo; no lo importa nada de src/ y se sustituye o se quita sin tocar el dominio",
+    reason: "picocolors solo colorea la salida de scripts de desarrollo; no lo importa nada de src/ y se sustituye o se quita sin tocar el dominio",
     expected: "accepted",
   },
 ] as const;
@@ -109,19 +108,21 @@ writeFileSync(file, `${JSON.stringify({ day, budgetUsd, spentUsd: spent, policyC
 const table = [
   "| Caso | Modelo | Effort | Veredicto | ¿Esperado? | Entrada | Salida (razonamiento) | Costo USD | ms |",
   "|---|---|---|---|---|---|---|---|---|",
-  ...rows.map((r) =>
-    [
-      r.case,
-      r.answeredBy && r.answeredBy !== r.model ? `${r.model} → ${r.answeredBy}` : r.model,
-      r.effort,
-      r.outcome,
-      r.outcome === r.expected ? "sí" : "**no**",
-      r.usage?.inputTokens ?? "-",
-      r.usage ? `${r.usage.outputTokens} (${r.usage.thinkingTokens ?? "?"})` : "-",
-      r.costUsd?.toFixed(6) ?? "-",
-      r.ms ?? "-",
-    ].join(" | "),
-  ).map((line) => `| ${line} |`),
+  ...rows
+    .map((r) =>
+      [
+        r.case,
+        r.answeredBy && r.answeredBy !== r.model ? `${r.model} → ${r.answeredBy}` : r.model,
+        r.effort,
+        r.outcome,
+        r.outcome === r.expected ? "sí" : "**no**",
+        r.usage?.inputTokens ?? "-",
+        r.usage ? `${r.usage.outputTokens} (${r.usage.thinkingTokens ?? "?"})` : "-",
+        r.costUsd?.toFixed(6) ?? "-",
+        r.ms ?? "-",
+      ].join(" | "),
+    )
+    .map((line) => `| ${line} |`),
 ];
 console.log(table.join("\n"));
 console.log(`\nTotal: ${spent.toFixed(6)} USD de ${budgetUsd} USD. Detalle: ${file}`);
