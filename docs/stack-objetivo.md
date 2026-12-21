@@ -4,13 +4,13 @@
 
 Qué usará CondominIA, para qué y qué no usar en su lugar.
 
-Es un índice: los porqués estarán en los [ADR](adr/README.md); los marcados como «nuevo» aún no están escritos. El front es una app React que corre en el navegador (`src/client/`) y el back, una API (`src/api/`): los dos se publicarán en **un solo Worker** de Cloudflare.
+Es un índice: los porqués estarán en los [ADR](adr/README.md); los marcados como «nuevo» aún no están escritos. El front es una app Vue que corre en el navegador (`src/client/`) y el back, una API (`src/api/`): los dos se publicarán en **un solo Worker** de Cloudflare.
 
 ## Base común
 
 | Capa | Usamos | Para qué | No usar | Decisión |
 |---|---|---|---|---|
-| Lenguaje | `typescript`, en modo estricto | Todo el código | — | — |
+| Lenguaje | `typescript` 6, en modo estricto, y `vue-tsc` | Todo el código; `vue-tsc` revisa los tipos, también en los `.vue` | TypeScript 7 hasta que `vue-tsc` estable lo admita; `tsc` para revisar tipos, porque no lee los `.vue` | ADR-0023 (nuevo) |
 | Paquetes | pnpm, con versiones exactas | Instalar dependencias, con 24 h de espera por versión nueva | npm; rangos `^` | ADR-0021 (nuevo) |
 | Toolchain | `vite-plus` | Compilar, lint (Oxlint), formato (Oxfmt) y tareas, con `vp` | ESLint, Prettier, Biome | ADR-0021 (nuevo) |
 | Validación | `zod` y `@hono/zod-validator` | Datos que llegan de fuera: peticiones a la API, `tools/`, las respuestas de Voyage y lo que pide el modelo a sus herramientas | Interpretar texto libre de un modelo; validadores propios | [0008](adr/0008-revisor-de-excepciones.md) |
@@ -46,13 +46,13 @@ Es un índice: los porqués estarán en los [ADR](adr/README.md); los marcados c
 
 | Capa | Usamos | Para qué | No usar | Decisión |
 |---|---|---|---|---|
-| Interfaz | `react`, `react-dom` y `@vitejs/plugin-react` | Pantallas, en `src/client/`, sin render en el servidor | Next.js; Server Components | ADR-0023 (nuevo) |
-| Rutas y carga de datos | `react-router`, en modo data | Navegar, leer con loaders y escribir con actions que llaman a la API con el cliente tipado de Hono | Su modo framework; autorizar en el navegador | ADR-0023 (nuevo) |
-| Estilos | `tailwindcss` y `@tailwindcss/vite` | Clases, con los colores de los tokens | Colores sueltos, como `red-600` | [0014](adr/0014-design-system.md) |
-| Componentes | Shadcn/UI | Toda la interfaz, copiado en `src/ui/` | MUI, Mantine; piezas propias en una pantalla | [0014](adr/0014-design-system.md) |
-| Piezas de los componentes | `radix-ui`, `class-variance-authority`, `cn` y `lucide-react` | Accesibilidad, variantes, clases e iconos | Importar `radix-ui` desde una pantalla; el `Select` de Radix | [0014](adr/0014-design-system.md) |
-| Tema | Cookie, aplicada antes de pintar la página | Claro u oscuro | `next-themes`, `localStorage` | [0014](adr/0014-design-system.md) |
-| Catálogo | `storybook`, `@storybook/react-vite` y `@storybook/addon-a11y` | Ver cada componente y sus estados | Una página `/catalogo`; Markdown con capturas | [0015](adr/0015-storybook.md) |
+| Interfaz | `vue` y `@vitejs/plugin-vue` | Pantallas, en `src/client/`, con script setup en TypeScript y sin render en el servidor | React, Next.js, Nuxt; la Options API | ADR-0023 (nuevo) |
+| Rutas y carga de datos | `vue-router` | Navegar; leer y escribir con funciones propias que llaman a la API con el cliente tipado de Hono | Sus cargadores de datos, que son experimentales; autorizar en el navegador | ADR-0023 (nuevo) |
+| Estilos | SCSS Modules, con `sass-embedded` | Estilos de cada componente, en su `<style module lang="scss">`, con los colores de los tokens (variables CSS) | Tailwind; colores literales fuera de los tokens; estilos sin `module` | ADR-0030 (nuevo), reemplaza a [0014](adr/0014-design-system.md) |
+| Componentes | Propios, en `src/ui/` | Toda la interfaz; las variantes, con atributos `data-*` | Shadcn; una librería con estilos, como Vuetify o PrimeVue; piezas propias en una pantalla | ADR-0030 (nuevo) |
+| Piezas de los componentes | `reka-ui` y `@lucide/vue` | Comportamiento accesible, sin estilos, e iconos | Importar `reka-ui` desde una pantalla; su `Select`, en lugar del nativo | ADR-0030 (nuevo) |
+| Tema | Cookie, aplicada antes de pintar la página | Claro u oscuro | `localStorage` | ADR-0030 (nuevo) |
+| Catálogo | `storybook`, `@storybook/vue3-vite` y `@storybook/addon-a11y` | Ver cada componente y sus estados | Una página `/catalogo`; Markdown con capturas | [0015](adr/0015-storybook.md) |
 
 ## Pruebas
 
