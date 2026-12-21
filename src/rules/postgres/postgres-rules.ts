@@ -1,4 +1,4 @@
-// Postgres adapter for the rules port (spec HU-12 §5). Schema: supabase/migrations/*_rules.sql.
+// Postgres adapter for the rules port (spec HU-12 §5). Schema: src/postgres/schema.ts.
 import { and, desc, eq, gte, ne, sql } from "drizzle-orm";
 import { selectSubdivision } from "../../catalog/postgres/postgres-catalog.ts";
 import { err, ok } from "../../catalog/types.ts";
@@ -128,8 +128,8 @@ export class PostgresRules implements RulebookRepository, RuleArticleRepository,
   async findClosest(embedding: number[], options: { minSimilarity: number; limit: number }): Promise<RuleMatch[]> {
     return this.transact(async (db) => {
       // It does not filter by user: RLS does, in this same query, so what they cannot see takes no place (R-07).
-      // <=> is the cosine distance: 1 - similarity. Its schema is named because the operator is not in the search_path of the app.
-      const similarity = sql<number>`1 - (${ruleChunks.embedding} operator(extensions.<=>) ${JSON.stringify(embedding)}::extensions.vector)`;
+      // <=> is the cosine distance: 1 - similarity.
+      const similarity = sql<number>`1 - (${ruleChunks.embedding} <=> ${JSON.stringify(embedding)}::vector)`;
       const chunk = db
         .select({
           articleId: ruleChunks.articleId,

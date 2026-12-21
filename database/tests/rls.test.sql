@@ -1,14 +1,16 @@
 -- Data isolation: specs/rnf-05-aislamiento.md, one block per scenario. Run with: pnpm run test:db
 begin;
-create extension if not exists pgtap with schema extensions;
-select plan(64);
+create schema tap; -- apart, so that what is ours is all there is in public
+create extension pgtap with schema tap;
+set local search_path = public, tap;
+select plan(68);
 
 -- ---------------------------------------------------------------- Helpers
 
 -- From here to the end of the (sub)transaction, queries run as the app does it for this user. Null: no session.
 create function pg_temp.login(who uuid) returns void language plpgsql as $$
 begin
-  perform set_config('request.jwt.claims', case when who is null then '' else json_build_object('sub', who)::text end, true);
+  perform set_config('app.user_id', coalesce(who::text, ''), true);
   perform set_config('role', 'condominia_app', true);
 end $$;
 
@@ -64,7 +66,7 @@ insert into public.accounts (id, email, role, unit_id, section_id, status, code_
   from (values ('ana','R1',null,'active'), ('beto','R2',null,'active'), ('eva','R1',null,'invited'), ('dan','R1',null,'deactivated'),
                ('luz','L1',null,'active'), ('sol','S1',null,'active'), ('cira','C1',null,'active'),
                ('gus',null,'norte','active'), ('gil',null,'norte','deactivated'), ('gabo',null,'este','active')) v(e, u, s, st);
-insert into auth.users (id) select pg_temp.id(a) from unnest(array['admin-uno','admin-dos','admin-norte','admin-robles']) a;
+insert into auth.users (id, email) select pg_temp.id(a), a from unnest(array['admin-uno','admin-dos','admin-norte','admin-robles']) a;
 insert into public.admin_scopes (user_id, residential_id, section_id, subdivision_id) values
   (pg_temp.id('admin-uno'), pg_temp.id('uno'), null, null), (pg_temp.id('admin-dos'), pg_temp.id('dos'), null, null),
   (pg_temp.id('admin-norte'), null, pg_temp.id('norte'), null), (pg_temp.id('admin-robles'), null, null, pg_temp.id('robles'));
@@ -186,11 +188,35 @@ select is(pg_temp.tries(pg_temp.id('ana'), pg_temp.audit('ana', 'UNIT_BATCH_CREA
 select is(pg_temp.tries(pg_temp.id('admin-norte'), 'update public.audit_entries set details = ''{}'''), '42501', 'E9: editing');
 select is(pg_temp.tries(pg_temp.id('admin-norte'), 'delete from public.audit_entries'), '42501', 'E9: deleting');
 
--- Escenario 10: nadie entra por fuera de la aplicación (constraints.test.sql: los roles de la API no tienen permisos)
-select ok(not pg_has_role('authenticated', 'condominia_app', 'MEMBER') and not pg_has_role('anon', 'condominia_app', 'MEMBER')
-  and not pg_has_role('authenticator', 'condominia_app', 'MEMBER'), 'E10: the public API cannot become the app role');
+-- Escenario 10: nadie entra por fuera de la aplicación (constraints.test.sql: el servidor no tiene permisos propios)
 select ok(not (select rolbypassrls or rolcanlogin or rolsuper from pg_roles where rolname = 'condominia_app'), 'E10: the app role obeys RLS and cannot log in');
-select ok(not has_schema_privilege('authenticated', 'private', 'USAGE') and not has_schema_privilege('anon', 'private', 'USAGE'), 'E10: the public API cannot call the private functions');
+select ok(not (select rolbypassrls or rolsuper or rolcreaterole or rolcreatedb from pg_roles where rolname = 'condominia_server'), 'E10: the server has no special powers');
+select is((select string_agg(rolname, ' ') from pg_roles where pg_has_role(oid, 'condominia_app', 'MEMBER') and not rolsuper and rolname <> 'condominia_app'),
+  'condominia_server', 'E10: only the server can become the app role');
+
+-- What the server gets with its own connection, without acting for anyone.
+create function pg_temp.server_tries(statement text) returns text language plpgsql as $$
+begin
+  perform set_config('role', 'condominia_server', true);
+  execute statement;
+  perform set_config('role', 'none', true);
+  return 'allowed';
+exception
+  when others then return sqlstate;
+end $$;
+select is(
+  (select string_agg(t || ' ' || pg_temp.server_tries(format('select from public.%I', t)), ', ' order by t collate "C")
+   from unnest(array['accounts','admin_scopes','assistant_threads','audit_entries','residentials','rule_articles','rule_chunks','rulebooks','sections','subdivisions','units']) t),
+  'accounts 42501, admin_scopes 42501, assistant_threads 42501, audit_entries 42501, residentials 42501, rule_articles 42501, rule_chunks 42501, rulebooks 42501, sections 42501, subdivisions 42501, units 42501',
+  'E10: a query that forgets to act for a user fails, instead of returning everything');
+select is(pg_temp.server_tries('select private.forget_old_threads()'), '42501', 'E10: the server cannot call the private functions either');
+select is(pg_temp.server_tries('update auth.users set email = email'), '42501', 'E10: nor change who people are');
+
+-- Las contraseñas y las sesiones no están al alcance de ninguna consulta en nombre de un usuario (acceso §6)
+select is(
+  (select string_agg(t || ' ' || pg_temp.tries(pg_temp.id('admin-uno'), format('select from auth.%I', t)), ', ' order by t collate "C")
+   from unnest(array['credentials','rate_limits','sessions','users','verifications']) t),
+  'credentials 42501, rate_limits 42501, sessions 42501, users 42501, verifications 42501', 'E10: not even an admin reads passwords or sessions');
 
 select * from finish();
 rollback;

@@ -1,15 +1,17 @@
 -- Assistant · What the database guarantees about conversations (specs/asistente-reglamento.md, B-14 and B-15).
 -- Run with: pnpm run test:db
 begin;
-create extension if not exists pgtap with schema extensions;
-select plan(20);
+create schema tap; -- apart, so that what is ours is all there is in public
+create extension pgtap with schema tap;
+set local search_path = public, tap;
+select plan(19);
 
 -- ---------------------------------------------------------------- Helpers
 
 -- From here to the end of the (sub)transaction, queries run as the app does it for this user. Null: no session.
 create function pg_temp.login(who uuid) returns void language plpgsql as $$
 begin
-  perform set_config('request.jwt.claims', case when who is null then '' else json_build_object('sub', who)::text end, true);
+  perform set_config('app.user_id', coalesce(who::text, ''), true);
   perform set_config('role', 'condominia_app', true);
 end $$;
 
@@ -55,7 +57,7 @@ $$;
 
 -- ---------------------------------------------------------------- Data
 
-insert into auth.users (id) select pg_temp.id(a) from unnest(array['ana', 'cira']) a;
+insert into auth.users (id, email) select pg_temp.id(a), a from unnest(array['ana', 'cira']) a;
 insert into public.assistant_threads (id, owner_id) values (pg_temp.id('t-ana'), pg_temp.id('ana')), (pg_temp.id('t-cira'), pg_temp.id('cira'));
 select pg_temp.remember(pg_temp.id('t-ana')::text);
 select pg_temp.remember(pg_temp.id('t-cira')::text);
@@ -84,8 +86,7 @@ select is(pg_temp.tries(pg_temp.id('ana'), format('delete from public.assistant_
 
 select is(pg_temp.gets(pg_temp.id('ana'), 'select count(*) from assistant_memory.checkpoints'), '42501', 'the app role cannot read what the checkpointer keeps');
 select ok(not has_schema_privilege('condominia_app', 'assistant_memory', 'usage'), 'condominia_app has no access to assistant_memory');
-select ok(not has_schema_privilege('anon', 'assistant_memory', 'usage'), 'anon has no access to assistant_memory');
-select ok(not has_schema_privilege('authenticated', 'assistant_memory', 'usage'), 'authenticated has no access to assistant_memory');
+select ok(not has_schema_privilege('public', 'assistant_memory', 'usage'), 'nor does everyone');
 select is((select max(v) from assistant_memory.checkpoint_migrations), 5, 'the migrations of PostgresSaver 1.2.0 are recorded: setup() has nothing to do');
 
 -- ---------------------------------------------------------------- B-14: deleting a conversation deletes what it kept
@@ -99,7 +100,7 @@ select is(pg_temp.remembered(pg_temp.id('t-ana')::text), 0::bigint, 'and what th
 
 -- ---------------------------------------------------------------- Retention (P-10: run by hand until S14)
 
-insert into auth.users (id) values (pg_temp.id('eva'));
+insert into auth.users (id, email) values (pg_temp.id('eva'), 'eva');
 insert into public.assistant_threads (id, owner_id, last_asked_at) values
   (pg_temp.id('old'), pg_temp.id('eva'), now() - interval '90 days 1 second'), (pg_temp.id('recent'), pg_temp.id('eva'), now() - interval '89 days');
 select private.forget_old_threads();

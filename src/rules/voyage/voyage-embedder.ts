@@ -6,7 +6,7 @@ import type { Embedder, EmbedderError, EmbeddingKind } from "../ports.ts";
 
 const URL = "https://api.voyageai.com/v1/embeddings";
 const MODEL = "voyage-4";
-const DIMENSIONS = 1024; // the same as the column: supabase/migrations/*_rules.sql
+const DIMENSIONS = 1024; // the same as the column: src/postgres/schema.ts
 const TIMEOUTS: Record<EmbeddingKind, number> = { document: 30_000, query: 5_000 }; // R-04, R-10
 
 const answerSchema = z.object({

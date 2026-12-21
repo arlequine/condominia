@@ -1,5 +1,5 @@
 // Where conversations are kept (specs/asistente-reglamento.md B-14). Its tables are created by the migration
-// *_assistant_threads.sql, not by setup(): see its test.
+// *_assistant_memory.sql, not by setup(): see its test.
 import { PostgresSaver } from "@langchain/langgraph-checkpoint-postgres";
 import type { Pool } from "pg";
 

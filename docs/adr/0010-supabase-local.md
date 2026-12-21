@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | Aceptado |
+| Estado | Reemplazado por [ADR-0024](0024-postgresql-18.md) |
 | Fecha | 2026-12-07 |
 | Sesión | S7 |
 

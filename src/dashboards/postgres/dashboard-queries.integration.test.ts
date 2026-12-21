@@ -1,4 +1,4 @@
-// Against the seed (supabase/seed.sql), with the scenarios of specs/consultas.md.
+// Against the seed (database/seed.sql), with the scenarios of specs/consultas.md.
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { afterAll, test } from "vitest";

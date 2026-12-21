@@ -6,14 +6,16 @@ import { AIMessage, ToolMessage } from "@langchain/core/messages";
 import { fakeModel } from "@langchain/core/testing";
 import { afterAll, onTestFinished, test } from "vitest";
 import { ok } from "../../catalog/types.ts";
-import { localPool } from "../../postgres/test-support.ts";
+import { localPool, serverPool } from "../../postgres/test-support.ts";
 import type { RuleArticleId, RuleMatch } from "../../rules/types.ts";
 import { createAgentLoop } from "../create-agent-loop.ts";
 import { searchRulesTool } from "../search-rules-tool.ts";
 import { conversationMemory, MEMORY_SCHEMA } from "./memory.ts";
 
-const pool = localPool(4);
-afterAll(() => pool.end());
+const admin = localPool(1);
+// As the app does.
+const pool = serverPool(4);
+afterAll(() => Promise.all([admin.end(), pool.end()]));
 
 const alberca: RuleMatch = {
   articleId: "article-1" as RuleArticleId,
@@ -27,7 +29,8 @@ const alberca: RuleMatch = {
 test("its tables come from the migration: setup() has nothing to do", async () => {
   const versions = async () => (await pool.query(`select array_agg(v order by v) as v from ${MEMORY_SCHEMA}.checkpoint_migrations`)).rows[0].v;
   const before = await versions();
-  await conversationMemory(pool).setup();
+  // With the owner of the tables: the server cannot create them.
+  await conversationMemory(admin).setup();
   // If a new version of the package brings a migration, it shows up here: add it to a migration of ours.
   assert.deepEqual(await versions(), before);
   assert.deepEqual(before, [0, 1, 2, 3, 4, 5]);

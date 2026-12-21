@@ -49,13 +49,13 @@ export function poolTransact(pool: Pool): Transact {
 
 /**
  * The same transactions, on behalf of a user: RLS decides what they see and change (specs/rnf-05-aislamiento.md).
- * The connection itself bypasses RLS, so whatever serves a user's request must go through here.
+ * Without this, the connection of the server cannot read any of their data (ADR-0026).
  */
 export function asUser(transact: Transact, userId: UserId): Transact {
   return (work) =>
     transact(async (db) => {
       // `true`: only until the transaction ends, so the next user of the connection does not inherit it.
-      await db.execute(sql`select set_config('request.jwt.claims', ${JSON.stringify({ sub: userId })}, true), set_config('role', 'condominia_app', true)`);
+      await db.execute(sql`select set_config('app.user_id', ${userId}, true), set_config('role', 'condominia_app', true)`);
       return work(db);
     });
 }

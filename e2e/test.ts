@@ -12,7 +12,7 @@ export async function logIn(page: Page, email: string, password = PASSWORD): Pro
   await page.getByRole("button", { name: "Entrar" }).click();
 }
 
-// Each person logs in once: Supabase allows 30 logins every 5 minutes.
+// Each person logs in once: the app allows 30 logins every 5 minutes from one address (MAX_LOGINS).
 const sessions = new Map<string, Awaited<ReturnType<BrowserContext["storageState"]>>>();
 
 interface Fixtures {

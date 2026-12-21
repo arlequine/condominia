@@ -50,8 +50,7 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps --only-shell chromium
-      # Solo lo que usa la web: la base y la autenticación.
-      - run: pnpm exec supabase start -x realtime,storage-api,imgproxy,mailpit,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
+      - run: pnpm run db:start
       - run: pnpm run test:e2e
         env:
           NEXT_TELEMETRY_DISABLED: 1

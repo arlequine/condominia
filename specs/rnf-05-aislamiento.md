@@ -2,12 +2,12 @@
 
 | Campo | Valor |
 |---|---|
-| Versión | 0.5 |
-| Fecha | 2026-12-08 |
+| Versión | 0.6 |
+| Fecha | 2026-12-21 |
 | Historia | Transversal: afecta a [HU-01](hu-01-alta-privada-viviendas.md), [HU-02](hu-02-residentes-guardias.md) y a toda historia que guarde datos · Tickets T-01 y T-02 |
 | Implementa | RNF-05 (parcial: aislamiento del catálogo y las cuentas), RNF-04 (parcial: auditoría de solo escritura) |
 | Estado | Aprobada por el estudiante (2026-12-07) |
-| Código | `supabase/migrations/*_rls.sql` · verificación: `pnpm run test:db` ([`rls.test.sql`](../supabase/tests/database/rls.test.sql), un bloque por escenario) |
+| Código | `database/migrations/0002_security.sql` · verificación: `pnpm run test:db` ([`rls.test.sql`](../database/tests/rls.test.sql), un bloque por escenario) |
 
 ## 1. Contexto
 
@@ -28,6 +28,7 @@ Los términos son los de HU-01 y HU-02. **Ver** una fila es que una consulta la 
 | Término | En código | Significado |
 |---|---|---|
 | Rol de la aplicación | `condominia_app` | Rol de Postgres con el que la aplicación consulta en nombre de un usuario |
+| Rol del servidor | `condominia_server` | Rol con el que el servidor se conecta, antes de actuar en nombre de nadie |
 
 ## 3. Reglas
 
@@ -39,7 +40,7 @@ Los términos son los de HU-01 y HU-02. **Ver** una fila es que una consulta la 
 | A-04 | Un guardia activo ve exactamente su cuenta, su sección, la residencial en la que está y las privadas y viviendas de su sección. | RNF-05 · Spec |
 | A-05 | Solo la administración escribe, y solo dentro de su ámbito: crea privadas, viviendas y cuentas, y cambia cuentas. Nunca borra, salvo los fragmentos de un reglamento (HU-12 R-16 y R-18). | HU-01 R-14 · HU-02 R-01 a R-03 |
 | A-06 | Un registro de auditoría siempre nombra como actor al usuario que hace la operación, y nunca se edita ni se borra. | RNF-04 |
-| A-07 | La API de Supabase nunca da acceso a las tablas, ni desde el navegador ni con la llave secreta: siempre se pasa por la aplicación, para que nadie se salte la validación ni la auditoría. | Spec |
+| A-07 | Solo el servidor llega a la base, y su conexión no da acceso a ninguna tabla de la aplicación: tiene que actuar en nombre de un usuario. Y en nombre de un usuario nunca se leen contraseñas ni sesiones. | Spec |
 
 ## 4. Criterios de aceptación
 
@@ -97,9 +98,11 @@ Escenario 9: la auditoría no se falsifica (A-06)
   Entonces no se guarda ni cambia nada
 
 Escenario 10: nadie entra por fuera de la aplicación (A-07)
-  Dado una persona sin sesión, otra con sesión y otra que tiene la llave secreta
-  Cuando consultan cualquier tabla por la API de Supabase
-  Entonces no tienen permiso
+  Dado el servidor, conectado con su rol
+  Cuando consulta cualquier tabla de la aplicación sin actuar en nombre de un usuario
+  Entonces no tiene permiso
+  Cuando una administración consulta las contraseñas o las sesiones
+  Entonces no tiene permiso
 ```
 
 ## 5. Contrato de datos e interfaz
@@ -126,6 +129,7 @@ La aplicación abre una transacción, fija el usuario y el rol `condominia_app`,
 
 | Versión | Fecha | Cambio |
 |---|---|---|
+| 0.6 | 2026-12-21 | A-07 y el escenario 10: ya no hay API de Supabase que cerrar; lo que se cierra es la conexión del servidor ([ADR-0026](../docs/adr/0026-sesion-con-better-auth.md)) |
 | 0.5 | 2026-12-08 | Varios reglamentos por privada; A-05 admite borrar los fragmentos de un artículo editado o retirado |
 | 0.4 | 2026-12-08 | El alcance remite a HU-12 para el reglamento |
 | 0.3 | 2026-12-07 | A-01: cada persona puede saber el estado de su propia cuenta ([acceso](acceso.md), L-03) |

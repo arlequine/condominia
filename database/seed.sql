@@ -1,10 +1,12 @@
--- Made-up data for local development. `pnpm exec supabase db reset` loads it after the migrations.
+-- Made-up data for local development. `pnpm run db:reset` loads it after the migrations.
 -- Never for production: every user has the same password, "condominia".
 -- Checked by src/postgres/seed.integration.test.ts. Who is who: docs/datos-de-prueba.md.
 
+create extension if not exists "uuid-ossp";
+
 -- The same name always gives the same id, so links and tests survive a reset.
 create function pg_temp.id(name text) returns uuid language sql immutable as $$
-  select extensions.uuid_generate_v5('6ba7b810-9dad-11d1-80b4-00c04fd430c8', 'condominia:' || name)
+  select uuid_generate_v5('6ba7b810-9dad-11d1-80b4-00c04fd430c8', 'condominia:' || name)
 $$;
 
 -- ---------------------------------------------------------------- Catalog
@@ -66,16 +68,12 @@ create temp table logins as
   union all
   select unnest(array['admin@valle-real.example', 'norte@valle-real.example', 'robles@valle-real.example', 'admin@lago-azul.example']);
 
--- Supabase's auth server fails on null tokens, hence the empty strings.
-insert into auth.users (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at, raw_app_meta_data, raw_user_meta_data,
-                        created_at, updated_at, confirmation_token, recovery_token, email_change_token_new, email_change)
-select '00000000-0000-0000-0000-000000000000', pg_temp.id(email), 'authenticated', 'authenticated', email,
-       extensions.crypt('condominia', extensions.gen_salt('bf')), now(), '{"provider": "email", "providers": ["email"]}', '{}',
-       now(), now(), '', '', '', ''
-from logins;
+insert into auth.users (id, email, email_verified) select pg_temp.id(email), email, true from logins;
 
-insert into auth.identities (provider_id, user_id, identity_data, provider, created_at, updated_at)
-select pg_temp.id(email)::text, pg_temp.id(email), jsonb_build_object('sub', pg_temp.id(email), 'email', email), 'email', now(), now()
+-- better-auth's hash of "condominia" (scrypt, "salt:key"). The same for everyone: it is not a secret.
+insert into auth.credentials (user_id, provider_id, account_id, password)
+select pg_temp.id(email), 'credential', pg_temp.id(email),
+       '5eb38a38cccb3daf9c4ae3c043024e3c:ff55208309f1a0395c0df3c798d42fbdf43dd5094500dd2e8e56cf95c207d4e4de79ea9ec7162cc81e03900d024fe2664f864eaa8730ab6db774d788a51041c6'
 from logins;
 
 insert into public.admin_scopes (user_id, residential_id, section_id, subdivision_id) values

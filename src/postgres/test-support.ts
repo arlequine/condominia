@@ -13,10 +13,15 @@ import type { Transact } from "./database.ts";
 /** What tests prepare and check on their own is plain SQL: it must not depend on what they test. */
 export type Queryable = Pick<ClientBase, "query">;
 
-const LOCAL_DATABASE = "postgresql://postgres:postgres@127.0.0.1:54322/postgres";
+const LOCAL_DATABASE = "postgresql://postgres:postgres@127.0.0.1:54330/condominia";
 
 export function localPool(max = 10): Pool {
   return new Pool({ connectionString: LOCAL_DATABASE, max });
+}
+
+/** Connected as the app is: with almost no permissions of its own (ADR-0026). */
+export function serverPool(max = 10): Pool {
+  return new Pool({ connectionString: LOCAL_DATABASE.replace("postgres:postgres", "condominia_server:condominia"), max });
 }
 
 /** An empty database for the current test. */
@@ -64,7 +69,7 @@ export async function insertSection(db: Queryable, sectionId: SectionId, residen
 
 /** Makes the user an admin of the residential. */
 export async function insertScope(db: Queryable, userId: UserId, residentialId: ResidentialId): Promise<void> {
-  await db.query("insert into auth.users (id) values ($1) on conflict do nothing", [userId]);
+  await db.query("insert into auth.users (id, email) values ($1, $1::uuid::text) on conflict do nothing", [userId]);
   await db.query("insert into public.admin_scopes (user_id, residential_id) values ($1, $2) on conflict do nothing", [userId, residentialId]);
 }
 
