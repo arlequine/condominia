@@ -116,7 +116,7 @@ describe("Asistente · eventos", () => {
     assert.equal(events.filter(({ type }) => type === "tool").length, 5);
   });
 
-  // The 90 days: supabase/tests/database/assistant.test.sql.
+  // The 90 days: database/tests/assistant.test.sql.
   test("Escenario 14: qué sale y qué se guarda", async () => {
     const { model, ask } = world([says("Uno"), says("Dos"), says("Tres")]);
     await ask("¿Primera?");

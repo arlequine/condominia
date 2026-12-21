@@ -1,4 +1,4 @@
-// Against the seed (supabase/seed.sql): who each person is for the app, read as that person, under RLS.
+// Against the seed (database/seed.sql): who each person is for the app, read as that person, under RLS.
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { afterAll, test } from "vitest";

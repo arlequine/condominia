@@ -1,4 +1,4 @@
-// The seed (supabase/seed.sql) is written in SQL, so it skips the domain. This checks that its rows are ones
+// The seed (database/seed.sql) is written in SQL, so it skips the domain. This checks that its rows are ones
 // the domain could have saved, and that it has the cases a data leak needs in order to be noticed.
 import assert from "node:assert/strict";
 import { afterAll, describe, test } from "vitest";
@@ -13,7 +13,7 @@ afterAll(() => pool.end());
 /** The rows of a query; it must return some, or every check on them would pass without checking anything. */
 async function rowsOf(query: string) {
   const { rows } = await pool.query(query);
-  assert.ok(rows.length > 0, `sin filas: ${query}. ¿Falta \`pnpm exec supabase db reset\`?`);
+  assert.ok(rows.length > 0, `sin filas: ${query}. ¿Falta \`pnpm run db:reset\`?`);
   return rows;
 }
 

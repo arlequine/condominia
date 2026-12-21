@@ -2,7 +2,7 @@
 --
 -- Two halves. public.assistant_threads says whose each conversation is, under RLS: it is the gate (B-15).
 -- assistant_memory keeps what PostgresSaver writes. It runs every query with the server connection, never as a user,
--- so RLS cannot protect it: no role of the app or of the public API can even see the schema. The server opens a
+-- so RLS cannot protect it: condominia_app cannot even see the schema. The server opens a
 -- conversation there only after the gate let it through.
 
 -- ---------------------------------------------------------------- What PostgresSaver keeps
@@ -52,33 +52,10 @@ create table assistant_memory.checkpoint_writes (
 
 insert into assistant_memory.checkpoint_migrations (v) select generate_series(0, 5);
 
--- ---------------------------------------------------------------- Whose each conversation is
-
-create table public.assistant_threads (
-  id uuid primary key default gen_random_uuid(), -- the thread_id of PostgresSaver
-  owner_id uuid not null references auth.users on delete cascade,
-  created_at timestamptz not null default now(),
-  last_asked_at timestamptz not null default now()
-);
-
--- The last one of each person (the screen opens it) and the old ones (retention).
-create index on public.assistant_threads (owner_id, last_asked_at desc);
-create index on public.assistant_threads (last_asked_at);
-
-alter table public.assistant_threads enable row level security;
-
--- The id is never chosen by whoever asks, a conversation never changes owner, and the app never deletes one.
-grant select, insert (owner_id), update (last_asked_at) on public.assistant_threads to condominia_app;
-
-create policy "read: own" on public.assistant_threads for select to condominia_app
-  using (owner_id = private.user_id());
-
-create policy "start: own" on public.assistant_threads for insert to condominia_app
-  with check (owner_id = private.user_id());
-
-create policy "ask: in its own" on public.assistant_threads for update to condominia_app
-  using (owner_id = private.user_id())
-  with check (owner_id = private.user_id());
+-- The server, and nobody else. checkpoint_migrations is only read: the app never calls setup().
+grant usage on schema assistant_memory to condominia_server;
+grant select, insert, update, delete on assistant_memory.checkpoints, assistant_memory.checkpoint_blobs, assistant_memory.checkpoint_writes to condominia_server;
+grant select on assistant_memory.checkpoint_migrations to condominia_server;
 
 -- ---------------------------------------------------------------- Forgetting (B-14)
 

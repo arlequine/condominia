@@ -1,7 +1,9 @@
 -- What only the database can guarantee for HU-01 and HU-02. Run with: pnpm run test:db
 -- Runs as postgres, which bypasses RLS: access policies are tested separately.
 begin;
-create extension if not exists pgtap with schema extensions;
+create schema tap; -- apart, so that what is ours is all there is in public
+create extension pgtap with schema tap;
+set local search_path = public, tap;
 select plan(29);
 
 insert into public.residentials (id, name) values ('00000000-0000-0000-0000-0000000000a1', 'Residencial');
@@ -13,7 +15,7 @@ insert into public.subdivisions (id, section_id, name, normalized_name) values
   ('00000000-0000-0000-0000-0000000000c2', '00000000-0000-0000-0000-0000000000b1', 'Las Lomas', 'LAS LOMAS');
 insert into public.units (id, subdivision_id, label, normalized_label) values
   ('00000000-0000-0000-0000-0000000000d1', '00000000-0000-0000-0000-0000000000c1', '014', '14');
-insert into auth.users (id) values ('00000000-0000-0000-0000-0000000000e1');
+insert into auth.users (id, email) values ('00000000-0000-0000-0000-0000000000e1', 'e1');
 
 -- HU-01 · Catalog
 select throws_ok(
@@ -108,8 +110,8 @@ select is_empty(
   $$select relname from pg_class where relnamespace = 'public'::regnamespace and relkind in ('r', 'p') and not relrowsecurity$$,
   'RLS is enabled on every public table');
 select is_empty(
-  $$select table_name, grantee, privilege_type from information_schema.role_table_grants where table_schema = 'public' and grantee in ('anon', 'authenticated', 'service_role', 'PUBLIC')$$,
-  'the Supabase API has no table privileges');
+  $$select table_name, grantee, privilege_type from information_schema.role_table_grants where table_schema = 'public' and grantee in ('condominia_server', 'PUBLIC')$$,
+  'neither the server on its own nor everyone has table privileges');
 create table public.tomorrow ();
 select is_empty(
   $$select grantee, privilege_type from information_schema.role_table_grants where table_name = 'tomorrow' and grantee <> 'postgres'$$,

@@ -1,8 +1,6 @@
 // The main flows, in a real browser (ADR-0016). It resets the LOCAL database before and after.
 import { defineConfig, devices } from "@playwright/test";
-import { LOCAL_ENV } from "./e2e/local.ts";
-
-const PORT = 3100; // 3000 is for whoever is developing.
+import { LOCAL_ENV, PORT } from "./e2e/local.ts";
 
 export default defineConfig({
   testDir: "e2e",

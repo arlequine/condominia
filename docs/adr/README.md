@@ -19,9 +19,9 @@ Mientras su PR no está fusionado, un ADR se corrige en el mismo PR. Ya fusionad
 | [0007](0007-guardarrailes-en-ci.md) | Las reglas que un script puede comprobar las impone la CI, con checks obligatorios en `main` | Aceptado |
 | [0008](0008-revisor-de-excepciones.md) | Un modelo juzga las excepciones de G3 y lo comenta en el PR, sin bloquear | Aceptado |
 | [0009](0009-cada-commit-en-verde.md) | Cada commit se comprueba por sí solo, con un hook `pre-commit` de git | Aceptado |
-| [0010](0010-supabase-local.md) | Supabase corre en local con Docker, desde una CLI fijada en el proyecto | Aceptado |
+| [0010](0010-supabase-local.md) | Supabase corre en local con Docker, desde una CLI fijada en el proyecto | Reemplazado por 0024 |
 | [0011](0011-adaptadores-pg.md) | Los adaptadores hablan con Postgres mediante `pg`, con una transacción por operación | Reemplazado por 0025 |
-| [0012](0012-rls-con-rol-propio.md) | RLS aísla los datos, con un rol de Postgres propio de la aplicación | Aceptado |
+| [0012](0012-rls-con-rol-propio.md) | RLS aísla los datos, con un rol de Postgres propio de la aplicación | Aceptado, enmendado por 0026 |
 | [0013](0013-web-con-nextjs.md) | La web es Next.js 16: lee y escribe desde el servidor, y Supabase solo identifica al usuario | Aceptado |
 | [0014](0014-design-system.md) | El design system es Tailwind con componentes de Shadcn/UI copiados al repo | Aceptado |
 | [0015](0015-storybook.md) | El catálogo se muestra con Storybook y un test obliga a usarlo | Aceptado |
@@ -31,8 +31,10 @@ Mientras su PR no está fusionado, un ADR se corrige en el mismo PR. Ya fusionad
 | [0019](0019-recortar-no-resumir.md) | Una conversación larga se recorta al enviarla, no se resume | Aceptado |
 | [0020](0020-memoria-con-postgressaver.md) | Las conversaciones del asistente se guardan con `PostgresSaver`, en un esquema propio | Aceptado |
 | [0021](0021-pnpm-y-vite-plus.md) | pnpm instala las dependencias y Vite+ revisa y formatea el código | Aceptado |
+| [0024](0024-postgresql-18.md) | La base es PostgreSQL 18 sin Supabase, con migraciones de `drizzle-kit` | Aceptado |
 | [0025](0025-drizzle.md) | Los adaptadores consultan con Drizzle, con una transacción por operación | Aceptado |
+| [0026](0026-sesion-con-better-auth.md) | better-auth identifica a las personas, y el servidor se conecta sin acceso a sus datos | Aceptado |
 
-Los números 0022 a 0024 y 0026 a 0030 están reservados para la migración ([`stack-objetivo.md`](../stack-objetivo.md)).
+Los números 0022, 0023 y 0027 a 0030 están reservados para la migración ([`stack-objetivo.md`](../stack-objetivo.md)).
 
 Para uno nuevo, copia [`plantilla.md`](plantilla.md) con el siguiente número.

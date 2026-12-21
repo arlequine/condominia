@@ -1,6 +1,8 @@
 -- HU-12 · What the database guarantees about the rules of each subdivision. Run with: pnpm run test:db
 begin;
-create extension if not exists pgtap with schema extensions;
+create schema tap; -- apart, so that what is ours is all there is in public
+create extension pgtap with schema tap;
+set local search_path = public, tap;
 select plan(68);
 
 -- ---------------------------------------------------------------- Helpers
@@ -8,7 +10,7 @@ select plan(68);
 -- From here to the end of the (sub)transaction, queries run as the app does it for this user. Null: no session.
 create function pg_temp.login(who uuid) returns void language plpgsql as $$
 begin
-  perform set_config('request.jwt.claims', case when who is null then '' else json_build_object('sub', who)::text end, true);
+  perform set_config('app.user_id', coalesce(who::text, ''), true);
   perform set_config('role', 'condominia_app', true);
 end $$;
 
@@ -70,7 +72,7 @@ insert into public.accounts (id, email, role, unit_id, section_id, status, code_
          case st when 'invited' then 'hash' end, case st when 'invited' then now() end
   from (values ('ana','R1',null,'active'), ('eva','R1',null,'invited'), ('dan','R1',null,'deactivated'),
                ('gus',null,'norte','active'), ('gil',null,'norte','deactivated')) v(e, u, s, st);
-insert into auth.users (id) select pg_temp.id(a) from unnest(array['admin-uno','admin-robles']) a;
+insert into auth.users (id, email) select pg_temp.id(a), a from unnest(array['admin-uno','admin-robles']) a;
 insert into public.admin_scopes (user_id, residential_id, subdivision_id) values
   (pg_temp.id('admin-uno'), pg_temp.id('uno'), null), (pg_temp.id('admin-robles'), null, pg_temp.id('robles'));
 -- One rulebook per subdivision, with one article of one chunk. Robles has another rulebook, empty.
@@ -80,7 +82,7 @@ insert into public.rulebooks (id, subdivision_id, name, normalized_name)
 insert into public.rule_articles (id, rulebook_id, subdivision_id, title, normalized_title, body)
   select pg_temp.id('art-' || d), pg_temp.id('book-' || d), pg_temp.id(d), d, upper(d), 'Texto' from unnest(array['robles','lomas','sauces','cedros']) d;
 insert into public.rule_chunks (article_id, subdivision_id, position, content, embedding)
-  select pg_temp.id('art-' || d), pg_temp.id(d), 0, d, pg_temp.as_vector(0.9)::extensions.vector
+  select pg_temp.id('art-' || d), pg_temp.id(d), 0, d, pg_temp.as_vector(0.9)::vector
   from unnest(array['robles','lomas','sauces','cedros']) d;
 
 -- ---------------------------------------------------------------- Who finds what (R-07, scenario 5)
@@ -109,9 +111,9 @@ select is(pg_temp.books('dan') || pg_temp.books('stranger') || pg_temp.books(nul
 
 -- Scenario 4: ten closer chunks of another residential take no place among the five results.
 insert into public.rule_chunks (article_id, subdivision_id, position, content, embedding)
-  select pg_temp.id('art-cedros'), pg_temp.id('cedros'), n, 'ajeno', pg_temp.as_vector(0.99)::extensions.vector from generate_series(1, 10) n;
+  select pg_temp.id('art-cedros'), pg_temp.id('cedros'), n, 'ajeno', pg_temp.as_vector(0.99)::vector from generate_series(1, 10) n;
 insert into public.rule_chunks (article_id, subdivision_id, position, content, embedding)
-  select pg_temp.id('art-robles'), pg_temp.id('robles'), n, 'propio-' || n, pg_temp.as_vector(0.9 - n * 0.1)::extensions.vector from generate_series(1, 5) n;
+  select pg_temp.id('art-robles'), pg_temp.id('robles'), n, 'propio-' || n, pg_temp.as_vector(0.9 - n * 0.1)::vector from generate_series(1, 5) n;
 select is(
   pg_temp.gets(pg_temp.id('ana'), format(
     'select string_agg(content, '' '' order by distance) from (select content, embedding <=> %L::vector as distance from public.rule_chunks order by distance limit 5) t',

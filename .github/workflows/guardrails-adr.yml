@@ -41,6 +41,15 @@ jobs:
           # nunca se interpola en `run:`, donde podría inyectar comandos.
           PR_BODY: ${{ github.event.pull_request.body }}
 
+      # Aquí y no en otro workflow: también lee la descripción del PR, y este job ya es obligatorio.
+      - name: migraciones aditivas
+        if: always()
+        run: node tools/guardrails/migrations/main.ts
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+
   review:
     # Juzga el motivo de un "Sin ADR:" con un modelo y lo comenta en el PR.
     # No es un check obligatorio del ruleset: un juez sin calibrar no bloquea.

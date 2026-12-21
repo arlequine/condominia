@@ -19,15 +19,16 @@ Es un índice: las versiones están en [`package.json`](../package.json), los po
 |---|---|---|---|---|
 | Servidor | `next` | Leer con Server Components y escribir con Server Actions | Una API REST propia | [0013](adr/0013-web-con-nextjs.md) |
 | Frontera con el navegador | `server-only` | Que la compilación falle si un Client Component importa credenciales | — | [0013](adr/0013-web-con-nextjs.md) |
-| Base de datos | PostgreSQL con Supabase, en local y con la CLI `supabase` | Datos y migraciones | Supabase en la nube (hasta la S14); la CLI global | [0010](adr/0010-supabase-local.md) |
-| Acceso a datos | `drizzle-orm`, sobre `pg` | Consultas tipadas, con una transacción por operación | Consultar fuera de `transactAs(userId)`; `supabase-js` para leer o escribir tablas | [0025](adr/0025-drizzle.md) |
-| Aislamiento | RLS, con un rol propio | Que `condominia_app`, el rol de la app, no vea datos ajenos | Permisos para los roles de la API de Supabase | [0012](adr/0012-rls-con-rol-propio.md) |
+| Base de datos | PostgreSQL 18, en Docker | Datos. Se maneja con `db:start` y `db:reset` | Supabase; compartir la base con otro producto | [0024](adr/0024-postgresql-18.md) |
+| Acceso a datos | `drizzle-orm`, sobre `pg` | Consultas tipadas, con una transacción por operación | Consultar fuera de `transactAs(userId)`; `drizzle-kit push` | [0025](adr/0025-drizzle.md) |
+| Migraciones | `drizzle-kit` | Generar las de tablas; roles, RLS y funciones, a mano. Solo añaden | Editar una ya fusionada | [0024](adr/0024-postgresql-18.md) |
+| Aislamiento | RLS, con dos roles propios | Que `condominia_app` no vea datos ajenos, y que `condominia_server`, la conexión, no vea ninguno | Conectarse con el dueño de las tablas | [0012](adr/0012-rls-con-rol-propio.md), [0026](adr/0026-sesion-con-better-auth.md) |
 | Vectores | pgvector, extensión de PostgreSQL | Buscar en los reglamentos por su significado | Un índice vectorial: con RLS, descarta resultados válidos | — |
 | Embeddings | API de Voyage AI, con fetch | Convertir textos en vectores | El SDK de Voyage | [0017](adr/0017-embeddings-voyage.md) |
 | Modelo del asistente | `@langchain/anthropic`, `@langchain/xai`, `@langchain/google-genai` y `@langchain/ollama` | Claude, Grok, Gemini o un modelo local, elegido con `ASSISTANT_MODEL` e `initChatModel` | Importar el paquete de un proveedor fuera de `model.ts` | [0018](adr/0018-bucle-con-langgraph.md) |
 | Asistente | `langchain`, `@langchain/langgraph`, `@langchain/core` y `@langchain/mcp-adapters` | El bucle, las herramientas (también las de un servidor MCP) y el modelo, en `src/assistant/` | El SDK de un proveedor; LangChain fuera de `src/assistant/` | [0018](adr/0018-bucle-con-langgraph.md) |
-| Memoria del asistente | `@langchain/langgraph-checkpoint-postgres` | Guarda cada conversación en el esquema `assistant_memory`, cuyas tablas crea la migración `20261209230000_assistant_threads.sql` | Llamar a su `setup()` fuera de su test; abrir una conversación sin pasar por `assistant_threads` (B-15) | [0020](adr/0020-memoria-con-postgressaver.md) |
-| Sesión | `@supabase/ssr` y `@supabase/supabase-js` | Identificar al usuario, solo en el servidor | Consultar datos con ellos | [0013](adr/0013-web-con-nextjs.md) |
+| Memoria del asistente | `@langchain/langgraph-checkpoint-postgres` | Guarda cada conversación en el esquema `assistant_memory`, cuyas tablas crea la migración `0003_assistant_memory.sql` | Llamar a su `setup()` fuera de su test; abrir una conversación sin pasar por `assistant_threads` (B-15) | [0020](adr/0020-memoria-con-postgressaver.md) |
+| Sesión | `better-auth` | Identificar a las personas, solo en el servidor; los usuarios viven en nuestra base | Registro abierto; decidir permisos con él; `auth.api.signInEmail`, que no cuenta los intentos | [0026](adr/0026-sesion-con-better-auth.md) |
 
 ## Frontend
 

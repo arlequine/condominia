@@ -1,4 +1,4 @@
-// Against the seed (supabase/seed.sql). The queries have no filter: RLS decides what each person gets.
+// Against the seed (database/seed.sql). The queries have no filter: RLS decides what each person gets.
 import assert from "node:assert/strict";
 import { afterAll, test } from "vitest";
 import { asUser, poolTransact } from "../../postgres/database.ts";

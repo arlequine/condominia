@@ -1,4 +1,4 @@
-// Postgres adapter for the conversations port (src/assistant/ports.ts). Schema: supabase/migrations/*_assistant_threads.sql.
+// Postgres adapter for the conversations port (src/assistant/ports.ts). Schema: src/postgres/schema.ts.
 // Always through asUser: RLS is what keeps a conversation to its owner (B-15).
 import { desc, eq, sql } from "drizzle-orm";
 import { isUuid } from "../../postgres/database.ts";

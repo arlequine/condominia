@@ -1,4 +1,4 @@
-// Tests against the local Supabase (pnpm exec supabase start). Apart from the default suite, which must run
+// Tests against the local database (pnpm run db:start). Apart from the default suite, which must run
 // anywhere, without Docker: it is the one every commit goes through.
 import { defineConfig } from "vitest/config";
 

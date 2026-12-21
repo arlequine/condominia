@@ -1,4 +1,4 @@
-// Postgres adapter for the catalog ports (spec HU-01 §5.6). Schema: supabase/migrations/.
+// Postgres adapter for the catalog ports (spec HU-01 §5.6). Schema: src/postgres/schema.ts.
 import { and, eq, inArray } from "drizzle-orm";
 import { isUuid, violatesUnique } from "../../postgres/database.ts";
 import type { Database, Transact } from "../../postgres/database.ts";

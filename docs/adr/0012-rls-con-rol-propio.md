@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | Aceptado |
+| Estado | Aceptado. Enmendado por [ADR-0026](0026-sesion-con-better-auth.md): el usuario y la conexión |
 | Fecha | 2026-12-07 |
 | Sesión | S7 |
 

@@ -30,7 +30,9 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      # Solo lo que usan las pruebas. Aplica todas las migraciones desde cero.
-      - run: pnpm exec supabase start -x realtime,storage-api,imgproxy,mailpit,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
+      # Sin base: las tablas de schema.ts tienen su migración.
+      - run: pnpm run db:check
+      # Aplica todas las migraciones desde cero.
+      - run: pnpm run db:start
       - run: pnpm run test:db
       - run: pnpm run test:integration

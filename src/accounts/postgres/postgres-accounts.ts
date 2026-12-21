@@ -1,4 +1,4 @@
-// Postgres adapter for the account repository (spec HU-02 §5.4). Schema: supabase/migrations/.
+// Postgres adapter for the account repository (spec HU-02 §5.4). Schema: src/postgres/schema.ts.
 import { and, count, eq, ne } from "drizzle-orm";
 import type { SQL } from "drizzle-orm";
 import { selectSection } from "../../catalog/postgres/postgres-catalog.ts";

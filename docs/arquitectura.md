@@ -91,29 +91,29 @@ flowchart LR
   pausa -- "decideApprovals" --> tools
 ```
 
-## Base de datos (`supabase/`)
+## Base de datos (`database/`)
 
-Supabase local ([ADR-0010](adr/0010-supabase-local.md)). El esquema se cambia solo con migraciones; `pnpm exec supabase db reset` lo reconstruye desde cero y `pnpm exec supabase migration up` aplica solo lo nuevo, sin borrar datos.
+PostgreSQL 18 en Docker ([ADR-0024](adr/0024-postgresql-18.md)). `pnpm run db:start` la arranca, `db:reset` la reconstruye desde cero con los datos de prueba y `db:migrate` aplica solo lo nuevo, sin borrar datos.
+
+El esquema se cambia solo con migraciones, y estas solo añaden. Las tablas se declaran en `src/postgres/schema.ts` y se generan con `drizzle-kit`; lo demás se escribe a mano:
 
 | Migración | Contenido |
 |---|---|
-| `*_catalog.sql` | HU-01: `residentials`, `sections`, `subdivisions`, `units` y `audit_entries` (solo inserción) |
-| `*_accounts.sql` | HU-02: `accounts` y `admin_scopes` (los ámbitos de `Actor.scopes`) |
-| `*_rls.sql` | RNF-05: rol `condominia_app`, permisos y políticas ([ADR-0012](adr/0012-rls-con-rol-propio.md)) |
-| `*_close_service_role.sql` | RNF-05: la llave secreta tampoco da acceso a las tablas |
-| `*_own_account.sql` | Acceso: cada persona puede saber el estado de su cuenta |
-| `*_rules.sql` | HU-12: pgvector, `rulebooks`, `rule_articles` y `rule_chunks`, con sus políticas ([ADR-0017](adr/0017-embeddings-voyage.md)) |
-| `*_assistant_threads.sql` | Asistente: `assistant_threads` (dueño, RLS) y el esquema `assistant_memory` de `PostgresSaver`, sin permisos para la app; borrar una conversación borra lo que guardó |
+| `0000_roles.sql` | pgvector y los roles `condominia_app` y `condominia_server` |
+| `0001_tables.sql` | Generada: el catálogo, las cuentas, la auditoría, los reglamentos, las conversaciones y el esquema `auth` |
+| `0002_security.sql` | RNF-05: permisos, funciones de `private` y políticas ([ADR-0012](adr/0012-rls-con-rol-propio.md)); auditoría de solo inserción |
+| `0003_assistant_memory.sql` | El esquema `assistant_memory` de `PostgresSaver`; borrar una conversación borra lo que guardó |
 
 - **Datos de prueba:** usuarios y contraseñas en [`datos-de-prueba.md`](datos-de-prueba.md).
-- **Cerrada por defecto:** todas las tablas tienen RLS y nadie tiene privilegios hasta que una migración los concede a `condominia_app`. La API de Supabase no accede a ninguna.
+- **Cerrada por defecto:** todas las tablas tienen RLS y nadie tiene privilegios hasta que una migración los concede a `condominia_app`.
+- **El servidor se conecta como `condominia_server`** ([ADR-0026](adr/0026-sesion-con-better-auth.md)), que solo alcanza las sesiones y la memoria del asistente. Para leer lo demás tiene que actuar por un usuario, con `asUser`.
 - **La normalización vive en el dominio:** la base guarda la forma normalizada y garantiza que no se repita.
 
-Los adaptadores están en `src/<módulo>/postgres/` y comparten `src/postgres/`: `database.ts`, con las transacciones y el usuario de cada una, y `schema.ts`, las tablas para Drizzle ([ADR-0025](adr/0025-drizzle.md)). **Una migración que cambia una columna cambia también `schema.ts`**: lo comprueba `schema.integration.test.ts`. De las cuentas, solo el repositorio: los códigos y el envío de invitaciones siguen siendo dobles.
+Los adaptadores están en `src/<módulo>/postgres/` y comparten `src/postgres/`: `database.ts`, con las transacciones y el usuario de cada una, y `schema.ts`, las tablas para Drizzle ([ADR-0025](adr/0025-drizzle.md)). `schema.integration.test.ts` comprueba que coincida con la base. De las cuentas, solo el repositorio: los códigos y el envío de invitaciones siguen siendo dobles.
 
 ## Web (`src/app/`)
 
-Next.js 16 ([ADR-0013](adr/0013-web-con-nextjs.md)). Para abrirla en local: `pnpm exec supabase start`, copiar `.env.example` a `.env.local` y `pnpm run dev`.
+Next.js 16 ([ADR-0013](adr/0013-web-con-nextjs.md)). Para abrirla en local: `pnpm run db:start`, copiar `.env.example` a `.env.local` y `pnpm run dev`.
 
 ```mermaid
 flowchart LR
@@ -125,7 +125,7 @@ flowchart LR
   as --> db[("Postgres<br/>con RLS")]
 ```
 
-`src/access/` decide el acceso de cada persona ([`specs/acceso.md`](../specs/acceso.md)); `src/web/` conecta la sesión y la base.
+`src/access/` decide el acceso de cada persona ([`specs/acceso.md`](../specs/acceso.md)). Quién es lo dice `src/access/postgres/sessions.ts`, con better-auth y sin conocer Next.js ([ADR-0026](adr/0026-sesion-con-better-auth.md)); `src/web/` lo conecta con las cookies y la base.
 
 Las páginas con sesión están en `src/app/(app)/`, dentro de un armazón con menú. El menú no autoriza: lo hace `Guarded` en cada página.
 
@@ -204,9 +204,9 @@ flowchart TB
 | Unidad | `authorization.test.ts`, `normalize.test.ts` | Las funciones puras, sin el caso de uso que las tape |
 | Aceptación | `hu-01.test.ts`, `hu-02.test.ts` | Cada escenario implementado de la spec, con su mismo nombre |
 | Contrato | `catalog-repository.contract.ts`, `accounts-repository.contract.ts`, `assistant-loop.contract.ts`, `threads.contract.ts` | Que el doble y Postgres se comportan como dice el puerto; en el asistente, que el bucle cumple su spec |
-| Integración | `src/**/*.integration.test.ts` | Los contratos contra Postgres, bajo RLS, y la concurrencia real: `pnpm run test:integration`. Necesita Supabase arrancado: corre en la CI, no en `pnpm run check` |
-| Base de datos | `supabase/tests/database/*.test.sql` | Las restricciones del esquema y el aislamiento entre usuarios, con pgTAP: `pnpm run test:db`. Necesita Supabase arrancado: corre en la CI, no en `pnpm run check` |
-| E2E | `e2e/*.spec.ts` | Los flujos principales en un navegador real, con la web compilada: acceso, aislamiento, altas y tablas. `pnpm run test:e2e`. Necesita Supabase arrancado y **reinicia la base local**: corre antes de cada push y en la CI |
+| Integración | `src/**/*.integration.test.ts` | Los contratos contra Postgres, bajo RLS, y la concurrencia real: `pnpm run test:integration`. Necesita la base arrancada: corre en la CI, no en `pnpm run check` |
+| Base de datos | `database/tests/*.test.sql` | Las restricciones del esquema y el aislamiento entre usuarios, con pgTAP: `pnpm run test:db`. Necesita la base arrancada: corre en la CI, no en `pnpm run check` |
+| E2E | `e2e/*.spec.ts` | Los flujos principales en un navegador real, con la web compilada: acceso, aislamiento, altas y tablas. `pnpm run test:e2e`. Necesita la base arrancada y **reinicia la base local**: corre antes de cada push y en la CI |
 | Sincronía | `specs.test.ts` | Que specs y tests no se separan |
 
 ## Guardarraíles
@@ -219,10 +219,11 @@ flowchart TB
 | `.claude/hooks/` | Commit solo en verde; test antes que código; no debilitar tests | [0004](adr/0004-guardarrailes-tdd.md) |
 | `.githooks/pre-commit` | Cada commit en verde por sí solo: copia el índice a una carpeta temporal y corre ahí `check-green.sh`. Lo lanza git y se activa con `pnpm install` | [0009](adr/0009-cada-commit-en-verde.md) |
 | `.github/workflows/guardrails-green.yml` | G2 en cada PR a `main`: el mismo `check-green.sh` del hook, ahora sin depender de la máquina ni del agente. Origen: [`harness/auditoria-reglas.md`](harness/auditoria-reglas.md) | [0007](adr/0007-guardarrailes-en-ci.md) |
-| `.github/workflows/database.yml` | Esquema, RLS y adaptadores contra un Supabase real en cada PR a `main`. Todavía no es obligatorio en el ruleset | [0012](adr/0012-rls-con-rol-propio.md) |
+| `.github/workflows/database.yml` | Esquema, RLS y adaptadores contra un PostgreSQL real en cada PR a `main`. Todavía no es obligatorio en el ruleset | [0012](adr/0012-rls-con-rol-propio.md) |
 | `.githooks/pre-push` | Los E2E pasan antes de subir | [0016](adr/0016-e2e-playwright.md) |
 | `.github/workflows/web.yml` | La web compila y pasa los E2E, en cada PR a `main`. Todavía no es obligatorio en el ruleset | [0013](adr/0013-web-con-nextjs.md) |
 | `.github/workflows/guardrails-adr.yml` | G3 en cada PR a `main`, también al editar la descripción. La descripción entra solo por `env:` | [0007](adr/0007-guardarrailes-en-ci.md) |
+| Paso «migraciones aditivas» en `guardrails-adr.yml` | Un PR no edita una migración fusionada ni trae una que pierda datos, salvo «Migración no aditiva: motivo» | [0024](adr/0024-postgresql-18.md) |
 | Job «Revisor de excepciones (no bloquea)» en `guardrails-adr.yml` | Comenta en el PR si un «Sin ADR» se sostiene. No está en el ruleset | [0008](adr/0008-revisor-de-excepciones.md) |
 | Ruleset «main · guardarraíles» (GitHub) | G2 y G3 obligatorios y atados a GitHub Actions; PR obligatorio; sin borrado ni force-push; sin excepciones | [0007](adr/0007-guardarrailes-en-ci.md) |
 | `.claude/settings.json` · `.mcp.json` | `site-inspector` se aprueba por persona; solo sus tres tools de lectura están en `allow` | [0005](adr/0005-mcp-site-inspector.md) |

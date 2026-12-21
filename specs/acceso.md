@@ -2,8 +2,8 @@
 
 | Campo | Valor |
 |---|---|
-| Versión | 0.1 |
-| Fecha | 2026-12-07 |
+| Versión | 0.2 |
+| Fecha | 2026-12-21 |
 | Historia | Transversal. Resuelve en parte P-04 de [HU-01](hu-01-alta-privada-viviendas.md) |
 | Implementa | HU-02 R-11 (una cuenta desactivada no opera); S-01 de [RNF-05](rnf-05-aislamiento.md) (saber quién hace cada operación) |
 | Estado | Alcance aprobado por el estudiante (2026-12-07). `revisar-spec`: nota B |
@@ -97,9 +97,9 @@ type Authenticate = (email: string, password: string) => Promise<"accepted" | "r
 ## 6. Seguridad y privacidad
 
 - **Autorización:** la sesión dice quién es la persona; el acceso (L-04) y RNF-05 dicen qué puede hacer.
-- **Credenciales:** la contraseña la comprueba Supabase. CondominIA no la guarda ni la registra. La sesión va en una cookie que el código del navegador no puede leer (`httpOnly`).
+- **Credenciales:** la contraseña la comprueba better-auth. En la base solo está su hash, que ninguna consulta en nombre de un usuario puede leer, y nunca se registra. La sesión va en una cookie que el código del navegador no puede leer (`httpOnly`).
 - **Aislamiento:** L-02. Una persona desactivada solo ve el estado de su propia cuenta.
-- **Abuso:** limita los intentos Supabase. Ajustarlo es P-01.
+- **Abuso:** 30 intentos cada 5 minutos por dirección. Al pasarse se ve el mensaje del escenario 4. Ajustarlo es P-01.
 - **Auditoría:** iniciar sesión no deja registro (P-02).
 
 ## 7. Preguntas abiertas y cambios pendientes
@@ -114,4 +114,5 @@ type Authenticate = (email: string, password: string) => Promise<"accepted" | "r
 
 | Versión | Fecha | Cambio |
 |---|---|---|
+| 0.2 | 2026-12-21 | §6: better-auth en lugar de Supabase ([ADR-0026](../docs/adr/0026-sesion-con-better-auth.md)). Ninguna regla ni escenario cambia |
 | 0.1 | 2026-12-07 | Primera versión |
