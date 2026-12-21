@@ -14,7 +14,7 @@
 # Comprueba, en este orden:
 #   1. Tests apagados por texto (.skip, .only, .todo, .skipIf, .runIf, .fails)
 #      en *.test.ts y *.contract.ts, incluidos los archivos sin seguimiento.
-#   2. `pnpm run check` (tsc, tests y umbrales de cobertura).
+#   2. `pnpm run check` (tsc, lint, formato, tests y umbrales de cobertura).
 #   3. Tests saltados o pendientes según Vitest, se hayan apagado como se hayan
 #      apagado (ctx.skip(), {skip: true}…): lo que el texto no ve.
 #   4. Evidencia: el resumen de Vitest. Con --require-check, sin resumen no hay verde.

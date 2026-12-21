@@ -8,7 +8,9 @@ Es un índice: las versiones están en [`package.json`](../package.json), los po
 
 | Capa | Usamos | Para qué | No usar | Decisión |
 |---|---|---|---|---|
-| Lenguaje | `typescript`, sobre Node | Todo el código, en modo estricto | — | — |
+| Lenguaje | `typescript` 6, sobre Node | Todo el código, en modo estricto | TypeScript 7, hasta que `vue-tsc` lo admita | [0021](adr/0021-pnpm-y-vite-plus.md) |
+| Paquetes | pnpm, con versiones exactas | Instalar dependencias, con 24 h de espera por versión nueva | npm; rangos `^` | [0021](adr/0021-pnpm-y-vite-plus.md) |
+| Lint y formato | `vite-plus` | `vp lint` (Oxlint) y `vp fmt` (Oxfmt) | ESLint, Prettier, Biome | [0021](adr/0021-pnpm-y-vite-plus.md) |
 | Validación | `zod` | Datos que llegan de fuera: en `tools/`, las respuestas de Voyage y lo que pide el modelo a sus herramientas | Interpretar texto libre de un modelo | [0008](adr/0008-revisor-de-excepciones.md) |
 
 ## Backend

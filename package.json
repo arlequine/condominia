@@ -11,6 +11,8 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc",
+    "lint": "vp lint",
+    "format": "vp fmt",
     "test": "vitest run",
     "coverage": "vitest run --coverage",
     "mutation": "stryker run",
@@ -32,12 +34,13 @@
     "@types/pg": "8.23.1",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
-    "@vitest/coverage-v8": "5.1.1",
+    "@vitest/coverage-v8": "5.1.2",
     "storybook": "11.0.3",
     "supabase": "3.5.0",
     "tailwindcss": "4.3.5",
     "typescript": "6.0.3",
-    "vitest": "5.1.1"
+    "vite-plus": "1.11.1",
+    "vitest": "5.1.2"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "1.17.0",

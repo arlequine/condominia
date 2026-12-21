@@ -11,8 +11,8 @@ Es un índice: los porqués estarán en los [ADR](adr/README.md); los marcados c
 | Capa | Usamos | Para qué | No usar | Decisión |
 |---|---|---|---|---|
 | Lenguaje | `typescript` 6, en modo estricto, y `vue-tsc` | Todo el código; `vue-tsc` revisa los tipos, también en los `.vue` | TypeScript 7 hasta que `vue-tsc` estable lo admita; `tsc` para revisar tipos, porque no lee los `.vue` | ADR-0023 (nuevo) |
-| Paquetes | pnpm, con versiones exactas | Instalar dependencias, con 24 h de espera por versión nueva | npm; rangos `^` | ADR-0021 (nuevo) |
-| Toolchain | `vite-plus` | Compilar, lint (Oxlint), formato (Oxfmt) y tareas, con `vp` | ESLint, Prettier, Biome | ADR-0021 (nuevo) |
+| Paquetes | pnpm, con versiones exactas | Instalar dependencias, con 24 h de espera por versión nueva | npm; rangos `^` | [0021](adr/0021-pnpm-y-vite-plus.md) |
+| Toolchain | `vite-plus` | Compilar, lint (Oxlint), formato (Oxfmt) y tareas, con `vp` | ESLint, Prettier, Biome | [0021](adr/0021-pnpm-y-vite-plus.md) |
 | Validación | `zod` y `@hono/zod-validator` | Datos que llegan de fuera: peticiones a la API, `tools/`, las respuestas de Voyage y lo que pide el modelo a sus herramientas | Interpretar texto libre de un modelo; validadores propios | [0008](adr/0008-revisor-de-excepciones.md) |
 
 ## Plataforma

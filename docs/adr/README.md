@@ -30,5 +30,6 @@ Mientras su PR no está fusionado, un ADR se corrige en el mismo PR. Ya fusionad
 | [0018](0018-bucle-con-langgraph.md) | El bucle del asistente se construye con LangGraph, mediante `createAgent` | Aceptado |
 | [0019](0019-recortar-no-resumir.md) | Una conversación larga se recorta al enviarla, no se resume | Aceptado |
 | [0020](0020-memoria-con-postgressaver.md) | Las conversaciones del asistente se guardan con `PostgresSaver`, en un esquema propio | Aceptado |
+| [0021](0021-pnpm-y-vite-plus.md) | pnpm instala las dependencias y Vite+ revisa y formatea el código | Aceptado |
 
 Para uno nuevo, copia [`plantilla.md`](plantilla.md) con el siguiente número.

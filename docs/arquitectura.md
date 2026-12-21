@@ -213,7 +213,7 @@ flowchart TB
 
 | Dónde | Qué | ADR |
 |---|---|---|
-| `pnpm run check` | `tsc`, la suite completa y los umbrales de cobertura | [0001](adr/0001-vitest.md) |
+| `pnpm run check` | `tsc`, lint y formato con Vite+, la suite completa y los umbrales de cobertura | [0001](adr/0001-vitest.md), [0021](adr/0021-pnpm-y-vite-plus.md) |
 | `pnpm run mutation` | Puntuación de mutantes; falla por debajo del 85 %. Clasificación: [`calidad/mutantes-s4.md`](calidad/mutantes-s4.md) | [0002](adr/0002-mutation-testing.md) |
 | Revisión adversarial | Informe arbitrado de la S4: [`calidad/revision-adversarial-s4.md`](calidad/revision-adversarial-s4.md) | — |
 | `.claude/hooks/` | Commit solo en verde; test antes que código; no debilitar tests | [0004](adr/0004-guardarrailes-tdd.md) |
