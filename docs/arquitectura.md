@@ -257,7 +257,7 @@ flowchart TB
 | `.githooks/pre-commit` | Cada commit en verde por sí solo: copia el índice a una carpeta temporal y corre ahí `check-green.sh`. Lo lanza git y se activa con `pnpm install` | [0009](adr/0009-cada-commit-en-verde.md) |
 | `.github/workflows/guardrails-green.yml` | G2 en cada PR a `main`: el mismo `check-green.sh` del hook, ahora sin depender de la máquina ni del agente. Origen: [`harness/auditoria-reglas.md`](harness/auditoria-reglas.md) | [0007](adr/0007-guardarrailes-en-ci.md) |
 | `.github/workflows/database.yml` | Esquema, RLS y adaptadores contra un PostgreSQL real en cada PR a `main`. Todavía no es obligatorio en el ruleset | [0012](adr/0012-rls-con-rol-propio.md) |
-| `.githooks/pre-push` | Los E2E pasan antes de subir | [0016](adr/0016-e2e-playwright.md) |
+| `.githooks/pre-push` | Ni secretos ni workflows inseguros, y los E2E en verde, antes de subir | [0016](adr/0016-e2e-playwright.md), [0029](adr/0029-seguridad-en-ci.md) |
 | `.github/workflows/web.yml` | La web compila y pasa los E2E, en cada PR a `main`. Todavía no es obligatorio en el ruleset | [0013](adr/0013-web-con-nextjs.md) |
 | `.github/workflows/guardrails-adr.yml` | G3 en cada PR a `main`, también al editar la descripción. La descripción entra solo por `env:` | [0007](adr/0007-guardarrailes-en-ci.md) |
 | Paso «migraciones aditivas» en `guardrails-adr.yml` | Un PR no edita una migración fusionada ni trae una que pierda datos, salvo «Migración no aditiva: motivo» | [0024](adr/0024-postgresql-18.md) |

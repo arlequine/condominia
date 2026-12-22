@@ -44,7 +44,7 @@ La búsqueda por valor completa a gitleaks, que solo mira git y reconoce las lla
 
 | ID | Severidad | Hallazgo | Remediación | Estado |
 |---|---|---|---|---|
-| SEC-01 | Alta | El repo es público y gitleaks corre al abrir el PR, cuando la rama ya se subió: una llave estaría expuesta antes del aviso. El escaneo de secretos de GitHub y su bloqueo al subir están desactivados | Activar los dos en GitHub, y gitleaks en `pre-push` | Abierto |
+| SEC-01 | Alta | El repo es público y gitleaks corría al abrir el PR, cuando la rama ya se subió: una llave estaría expuesta antes del aviso. El escaneo de secretos de GitHub y su bloqueo al subir estaban desactivados | Los dos, activados en GitHub. `pre-push` ejecuta `tools/security/scan.sh` antes de los E2E, con su prueba en `tools/guardrails/test-pre-push.sh`. El bloqueo de GitHub no se probó con una llave real | Corregido (2026-12-22) |
 | SEC-02 | Media | Hay copias de las llaves reales fuera de `.dev.vars`: `dist/condominia/.dev.vars`, que escribe cada `vp build`, y `.stryker-tmp/`, de ejecuciones interrumpidas de Stryker. Git las ignora, pero saldrían en un zip o en un artefacto de la CI | Borrar `.stryker-tmp/`, excluir `.dev.vars*` y `dist` de Stryker, y no publicar nunca `dist/` entero como artefacto (S14) | Abierto |
 | SEC-03 | Media | Un despliegue con el `BETTER_AUTH_SECRET` público de `.dev.vars.example` arrancaría sin avisar | Que el Worker rechace ese valor en producción, antes de la S14 | Abierto |
 | SEC-04 | Baja | Hay llaves guardadas que hoy no se usan: `XAI_API_KEY` y `SUPABASE_PUBLISHABLE_KEY` | Anular la de xAI y borrar las dos de `.dev.vars` | Abierto |

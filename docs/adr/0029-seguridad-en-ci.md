@@ -16,7 +16,8 @@ El repositorio es público y sus workflows usan una llave de Anthropic. Un secre
   - **zizmor** encuentra permisos de más, inyecciones y actions sin fijar.
 - **Cada programa corre en Docker**, sin red y con el repositorio en solo lectura, y su imagen está fijada por su huella. Un programa alterado no podría cambiar el código ni enviarlo.
 - **Dependabot** abre PR cada semana para los paquetes, las actions y la imagen de la base. Espera 7 días desde que sale una versión. Pasan la misma CI que los demás y los fusiona una persona.
-- **Los hooks de git no cambian:** cada commit sigue en verde por sí solo ([ADR-0009](0009-cada-commit-en-verde.md)). El stack objetivo propone correr la suite solo antes del push; esa decisión queda abierta.
+- **Antes de subir** (añadido en la S13), `.githooks/pre-push` ejecuta el mismo script, y GitHub rechaza las llaves que reconoce (*push protection*). En un repositorio público, encontrarla en el PR llega tarde.
+- **El hook de cada commit no cambia:** cada commit sigue en verde por sí solo ([ADR-0009](0009-cada-commit-en-verde.md)). El stack objetivo propone correr la suite solo antes del push; esa decisión queda abierta.
 
 ## Alternativas descartadas
 | Alternativa | Por qué no |
@@ -31,4 +32,4 @@ El repositorio es público y sus workflows usan una llave de Anthropic. Un secre
 - Dependabot no actualiza las tres imágenes de `scan.sh` ni el `override` de Vite de `pnpm-workspace.yaml`. Este último hay que cambiarlo a mano junto con Vite+.
 
 ## Cómo se verifica
-Sembrando fallos en una copia: una llave de GitHub añadida y borrada en el commit siguiente, una action sin fijar y el título de un PR dentro de un comando. Los detectó todos. **Dependabot no se puede probar antes de fusionar.**
+Sembrando fallos en una copia: una llave de GitHub añadida y borrada en el commit siguiente, una action sin fijar y el título de un PR dentro de un comando. Los detectó todos. El hook se comprueba con `bash tools/guardrails/test-pre-push.sh` (8 comprobaciones, también en la CI). **Dependabot no se puede probar antes de fusionar.**
