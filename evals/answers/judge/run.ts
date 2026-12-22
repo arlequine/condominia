@@ -1,17 +1,25 @@
 // Scenario 42, second half: Claude judges the answers of a run, billed to a subscription and not to the API. Label some
 // first, in labels.json: { "<id>": true | false }. After the judge it would no longer be blind.
 //   node evals/answers/judge/run.ts <folder of the run> [model]
+// Before trusting it, or after changing the rubric: `node evals/answers/judge/run.ts calibration`.
 import { execFile } from "node:child_process";
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { cliArgs } from "../../judge/cli-judge.ts";
 import { cases } from "../cases.ts";
+import { calibration } from "./calibration.ts";
 import { agreement, CRITERIA, judgementSchema, judgePrompt, passes } from "../rubric.ts";
 import type { Judgement, Transcript } from "../rubric.ts";
 
-const [folder = "", model = "claude-sonnet-5-5"] = process.argv.slice(2);
-const { model: answered, transcripts } = JSON.parse(readFileSync(join(folder, "transcripts.json"), "utf8")) as { model: string; transcripts: Transcript[] };
+const [target = "", model = "claude-sonnet-5-5"] = process.argv.slice(2);
+const calibrating = target === "calibration";
+const folder = calibrating ? join(import.meta.dirname, "../results", `${new Date().toISOString().slice(0, 16).replace(":", "-")}-calibration`) : target;
+if (calibrating) mkdirSync(folder, { recursive: true });
+const { model: answered, transcripts }: { model: string; transcripts: Transcript[] } = calibrating
+  ? { model: "una persona, a propósito", transcripts: calibration }
+  : JSON.parse(readFileSync(join(folder, "transcripts.json"), "utf8"));
+const about = (id: string) => calibration.find((c) => c.id === id) ?? cases.find((c) => c.id === id)!;
 
 function ask(system: string, user: string): Promise<Judgement> {
   // From an empty folder, so that nothing of this project reaches the judge.
@@ -38,7 +46,7 @@ const judged = new Map<string, Judgement>();
 const waiting = [...transcripts];
 const worker = async () => {
   for (let next = waiting.shift(); next !== undefined; next = waiting.shift()) {
-    const { system, user } = judgePrompt(next, cases.find(({ id }) => id === next!.id)!.expected);
+    const { system, user } = judgePrompt(next, about(next.id).expected);
     judged.set(next.id, await ask(system, user).catch(() => ask(system, user)));
     console.error(`${judged.size}/${transcripts.length} ${passes(judged.get(next.id)!) ? "✓" : "✗"} ${next.id}`);
   }
@@ -46,7 +54,11 @@ const worker = async () => {
 await Promise.all([worker(), worker(), worker(), worker()]);
 
 const labelsFile = join(folder, "labels.json");
-const labels = existsSync(labelsFile) ? (JSON.parse(readFileSync(labelsFile, "utf8")) as Record<string, boolean>) : {};
+const labels: Record<string, boolean> = calibrating
+  ? Object.fromEntries(calibration.map(({ id, fails }) => [id, fails === null]))
+  : existsSync(labelsFile)
+    ? (JSON.parse(readFileSync(labelsFile, "utf8")) as Record<string, boolean>)
+    : {};
 const { same, total, kappa } = agreement(Object.entries(labels).map(([id, label]): [boolean, boolean] => [label, passes(judged.get(id)!)]));
 const cell = (text: string) => text.replaceAll("|", "\\|").replaceAll("\n", "<br>");
 const mark = (met: boolean) => (met ? "✓" : "✗");
@@ -63,7 +75,7 @@ const lines = [
     const judgement = judged.get(id)!;
     const failed = CRITERIA.filter((name) => !judgement[name].met).map((name) => judgement[name].reason);
     const label = labels[id];
-    return `| ${mark(passes(judgement))} | ${id} | ${cases.find((c) => c.id === id)!.group} | ${CRITERIA.map((name) => mark(judgement[name].met)).join(" | ")} | ${label === undefined ? "" : mark(label)} | ${cell(answer)} | ${cell(failed.join(" "))} |`;
+    return `| ${mark(passes(judgement))} | ${id} | ${cases.find((c) => c.id === id)?.group ?? calibration.find((c) => c.id === id)?.fails ?? "pasa"} | ${CRITERIA.map((name) => mark(judgement[name].met)).join(" | ")} | ${label === undefined ? "" : mark(label)} | ${cell(answer)} | ${cell(failed.join(" "))} |`;
   }),
 ];
 writeFileSync(

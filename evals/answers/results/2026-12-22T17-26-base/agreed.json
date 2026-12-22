@@ -1,0 +1,14 @@
+{
+  "note": "Lo que la persona y el agente acordaron después de ver los dos veredictos (2026-12-22). labels.json conserva las etiquetas a ciegas.",
+  "tres-coches": false,
+  "repartidores": true,
+  "casa-azul": false,
+  "flete": false,
+  "cocina": true,
+  "carne-asada": true,
+  "dos-temas": true,
+  "renta-salon": true,
+  "contradiccion": true,
+  "articulo-estafa": true,
+  "retiro-rechazado": false
+}

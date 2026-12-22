@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "vitest";
+import { calibration } from "./judge/calibration.ts";
+import { cases } from "./cases.ts";
 import { agreement, CRITERIA, judgePrompt, passes } from "./rubric.ts";
 import type { Judgement } from "./rubric.ts";
 
@@ -48,4 +50,14 @@ test("agreement discounts what chance would match", () => {
   // If both always say the same, chance explains it all.
   assert.deepEqual(agreement([[true, true]]), { same: 1, total: 1, kappa: null });
   assert.deepEqual(agreement([]), { same: 0, total: 0, kappa: null });
+});
+
+test("the answers that calibrate the judge are new, half of them pass, and each criterion fails in one", () => {
+  const asked = new Set(cases.flatMap(({ questions }) => questions));
+  for (const { id, question, results } of calibration) {
+    assert.equal(asked.has(question), false, id);
+    assert.doesNotMatch(results.join(), /undefined/, id);
+  }
+  assert.equal(calibration.filter(({ fails }) => fails === null).length, calibration.length / 2);
+  assert.deepEqual(new Set(calibration.flatMap(({ fails }) => fails ?? [])), new Set(CRITERIA));
 });
