@@ -89,7 +89,8 @@ async function send(index: number, body: AssistantRequest) {
       <div>
         <h1 :class="$style.title">Asistente</h1>
         <p :class="$style.note">
-          Pregunta por el reglamento de tu privada. El asistente puede equivocarse. Recuerda lo que preguntas en esta conversación durante 90 días.
+          Pregunta por el reglamento de tu privada. El asistente puede equivocarse. Recuerda lo que preguntas en esta conversación durante 90 días. No escribas
+          nombres, teléfonos ni otros datos personales.
         </p>
       </div>
       <Button type="button" variant="outline" :disabled="answering || starting" @click="startNew(true)"><MessageSquarePlusIcon />Nueva conversación</Button>

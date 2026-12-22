@@ -7,8 +7,8 @@
 | Historia | Amplía [HU-12](hu-12-reglamento.md) con la respuesta redactada que dejó fuera · Ticket T-18 |
 | Implementa | RF-12; aplica RNF-05, RNF-06 y RNF-07 |
 | Código | `src/assistant/`, `src/server/services.ts`, `src/api/` y `src/client/` · escenarios 1–12, 14 (en su versión 0.5) y 15 en `src/assistant/*.test.ts`, el 5 también contra Postgres y el 3, el 11 y la pantalla en `e2e/assistant.spec.ts`. El 13, con Gemini y Ollama, y el 16, parcial: [`evals/assistant/results/parcial-2026-12-09.md`](../evals/assistant/results/parcial-2026-12-09.md). El 16 completo queda para la S12 (P-09) |
-| Escenarios implementados | 1–15, 16 (parcial), 17–28 y 31–35. El 14, también en `database/tests/assistant.test.sql`; el 17, el 18, el 22, el 24 y el 27, también en `e2e/assistant.spec.ts`; el 18, el 22, el 25 y el 26, también contra Postgres. El 32, en `src/rules/voyage/voyage-embedder.test.ts` |
-| Estado | v1.0 aprobada por el estudiante (2026-12-21), con B-22 a B-25 y los supuestos S-07 a S-09; escenarios 29, 30 y 36 sin implementar. `revisar-spec`: nota B. v0.8 aprobada por el estudiante (2026-12-09), con B-18 a B-21 y sus dos recomendaciones. Toda regla nueva tiene escenario. `revisar-spec`: nota B, con los supuestos S-01 a S-06 y las preguntas de §7 |
+| Escenarios implementados | 1–15, 16 (parcial), 17–28 y 31–36. El 14, también en `database/tests/assistant.test.sql`; el 17, el 18, el 22, el 24 y el 27, también en `e2e/assistant.spec.ts`; el 18, el 22, el 25 y el 26, también contra Postgres. El 32, en `src/rules/voyage/voyage-embedder.test.ts` |
+| Estado | v1.0 aprobada por el estudiante (2026-12-21), con B-22 a B-25 y los supuestos S-07 a S-09; escenarios 29 y 30 sin implementar. `revisar-spec`: nota B. v0.8 aprobada por el estudiante (2026-12-09), con B-18 a B-21 y sus dos recomendaciones. Toda regla nueva tiene escenario. `revisar-spec`: nota B, con los supuestos S-01 a S-06 y las preguntas de §7 |
 
 ## 1. Contexto
 
@@ -40,7 +40,7 @@ Los fragmentos cercanos no siempre responden: en 9 de las 16 preguntas sin respu
 - Cualquier otro cambio conversando: publicar o editar artículos, y los pases (HU-06, que depende de HU-03).
 - Una lista de conversaciones anteriores: solo se retoma la última.
 - Trazas y defensas contra la inyección de prompt: en las próximas versiones de esta spec (S12).
-- Los controles B-23 a B-25 en el bucle de referencia con `StateGraph`: solo los tiene el de la aplicación.
+- Los controles B-23 y B-24 en el bucle de referencia con `StateGraph`: solo los tiene el de la aplicación.
 
 ## 2. Lenguaje del dominio
 

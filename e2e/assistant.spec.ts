@@ -36,6 +36,7 @@ test("Escenario 17: la pantalla abre una conversación y empieza otra", async ({
   const page = await as("ana@valle-real.example");
   await page.goto("/assistant");
   await expect(page.getByText("Recuerda lo que preguntas en esta conversación durante 90 días")).toBeVisible();
+  await expect(page.getByText("No escribas nombres, teléfonos ni otros datos personales")).toBeVisible();
   await page.getByLabel("Tu pregunta").fill("¿Puedo tener un gato?");
   await page.getByRole("button", { name: "Preguntar" }).click();
   await expect(page.getByText("¿Puedo tener un gato?")).toBeVisible();
