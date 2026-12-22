@@ -19,12 +19,11 @@ Nombres y uso, nunca valores. En local viven en `.dev.vars`, que está fuera de 
 | `ANTHROPIC_API_KEY` (local) | El asistente, si `ASSISTANT_MODEL` elige Claude | Gastar el saldo de la cuenta | Crear otra en la consola de Anthropic, cambiarla y anular la anterior |
 | `ANTHROPIC_API_KEY` (GitHub Actions) | El revisor de excepciones, `guardrails-adr.yml` | Lo mismo | Igual, y `gh secret set ANTHROPIC_API_KEY` |
 | `GOOGLE_API_KEY` | El asistente y las evaluaciones, con Gemini | Agotar la cuota, o gastar si la cuenta tiene facturación | Google AI Studio |
-| `XAI_API_KEY` | El asistente, si `ASSISTANT_MODEL` elige Grok. Hoy, nadie | Gastar el saldo de la cuenta | Consola de xAI |
+| `XAI_API_KEY` | El asistente, si `ASSISTANT_MODEL` elige Grok. Hoy, nadie: ya no está en `.dev.vars` | Gastar el saldo de la cuenta | Consola de xAI |
 | `VOYAGE_API_KEY` | La búsqueda en el reglamento y las evaluaciones | Gastar el saldo de la cuenta | Panel de Voyage |
 | `LANGSMITH_API_KEY` | Las trazas de las evaluaciones (B-28) | Leer y borrar trazas. Solo tienen datos ficticios | Ajustes de LangSmith |
 | `BETTER_AUTH_SECRET` | La firma de las cookies de sesión | Por sí solo, no entrar: la sesión se busca en la base por un token aleatorio. Junto con una copia de la tabla de sesiones, suplantar a quien tenga una abierta | `openssl rand -base64 32`. Cierra todas las sesiones |
 | `DATABASE_URL` | El Worker, con el rol `condominia_server`, sin permiso para saltarse RLS | Llegar a la base con los permisos del servidor, incluidas las conversaciones y las sesiones | Cambiar la contraseña del rol |
-| `SUPABASE_PUBLISHABLE_KEY` | Nadie desde la migración del 2026-12-21 | Nada: es de la instancia local | Borrarla de `.dev.vars` |
 
 `DATABASE_URL` y `BETTER_AUTH_SECRET` tienen en local los valores públicos de `.dev.vars.example`. No son secretos hasta que haya un despliegue.
 
@@ -47,8 +46,8 @@ La búsqueda por valor completa a gitleaks, que solo mira git y reconoce las lla
 | SEC-01 | Alta | El repo es público y gitleaks corría al abrir el PR, cuando la rama ya se subió: una llave estaría expuesta antes del aviso. El escaneo de secretos de GitHub y su bloqueo al subir estaban desactivados | Los dos, activados en GitHub. `pre-push` ejecuta `tools/security/scan.sh` antes de los E2E, con su prueba en `tools/guardrails/test-pre-push.sh`. El bloqueo de GitHub no se probó con una llave real | Corregido (2026-12-22) |
 | SEC-02 | Media | Había copias de las llaves reales fuera de `.dev.vars`: `dist/condominia/.dev.vars`, que escribe cada `vp build`, y `.stryker-tmp/`, de ejecuciones interrumpidas de Stryker. Git las ignora, pero saldrían en un zip o en un artefacto de la CI | `.stryker-tmp/`, borrada, y Stryker ya no copia `.dev.vars`, `.env*` ni `dist` (`ignorePatterns`). Falta: no publicar nunca `dist/` entero como artefacto (S14) | Corregido en parte (2026-12-22) |
 | SEC-03 | Media | Un despliegue con el `BETTER_AUTH_SECRET` público de `.dev.vars.example` arrancaba sin avisar | La API responde 503 a todo si recibe ese valor y `BETTER_AUTH_URL` no es la del propio equipo ([acceso §6](../../specs/acceso.md)). No cubre un despliegue que declare `localhost` como dirección | Corregido (2026-12-22) |
-| SEC-04 | Baja | Hay llaves guardadas que hoy no se usan: `XAI_API_KEY` y `SUPABASE_PUBLISHABLE_KEY` | Anular la de xAI y borrar las dos de `.dev.vars` | Abierto |
-| SEC-05 | Baja | `.dev.vars` tiene permisos 644. Los de la carpeta personal (750) ya impiden que lo lean otros usuarios | `chmod 600 .dev.vars` | Abierto |
+| SEC-04 | Baja | Había llaves guardadas que no se usan: `XAI_API_KEY` y `SUPABASE_PUBLISHABLE_KEY` | Quitadas de `.dev.vars`. Falta confirmar que la de xAI está anulada en su consola | Corregido en parte (2026-12-22) |
+| SEC-05 | Baja | `.dev.vars` tenía permisos 644. Los de la carpeta personal (750) ya impedían que lo leyeran otros usuarios | `chmod 600 .dev.vars`. La copia de `dist/` se crea con 644 en cada build y solo la protege la carpeta personal | Corregido (2026-12-22) |
 | SEC-06 | Media | Ninguna regla de Claude Code le impide leer `.dev.vars`. Una instrucción maliciosa en un archivo podría pedírselo | Reglas `deny` en `.claude/settings.json`. Se trata con los límites de alcance del agente | Abierto |
 
 **Sin comprobar:** si las cuentas de Anthropic, Google, xAI y Voyage tienen un límite de gasto. Solo se ve en la consola de cada una, y es lo que acota el daño de una llave robada.
