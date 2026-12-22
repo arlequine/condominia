@@ -1,6 +1,7 @@
 // The real services, new on every request: a Worker cannot use in one request a connection that another opened (ADR-0022).
 import { Pool } from "pg";
 import { postgresSessions } from "../access/postgres/sessions.ts";
+import { sessionSecret } from "../access/session-secret.ts";
 import type { Services } from "../api/services.ts";
 import { modelFromConfig } from "../assistant/model.ts";
 import { conversationMemory } from "../assistant/postgres/memory.ts";
@@ -33,7 +34,11 @@ export function servicesOfRequest(): Services {
 
   return {
     origin: new URL(baseUrl).origin,
-    sessions: postgresSessions(pool, { secret: env("BETTER_AUTH_SECRET"), baseUrl, secureCookies: process.env.NODE_ENV === "production" }),
+    sessions: postgresSessions(pool, {
+      secret: sessionSecret(env("BETTER_AUTH_SECRET"), baseUrl),
+      baseUrl,
+      secureCookies: process.env.NODE_ENV === "production",
+    }),
     transactAs,
     conversationsFor,
     assistantFor(actor, signal) {
