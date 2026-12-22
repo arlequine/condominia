@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { afterAll, test } from "vitest";
 import { asUser, poolTransact } from "../../postgres/database.ts";
+import type { Transact } from "../../postgres/database.ts";
 import type { UserId } from "../../catalog/types.ts";
 import { localPool, seededDatabase, serverPool } from "../../postgres/test-support.ts";
 import { MAX_QUESTIONS_PER_DAY } from "../limits.ts";
@@ -36,8 +37,25 @@ test("Escenario 30: el límite con dos preguntas a la vez", async () => {
     const threads = new PostgresThreads(asUser(poolTransact(server), eva));
     const id = await threads.start();
     await owner.query("insert into public.assistant_questions (asker_id) select $1 from generate_series(1, $2)", [eva, MAX_QUESTIONS_PER_DAY - 1]);
-    const outcomes = await Promise.all(Array.from({ length: 5 }, () => threads.ask(id)));
-    assert.deepEqual(outcomes.toSorted(), ["QUESTION_LIMIT", "QUESTION_LIMIT", "QUESTION_LIMIT", "QUESTION_LIMIT", "recorded"]);
+    // The first one has asked but is not committed yet when the second one arrives.
+    const [asked, commit] = [Promise.withResolvers<void>(), Promise.withResolvers<void>()];
+    const slowly: Transact = (work) =>
+      asUser(
+        poolTransact(server),
+        eva,
+      )(async (db) => {
+        const value = await work(db);
+        asked.resolve();
+        await commit.promise;
+        return value;
+      });
+    const first = new PostgresThreads(slowly).ask(id);
+    await asked.promise;
+    const second = threads.ask(id);
+    // Time enough to finish, if it did not wait for the first one.
+    await Promise.race([second, new Promise((resolve) => setTimeout(resolve, 300))]);
+    commit.resolve();
+    assert.deepEqual(await Promise.all([first, second]), ["recorded", "QUESTION_LIMIT"]);
     // What is over 24 hours old is deleted, not only ignored.
     await owner.query("update public.assistant_questions set asked_at = asked_at - interval '24 hours' where asker_id = $1", [eva]);
     assert.equal(await threads.ask(id), "recorded");
