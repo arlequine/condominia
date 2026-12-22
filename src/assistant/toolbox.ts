@@ -21,10 +21,9 @@ export async function openToolbox(
   deps: { search: SearchRules; connectSite: ConnectSite; withdraw: WithdrawDeps },
   siteTimeoutMs = SITE_TIMEOUT_MS,
 ): Promise<Toolbox> {
-  const rules = searchRulesTool(deps.search);
-  if (role !== "admin") return { tools: [rules], site: "none", close: async () => {} };
+  if (role !== "admin") return { tools: [searchRulesTool(deps.search)], site: "none", close: async () => {} };
   // Withdrawing only pauses for its approval: it works with or without the site (B-18).
-  const own = [rules, withdrawArticleTool(deps.withdraw)];
+  const own = [searchRulesTool(deps.search, { withIds: true }), withdrawArticleTool(deps.withdraw)];
   const site = await connectInTime(deps.connectSite, siteTimeoutMs);
   // Without the site, the rules can still be asked about.
   if (site === null) return { tools: own, site: "unavailable", close: async () => {} };

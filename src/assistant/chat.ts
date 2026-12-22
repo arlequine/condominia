@@ -21,6 +21,8 @@ export function showEvent(exchange: Exchange, event: AssistantEvent): Exchange {
       return { ...exchange, status: "writing", answer: exchange.answer + event.text };
     case "tool":
       return { ...exchange, status: "consulting", answer: "" };
+    case "restart":
+      return { ...exchange, status: "waiting", answer: "" };
     case "done":
       return { ...exchange, status: "done", sources: event.sources, approvals: [] };
     // What it said before asking is not the answer (B-09): it waits for the decisions.
@@ -29,6 +31,11 @@ export function showEvent(exchange: Exchange, event: AssistantEvent): Exchange {
     case "error":
       return { ...exchange, status: "error", answer: "", error: event.message, approvals: [] };
   }
+}
+
+/** The server refused the question before it was part of the conversation: what was pending is still pending (B-18, B-22). */
+export function neverAsked(event: AssistantEvent): boolean {
+  return event.type === "error" && ["EMPTY_QUESTION", "QUESTION_TOO_LONG", "QUESTION_LIMIT"].includes(event.code);
 }
 
 /** One JSON per line: the text of an event never has a line break of its own once encoded. */

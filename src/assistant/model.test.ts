@@ -37,6 +37,17 @@ test("Escenario 13: cambio de modelo", async () => {
   assert.equal(local.model, "qwen3:4b");
 });
 
+test("no provider repeats a call on its own (B-23)", async () => {
+  for (const spec of ["anthropic:claude-sonnet-5-5", "xai:grok-4.7", "google-genai:gemini-flash-latest", "ollama:qwen3:4b"]) {
+    const { caller } = (await modelFromConfig(spec)) as unknown as { caller: { maxRetries: number } };
+    assert.equal(caller.maxRetries, 0, spec);
+  }
+});
+
+test("an error names the variable that is wrong (B-24)", async () => {
+  await assert.rejects(modelFromConfig("claude", "ASSISTANT_FALLBACK_MODEL"), { message: "ASSISTANT_FALLBACK_MODEL debe tener la forma proveedor:modelo" });
+});
+
 test("without a valid configuration there is no model", async () => {
   for (const spec of [undefined, "", "claude-sonnet-5-5", "anthropic:", ":claude", " anthropic:claude", "anthropic:claude\nx"]) {
     await assert.rejects(modelFromConfig(spec), { message: "ASSISTANT_MODEL debe tener la forma proveedor:modelo" }, String(spec));

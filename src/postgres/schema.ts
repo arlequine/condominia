@@ -345,7 +345,7 @@ export const ruleChunks = pgTable(
   ],
 );
 
-// ---------------------------------------------------------------- Assistant (B-14, B-15)
+// ---------------------------------------------------------------- Assistant (B-14, B-15, B-22)
 
 /** Whose each conversation is. What was said is in the schema assistant_memory, which belongs to PostgresSaver. */
 export const assistantThreads = pgTable(
@@ -364,4 +364,18 @@ export const assistantThreads = pgTable(
     index().on(table.ownerId, table.lastAskedAt.desc().nullsFirst()),
     index().on(table.lastAskedAt),
   ],
+);
+
+/** Who asked and when, only to limit how many questions each person makes: never what they asked (B-22). */
+export const assistantQuestions = pgTable(
+  "assistant_questions",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    askerId: uuid("asker_id")
+      .$type<UserId>()
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    askedAt: moment("asked_at").notNull().defaultNow(),
+  },
+  (table) => [index().on(table.askerId, table.askedAt)],
 );

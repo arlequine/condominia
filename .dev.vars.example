@@ -9,6 +9,13 @@ VOYAGE_API_KEY=
 ANTHROPIC_API_KEY=
 # El modelo del asistente, como proveedor:modelo (specs/asistente-reglamento.md, B-11). Necesita la llave de su proveedor.
 ASSISTANT_MODEL=anthropic:claude-sonnet-5-5
+# Opcional: el que responde si el anterior falla dos veces (B-24). Necesita la llave de su proveedor, que recibirá la conversación.
+ASSISTANT_FALLBACK_MODEL=
 # Sin costo: google-genai:gemini-flash-latest (GOOGLE_API_KEY, plan gratuito) u ollama:qwen3:4b (local, sin llave).
 # El sitio que la administración puede consultar con el asistente (`pnpm run site-inspector`). Si no está en marcha, el asistente funciona sin él.
 SITE_INSPECTOR_URL=http://127.0.0.1:3210/mcp
+# Solo para trazar las evaluaciones, con datos ficticios (evals/assistant/run.ts). No añadas LANGSMITH_TRACING aquí: encendería
+# las trazas también en la aplicación, con las preguntas de las personas.
+LANGSMITH_API_KEY=
+# La de la región de la cuenta. Estados Unidos: https://api.smith.langchain.com, o https://aws.api.smith.langchain.com si entras por aws.
+LANGSMITH_ENDPOINT=

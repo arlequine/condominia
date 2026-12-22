@@ -10,23 +10,33 @@ import { serveSiteInspector } from "../../tools/site-inspector/http.ts";
 import { makeSite } from "../../tools/site-inspector/test-support.ts";
 import { ok } from "../catalog/types.ts";
 import type { Role } from "../catalog/types.ts";
+import type { RuleArticleId, RuleMatch } from "../rules/types.ts";
 import { createAgentLoop } from "./create-agent-loop.ts";
+import type { SearchRules } from "./search-rules-tool.ts";
 import { connectSiteInspector } from "./site-inspector.ts";
 import type { ConnectSite, SiteConnection } from "./site-inspector.ts";
 import { openToolbox } from "./toolbox.ts";
 
-const search = async () => ok([]);
+const found: RuleMatch = {
+  articleId: "article-7" as RuleArticleId,
+  title: "Mudanzas",
+  rulebook: "Interno",
+  subdivision: "Los Robles",
+  text: "De lunes a sábado",
+  similarity: 0.9,
+};
+const search: SearchRules = async () => ok([]);
 const SITE_TOOLS = ["inspect_html_pages", "list_public_assets", "read_sitemap"];
 // Never reached here: approvals.test.ts.
 const withdraw = { describe: async () => null, withdraw: async () => ok(undefined) };
 const CANNOT = /No puedo consultar el sitio en este momento/;
 
 /** Asks with the tools of the role; the model calls the tool given and then answers. */
-async function ask(role: Role, connectSite: ConnectSite, toolName = "search_rules", timeoutMs?: number) {
+async function ask(role: Role, connectSite: ConnectSite, toolName = "search_rules", timeoutMs?: number, searching = search) {
   const model = fakeModel()
     .respond(new AIMessage({ content: "", tool_calls: [{ name: toolName, args: { query: "perros" }, id: "1", type: "tool_call" }] }))
     .respond(new AIMessage("Listo"));
-  const toolbox = await openToolbox(role, { search, connectSite, withdraw }, timeoutMs);
+  const toolbox = await openToolbox(role, { search: searching, connectSite, withdraw }, timeoutMs);
   try {
     const result = await createAgentLoop(
       { question: "¿?", threadId: "t" },
@@ -71,6 +81,18 @@ describe("Asistente · herramientas de cada rol", () => {
     assert.match(instructions, /También puedes consultar el sitio/);
   });
 
+  test("Escenario 43: qué necesita el modelo para retirar", async () => {
+    const { instructions, received } = await ask("admin", siteWith({}), "search_rules", undefined, async () => ok([found]));
+    assert.match(received, /<fragmento id="article-7" titulo="Mudanzas"/);
+    assert.match(instructions, /withdraw_article/);
+    for (const role of ["resident", "guard"] as const) {
+      const other = await ask(role, siteWith({}), "search_rules", undefined, async () => ok([found]));
+      assert.match(other.received, /<fragmento titulo="Mudanzas"/);
+      assert.doesNotMatch(other.received, /article-7/);
+      assert.doesNotMatch(other.instructions, /withdraw_article|[Rr]etirar/);
+    }
+  });
+
   test("Escenario 10: las herramientas del sitio fallan", async () => {
     const down = await ask("admin", brokenSite);
     assert.equal(vi.mocked(console.error).mock.calls.length, 1); // whoever runs the application finds out
@@ -100,7 +122,8 @@ describe("Asistente · herramientas de cada rol", () => {
   test("the model receives what the site tools find, which are not articles (B-10)", async () => {
     const { result, received } = await ask("admin", siteWith({ "index.html": "<!doctype html>" }), "list_public_assets");
     assert.deepEqual(result, answered);
-    assert.deepEqual(JSON.parse(received), { assets: [{ path: "index.html", kind: "html", bytes: 15 }], skipped: [] });
+    const site = /^<sitio>\n(.*)\n<\/sitio>$/.exec(received);
+    assert.deepEqual(JSON.parse(site![1]!), { assets: [{ path: "index.html", kind: "html", bytes: 15 }], skipped: [] });
   });
 
   const connection = (...tools: SiteConnection["tools"]) => {

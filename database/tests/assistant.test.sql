@@ -1,10 +1,10 @@
--- Assistant · What the database guarantees about conversations (specs/asistente-reglamento.md, B-14 and B-15).
+-- Assistant · What the database guarantees about conversations (specs/asistente-reglamento.md, B-14, B-15 and B-22).
 -- Run with: pnpm run test:db
 begin;
 create schema tap; -- apart, so that what is ours is all there is in public
 create extension pgtap with schema tap;
 set local search_path = public, tap;
-select plan(19);
+select plan(27);
 
 -- ---------------------------------------------------------------- Helpers
 
@@ -107,6 +107,20 @@ select private.forget_old_threads();
 select is((select string_agg(id::text, ',') from public.assistant_threads where owner_id = pg_temp.id('eva')), pg_temp.id('recent')::text,
   'a conversation is deleted 90 days after its last question');
 select is(pg_temp.gets(pg_temp.id('eva'), 'select private.forget_old_threads()'), '42501', 'the app role cannot run the retention');
+
+-- ---------------------------------------------------------------- B-22: how many questions each person asked
+
+insert into public.assistant_questions (asker_id, asked_at) values
+  (pg_temp.id('eva'), now() - interval '24 hours 1 second'), (pg_temp.id('eva'), now() - interval '23 hours'), (pg_temp.id('cira'), now() - interval '25 hours');
+select is(pg_temp.gets(pg_temp.id('eva'), 'select private.record_question(2)'), 'true', 'only the last 24 hours count');
+select is((select count(*) from public.assistant_questions where asker_id = pg_temp.id('eva')), 2::bigint, 'what is older is deleted when they ask');
+select is((select count(*) from public.assistant_questions where asker_id = pg_temp.id('cira')), 1::bigint, 'and nothing of the others');
+select is(pg_temp.gets(pg_temp.id('eva'), 'select private.record_question(2)'), 'false', 'at the limit, no other question is recorded');
+select is(pg_temp.gets(null, 'select private.record_question(2)'), '23502', 'without a session, there is nobody to count for');
+select is(pg_temp.gets(pg_temp.id('eva'), 'select count(*) from public.assistant_questions'), '42501', 'the app cannot read who asked and when');
+select is(pg_temp.tries(pg_temp.id('eva'), 'delete from public.assistant_questions'), '42501', 'nor delete it, to ask again');
+delete from auth.users where id = pg_temp.id('eva');
+select is((select count(*) from public.assistant_questions where asker_id = pg_temp.id('eva')), 0::bigint, 'deleting a person deletes it');
 
 select * from finish();
 rollback;

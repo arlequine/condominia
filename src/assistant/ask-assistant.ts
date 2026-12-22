@@ -11,11 +11,14 @@ import { ANSWER_TIMEOUT_MS } from "./limits.ts";
 import { messages } from "./messages.ts";
 import type { Threads } from "./ports.ts";
 import type { Toolbox } from "./toolbox.ts";
+import { turnOffTracing } from "./tracing.ts";
 import type { AssistantEvent } from "./types.ts";
 import type { WithdrawalDecision } from "./withdraw-article-tool.ts";
 
 export interface AskDeps {
   model: () => Promise<BaseChatModel>;
+  /** Only loaded if the model fails twice (B-24). */
+  fallback?: () => Promise<BaseChatModel>;
   /** Already for whoever asks: the search acts for them and the tools are those of their role. */
   openToolbox: () => Promise<Toolbox>;
   /** Those of whoever asks (B-15). */
@@ -23,6 +26,7 @@ export interface AskDeps {
   /** Where conversations are kept: only opened once their owner was checked (B-14, B-15). */
   checkpointer: BaseCheckpointSaver;
   timeoutMs?: number;
+  startTimeoutMs?: number;
   signal?: AbortSignal; // whoever asks left
 }
 
@@ -52,12 +56,15 @@ async function* run(
   threadId: string,
   deps: AskDeps,
 ): AsyncGenerator<AssistantEvent> {
+  turnOffTracing(); // B-28
   const timeout = AbortSignal.timeout(deps.timeoutMs ?? ANSWER_TIMEOUT_MS);
   const signal = deps.signal ? AbortSignal.any([timeout, deps.signal]) : timeout;
   let toolbox: Toolbox | null = null;
   try {
-    // Before anything of the conversation is loaded, and before the model (B-15).
-    if (!(await deps.threads.touch(threadId))) return yield { type: "error", code: "THREAD_NOT_FOUND", message: messages.threadNotFound() };
+    // Before anything of the conversation is loaded, and before the model (B-15, B-22).
+    const outcome = "question" in input ? await deps.threads.ask(threadId) : (await deps.threads.touch(threadId)) ? "recorded" : "THREAD_NOT_FOUND";
+    if (outcome === "THREAD_NOT_FOUND") return yield { type: "error", code: outcome, message: messages.threadNotFound() };
+    if (outcome === "QUESTION_LIMIT") return yield { type: "error", code: outcome, message: messages.questionLimit() };
     let start: LoopInput;
     if ("question" in input) start = { question: input.question };
     else {
@@ -68,7 +75,12 @@ async function* run(
     const model = await deps.model();
     // Those of the role it has now, also when it resumes (B-16, B-20).
     toolbox = await deps.openToolbox();
-    const loop = streamAgentLoop({ ...start, threadId }, { model, tools: toolbox.tools, site: toolbox.site, checkpointer: deps.checkpointer }, signal);
+    const { fallback, startTimeoutMs, checkpointer } = deps;
+    const loop = streamAgentLoop(
+      { ...start, threadId },
+      { model, tools: toolbox.tools, site: toolbox.site, checkpointer, ...(fallback && { fallback }), ...(startTimeoutMs !== undefined && { startTimeoutMs }) },
+      signal,
+    );
     for (;;) {
       const step = await loop.next();
       if (!step.done) {

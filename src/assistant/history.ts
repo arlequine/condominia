@@ -1,9 +1,10 @@
-// What the model receives of a conversation (specs/asistente-reglamento.md, B-06, B-07 and B-17).
+// What the model receives of a conversation (specs/asistente-reglamento.md, B-06, B-07, B-17 and B-25).
 // Only what is sent: the conversation keeps what happened, and the screen shows all of it.
 import { AIMessage, HumanMessage, ToolMessage } from "@langchain/core/messages";
 import type { BaseMessage } from "@langchain/core/messages";
 import { MAX_QUESTIONS_SENT } from "./limits.ts";
 import { messages } from "./messages.ts";
+import { hidePersonalData } from "./personal-data.ts";
 import { WITHDRAW_TOOL } from "./withdraw-article-tool.ts";
 
 /** The last questions, each one whole: with all its turns and results. Never a summary (ADR-0019). */
@@ -15,7 +16,12 @@ export function recentQuestions(messages: BaseMessage[], count = MAX_QUESTIONS_S
 
 /** Everything the model receives of the conversation. */
 export function sentToTheModel(messages: BaseMessage[]): BaseMessage[] {
-  return withToolResults(recentQuestions(messages));
+  return withToolResults(recentQuestions(messages)).map(withoutPersonalData);
+}
+
+/** Only in what the person wrote: an article may have the phone of the administration (B-25). */
+function withoutPersonalData(message: BaseMessage): BaseMessage {
+  return HumanMessage.isInstance(message) ? new HumanMessage(hidePersonalData(message.text)) : message;
 }
 
 const NOT_RUN = "Sin resultado: la pregunta terminó antes de ejecutar esta herramienta.";

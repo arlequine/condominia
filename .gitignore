@@ -13,6 +13,9 @@ storybook-static/
 # Progress of evals/assistant/run.ts: it may name errors of the providers.
 evals/assistant/results/*.log
 
+# The vectors of made-up texts, asked for once per machine: evals/rules/cached-embedder.ts.
+evals/rules/.cache/
+
 # The personal users of each developer, loaded after database/seed.sql.
 seed.local*.sql
 # What is left on each machine from when the database was Supabase (ADR-0024).

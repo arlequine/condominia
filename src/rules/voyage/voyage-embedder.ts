@@ -37,18 +37,34 @@ export class VoyageEmbedder implements Embedder {
   }
 
   private async request(texts: string[], kind: EmbeddingKind): Promise<number[][]> {
-    const { apiKey, fetch, timeouts } = this.options;
-    const response = await fetch(URL, {
-      method: "POST",
-      headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ model: MODEL, input: texts, input_type: kind, output_dimension: DIMENSIONS }),
-      signal: AbortSignal.timeout(timeouts[kind]),
-    });
+    const response = await this.send(texts, kind);
     if (!response.ok) throw new VoyageError(`HTTP ${response.status}`);
     const { data } = answerSchema.parse(await response.json());
     const sorted = data.toSorted((a, b) => a.index - b.index);
     if (sorted.length !== texts.length || sorted.some((item, i) => item.index !== i)) throw new VoyageError("incomplete answer");
     return sorted.map((item) => item.embedding);
+  }
+
+  /** A search repeats once a call that may not fail again, in the time of a single one (asistente B-23). */
+  private async send(texts: string[], kind: EmbeddingKind): Promise<Response> {
+    const { apiKey, fetch, timeouts } = this.options;
+    const signal = AbortSignal.timeout(timeouts[kind]);
+    const call = () =>
+      fetch(URL, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ model: MODEL, input: texts, input_type: kind, output_dimension: DIMENSIONS }),
+        signal,
+      });
+    if (kind === "document") return call();
+    const first = await call().catch((error: unknown) => {
+      if (signal.aborted) throw error;
+      return null; // no connection
+    });
+    if (first !== null && first.status !== 429 && first.status < 500) return first;
+    // A Worker keeps the connection busy until its body is read or discarded.
+    await first?.body?.cancel();
+    return call();
   }
 }
 

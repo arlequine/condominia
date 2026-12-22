@@ -13,11 +13,14 @@ export function buildRulesPrompt(question: string, matches: RuleMatch[]): { syst
   return { system: SYSTEM, user: `${formatMatches(matches)}\n<pregunta>\n${escape(question)}\n</pregunta>` };
 }
 
-/** Also what the assistant receives from each search (specs/asistente-reglamento.md, B-13). */
-export function formatMatches(matches: RuleMatch[]): string {
+/**
+ * Also what the assistant receives from each search (specs/asistente-reglamento.md, B-13). `withIds`: only if it can
+ * withdraw them, which needs the id.
+ */
+export function formatMatches(matches: RuleMatch[], { withIds = false } = {}): string {
   const fragments = matches.map(
-    ({ title, rulebook, subdivision, text }) =>
-      `<fragmento titulo="${escape(title)}" reglamento="${escape(rulebook)}" privada="${escape(subdivision)}">\n${escape(text)}\n</fragmento>\n`,
+    ({ articleId, title, rulebook, subdivision, text }) =>
+      `<fragmento${withIds ? ` id="${escape(articleId)}"` : ""} titulo="${escape(title)}" reglamento="${escape(rulebook)}" privada="${escape(subdivision)}">\n${escape(text)}\n</fragmento>\n`,
   );
   return `<reglamento>\n${fragments.join("")}</reglamento>`;
 }
@@ -25,6 +28,11 @@ export function formatMatches(matches: RuleMatch[]): string {
 const ENTITIES: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" };
 
 /** Without these characters, no text can close its part and pass for another (R-12). */
+export function escapeMarkup(text: string): string {
+  return text.replace(/[&<>]/g, (character) => ENTITIES[character]!);
+}
+
+/** Also inside an attribute, which a quote would close. */
 function escape(text: string): string {
-  return text.replace(/[&<>"]/g, (character) => ENTITIES[character]!);
+  return escapeMarkup(text).replaceAll('"', ENTITIES['"']!);
 }

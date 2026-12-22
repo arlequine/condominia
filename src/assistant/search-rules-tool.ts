@@ -10,11 +10,12 @@ import { SearchUnavailable, ToolRejection } from "./tool-errors.ts";
 /** It already acts for whoever asks: neither the question nor the model can change who that is (B-03). */
 export type SearchRules = (cmd: { question: string }) => Promise<Result<RuleMatch[], SearchRulesError>>;
 
-export function searchRulesTool(search: SearchRules) {
+/** `withIds`: for who can withdraw articles, whose tool asks for the id (B-13). */
+export function searchRulesTool(search: SearchRules, options: { withIds?: boolean } = {}) {
   return tool(
     async ({ query }): Promise<[string, RuleMatch[]]> => {
       const result = await search({ question: query });
-      if (result.ok) return [result.value.length === 0 ? "Ningún artículo coincide con la búsqueda." : formatMatches(result.value), result.value];
+      if (result.ok) return [result.value.length === 0 ? "Ningún artículo coincide con la búsqueda." : formatMatches(result.value, options), result.value];
       if (result.error.type === "UNAVAILABLE") throw new SearchUnavailable(result.error.message);
       throw new ToolRejection(result.error.message);
     },
