@@ -12,5 +12,6 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: "/((?!_next/static|_next/image|favicon.ico).*)",
+  // The API renews the session by itself.
+  matcher: "/((?!v1/|_next/static|_next/image|favicon.ico).*)",
 };

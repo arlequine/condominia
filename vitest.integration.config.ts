@@ -11,7 +11,7 @@ export default defineConfig({
     coverage: {
       enabled: true,
       provider: "v8",
-      include: ["src/**/postgres/*.ts"],
+      include: ["src/**/postgres/*.ts", "src/api/api.ts"],
       exclude: ["**/*.test.ts", "**/test-support.ts"],
       reporter: ["text"],
       reportsDirectory: "reports/coverage-integration",

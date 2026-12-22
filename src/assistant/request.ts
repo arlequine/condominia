@@ -1,4 +1,4 @@
-// What POST /api/assistant accepts (specs/asistente-reglamento.md §5). It comes from the browser: nothing is trusted.
+// What POST /v1/assistant/answers accepts (specs/asistente-reglamento.md §5). It comes from the browser: nothing is trusted.
 
 export type Decision = { id: string; approve: boolean };
 export type AssistantRequest = { question: string; threadId: string } | { threadId: string; decisions: Decision[] };

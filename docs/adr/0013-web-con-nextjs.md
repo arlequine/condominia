@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | Aceptado |
+| Estado | Aceptado, enmendado por [ADR-0023](0023-api-con-hono.md) |
 | Fecha | 2026-12-07 |
 | Sesión | S7 |
 

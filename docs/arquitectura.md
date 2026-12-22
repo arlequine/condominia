@@ -1,6 +1,6 @@
 # Arquitectura
 
-Estado en la S11. Este documento se actualiza en el mismo PR que cambia un módulo, un puerto o un adaptador. Las decisiones detrás de él están en [`docs/adr/`](adr/README.md).
+Estado en la S11, más las piezas 1 a 4 de la [migración](stack-objetivo.md). Este documento se actualiza en el mismo PR que cambia un módulo, un puerto o un adaptador. Las decisiones detrás de él están en [`docs/adr/`](adr/README.md).
 
 ## Módulos, puertos y adaptadores
 
@@ -71,7 +71,7 @@ flowchart LR
 
 ## Asistente (`src/assistant/`)
 
-Responde preguntas sobre los reglamentos ([spec](../specs/asistente-reglamento.md)) con un bucle de LangGraph ([ADR-0018](adr/0018-bucle-con-langgraph.md)). La pantalla `/assistant` envía cada pregunta a `src/app/api/assistant/route.ts`, que responde con eventos (`askAssistant`), uno por línea, según llegan; `chat.ts` decide qué muestra cada uno. `src/web/assistant.ts` conecta los servicios reales, y el modelo sale de `ASSISTANT_MODEL` (`model.ts`). La aplicación usa `create-agent-loop.ts`; `state-graph-loop.ts`, armada a mano, es una referencia. Las dos pasan el mismo contrato. `toolbox.ts` decide qué herramientas recibe cada rol. Los E2E no usan un modelo: `e2e/local.ts` nombra uno que no existe.
+Responde preguntas sobre los reglamentos ([spec](../specs/asistente-reglamento.md)) con un bucle de LangGraph ([ADR-0018](adr/0018-bucle-con-langgraph.md)). La pantalla `/assistant` envía cada pregunta a `POST /v1/assistant/answers`, que responde con eventos (`askAssistant`), uno por línea, según llegan; `chat.ts` decide qué muestra cada uno. `src/web/assistant.ts` conecta los servicios reales, y el modelo sale de `ASSISTANT_MODEL` (`model.ts`). La aplicación usa `create-agent-loop.ts`; `state-graph-loop.ts`, armada a mano, es una referencia. Las dos pasan el mismo contrato. `toolbox.ts` decide qué herramientas recibe cada rol. Los E2E no usan un modelo: `e2e/local.ts` nombra uno que no existe.
 
 **Conversaciones (S11).** Cada pregunta continúa una conversación (`threadId`). El puerto `Threads` (`ports.ts`) dice cuáles son de quien pregunta; sus adaptadores son `InMemoryThreads` y `PostgresThreads`, sobre `assistant_threads` con RLS, y cumplen `threads.contract.ts`. Solo después de esa comprobación se abre el checkpointer, `PostgresSaver` sobre el esquema `assistant_memory` (`postgres/memory.ts`), que no actúa como un usuario: lo construye `src/web/database.ts`. `conversation.ts` reconstruye lo que muestra la pantalla al abrirla. `history.ts` decide lo que recibe el modelo: las 5 últimas preguntas, y nunca una petición de herramienta sin su resultado ([ADR-0019](adr/0019-recortar-no-resumir.md)).
 
@@ -110,6 +110,23 @@ El esquema se cambia solo con migraciones, y estas solo añaden. Las tablas se d
 - **La normalización vive en el dominio:** la base guarda la forma normalizada y garantiza que no se repita.
 
 Los adaptadores están en `src/<módulo>/postgres/` y comparten `src/postgres/`: `database.ts`, con las transacciones y el usuario de cada una, y `schema.ts`, las tablas para Drizzle ([ADR-0025](adr/0025-drizzle.md)). `schema.integration.test.ts` comprueba que coincida con la base. De las cuentas, solo el repositorio: los códigos y el envío de invitaciones siguen siendo dobles.
+
+## API (`src/api/`)
+
+Lo que el navegador puede leer y escribir, en `/v1`, con Hono ([ADR-0023](adr/0023-api-con-hono.md), [spec](../specs/api.md)). Una ruta no tiene reglas: llama a un caso de uso o a una consulta y traduce el resultado a HTTP.
+
+```mermaid
+flowchart LR
+  nav["Navegador"] -- "/v1" --> host["src/app/v1<br/>Next.js, por ahora"]
+  host --> wa["withAccess<br/>¿quién es y qué puede hacer?"]
+  wa --> only["only(pantalla)<br/>¿su rol la abre?"]
+  only --> r["ruta"]
+  r --> uc["casos de uso<br/>consultas<br/>asistente"]
+  uc --> as["transactAs(userId)"]
+  as --> db[("Postgres<br/>con RLS")]
+```
+
+`createApi` recibe sus servicios (`services.ts`) en cada petición y no sabe quién la sirve; hoy los conecta `src/web/api.ts`. Solo la usa el asistente: las páginas siguen leyendo por su cuenta hasta la web nueva (pieza 5).
 
 ## Web (`src/app/`)
 
@@ -204,7 +221,7 @@ flowchart TB
 | Unidad | `authorization.test.ts`, `normalize.test.ts` | Las funciones puras, sin el caso de uso que las tape |
 | Aceptación | `hu-01.test.ts`, `hu-02.test.ts` | Cada escenario implementado de la spec, con su mismo nombre |
 | Contrato | `catalog-repository.contract.ts`, `accounts-repository.contract.ts`, `assistant-loop.contract.ts`, `threads.contract.ts` | Que el doble y Postgres se comportan como dice el puerto; en el asistente, que el bucle cumple su spec |
-| Integración | `src/**/*.integration.test.ts` | Los contratos contra Postgres, bajo RLS, y la concurrencia real: `pnpm run test:integration`. Necesita la base arrancada: corre en la CI, no en `pnpm run check` |
+| Integración | `src/**/*.integration.test.ts` | Los contratos contra Postgres, bajo RLS, la concurrencia real y la API entera: `pnpm run test:integration`. Necesita la base arrancada: corre en la CI, no en `pnpm run check` |
 | Base de datos | `database/tests/*.test.sql` | Las restricciones del esquema y el aislamiento entre usuarios, con pgTAP: `pnpm run test:db`. Necesita la base arrancada: corre en la CI, no en `pnpm run check` |
 | E2E | `e2e/*.spec.ts` | Los flujos principales en un navegador real, con la web compilada: acceso, aislamiento, altas y tablas. `pnpm run test:e2e`. Necesita la base arrancada y **reinicia la base local**: corre antes de cada push y en la CI |
 | Sincronía | `specs.test.ts` | Que specs y tests no se separan |

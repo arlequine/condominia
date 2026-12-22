@@ -11,13 +11,14 @@ Es un índice: las versiones están en [`package.json`](../package.json), los po
 | Lenguaje | `typescript` 6, sobre Node | Todo el código, en modo estricto | TypeScript 7, hasta que `vue-tsc` lo admita | [0021](adr/0021-pnpm-y-vite-plus.md) |
 | Paquetes | pnpm, con versiones exactas | Instalar dependencias, con 24 h de espera por versión nueva | npm; rangos `^` | [0021](adr/0021-pnpm-y-vite-plus.md) |
 | Lint y formato | `vite-plus` | `vp lint` (Oxlint) y `vp fmt` (Oxfmt) | ESLint, Prettier, Biome | [0021](adr/0021-pnpm-y-vite-plus.md) |
-| Validación | `zod` | Datos que llegan de fuera: en `tools/`, las respuestas de Voyage y lo que pide el modelo a sus herramientas | Interpretar texto libre de un modelo | [0008](adr/0008-revisor-de-excepciones.md) |
+| Validación | `zod` y `@hono/zod-validator` | Datos que llegan de fuera: peticiones a la API, `tools/`, las respuestas de Voyage y lo que pide el modelo a sus herramientas | Interpretar texto libre de un modelo | [0008](adr/0008-revisor-de-excepciones.md) |
 
 ## Backend
 
 | Capa | Usamos | Para qué | No usar | Decisión |
 |---|---|---|---|---|
-| Servidor | `next` | Leer con Server Components y escribir con Server Actions | Una API REST propia | [0013](adr/0013-web-con-nextjs.md) |
+| API | `hono` | Leer y escribir desde `/v1`, en `src/api/`. Hoy la usa el asistente; la usará toda la web nueva | Server Actions nuevas; reglas de negocio en una ruta | [0023](adr/0023-api-con-hono.md) |
+| Servidor | `next` | Servir la API y, hasta que llegue la web nueva, las páginas y sus formularios | Añadirle pantallas | [0013](adr/0013-web-con-nextjs.md) |
 | Frontera con el navegador | `server-only` | Que la compilación falle si un Client Component importa credenciales | — | [0013](adr/0013-web-con-nextjs.md) |
 | Base de datos | PostgreSQL 18, en Docker | Datos. Se maneja con `db:start` y `db:reset` | Supabase; compartir la base con otro producto | [0024](adr/0024-postgresql-18.md) |
 | Acceso a datos | `drizzle-orm`, sobre `pg` | Consultas tipadas, con una transacción por operación | Consultar fuera de `transactAs(userId)`; `drizzle-kit push` | [0025](adr/0025-drizzle.md) |
