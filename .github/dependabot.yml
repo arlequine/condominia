@@ -11,6 +11,12 @@ updates:
     # Un solo PR con lo pequeño. Los cambios de versión mayor, cada uno en el suyo.
     groups:
       menores: { update-types: [minor, patch] }
+    # Versiones mayores que hoy rompen la web. Al retomarlas, se quita su línea.
+    ignore:
+      # Hasta que una versión estable de vue-tsc admita TypeScript 7 (ADR-0021).
+      - { dependency-name: typescript, update-types: ["version-update:semver-major"] }
+      # La 2 cambia wrangler.jsonc por cloudflare.config.ts: se pasa a mano, con `cf migrate` (ADR-0022).
+      - { dependency-name: "@cloudflare/vite-plugin", update-types: ["version-update:semver-major"] }
 
   - package-ecosystem: github-actions
     directory: /
