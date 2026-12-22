@@ -1,0 +1,26 @@
+# Secretos filtrados y workflows inseguros (ADR-0029). El mismo script que en local.
+name: security
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: security-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  scan:
+    name: "Seguridad · secretos y workflows"
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # Todo el historial: un secreto que se borró después sigue siendo público.
+          fetch-depth: 0
+      - run: tools/security/scan.sh

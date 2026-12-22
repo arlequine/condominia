@@ -70,8 +70,8 @@ Es un índice: los porqués estarán en los [ADR](adr/README.md); los marcados c
 | Capa | Usamos | Para qué | No usar | Decisión |
 |---|---|---|---|---|
 | Guardarraíles | G2 y G3, en GitHub Actions | Suite en verde, y un ADR por cada dependencia | Saltarse un hook con `--no-verify` | [0007](adr/0007-guardarrailes-en-ci.md) |
-| Seguridad | gitleaks, actionlint, zizmor y Dependabot | Secretos filtrados y workflows inseguros | Actions que no estén fijadas por SHA | ADR-0029 (nuevo) |
-| Hooks de git | Vite+ | Formato y lint antes del commit; suite completa y E2E antes del push | La suite completa en cada commit | ADR-0029 (nuevo), reemplaza a [0009](adr/0009-cada-commit-en-verde.md) |
+| Seguridad | gitleaks, actionlint, zizmor y Dependabot | Secretos filtrados y workflows inseguros | Actions que no estén fijadas por SHA | [0029](adr/0029-seguridad-en-ci.md) |
+| Hooks de git | Vite+ | Formato y lint antes del commit; suite completa y E2E antes del push | La suite completa en cada commit | Sin decidir: hoy vale [0009](adr/0009-cada-commit-en-verde.md) |
 
 ## Herramientas del harness
 

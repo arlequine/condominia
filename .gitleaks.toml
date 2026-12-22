@@ -1,0 +1,7 @@
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "La clave publicable del Supabase local, igual en todos los equipos. Solo está en el historial (ADR-0024)."
+regexTarget = "secret"
+regexes = ['''^sb_publishable_ACJWlzQHlZjBrEguHvfOxg_3BJgxAaH$''']

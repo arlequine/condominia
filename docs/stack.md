@@ -54,6 +54,14 @@ Es un índice: las versiones están en [`package.json`](../package.json), los po
 | Base de datos | pgTAP | Esquema y RLS | — | [0012](adr/0012-rls-con-rol-propio.md) |
 | E2E | `@playwright/test` | Flujos principales en un navegador | El servidor de desarrollo | [0016](adr/0016-e2e-playwright.md) |
 
+## CI y seguridad
+
+| Capa | Usamos | Para qué | No usar | Decisión |
+|---|---|---|---|---|
+| Guardarraíles | G2 y G3, en GitHub Actions | Suite en verde, y un ADR por cada dependencia | Saltarse un hook con `--no-verify` | [0007](adr/0007-guardarrailes-en-ci.md) |
+| Seguridad | gitleaks, actionlint y zizmor, en Docker | Secretos en el historial y workflows inseguros, con `pnpm run security` | Actions o imágenes sin fijar por su huella | [0029](adr/0029-seguridad-en-ci.md) |
+| Versiones nuevas | Dependabot | Un PR a la semana, con 7 días de espera | Fusionarlos sin mirar la CI | [0029](adr/0029-seguridad-en-ci.md) |
+
 ## Herramientas del harness
 
 Viven en `tools/` y `evals/`: no forman parte de la app.
