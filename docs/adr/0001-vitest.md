@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | Aceptado |
+| Estado | Aceptado, enmendado por [ADR-0028](0028-pruebas-en-workerd.md) |
 | Fecha | 2026-11-24 |
 | Sesión | S4 |
 

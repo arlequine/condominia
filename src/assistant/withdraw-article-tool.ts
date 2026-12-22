@@ -1,4 +1,5 @@
 // Withdrawing an article as a tool of the model, only once whoever asks approves it (specs/asistente-reglamento.md, B-18 to B-20).
+import "./async-context.ts";
 import { tool } from "@langchain/core/tools";
 import type { ToolRuntime } from "@langchain/core/tools";
 import { interrupt } from "@langchain/langgraph";

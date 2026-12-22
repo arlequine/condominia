@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | Aceptado |
+| Estado | Aceptado, enmendado por [ADR-0022](0022-cloudflare-workers.md) |
 | Fecha | 2026-12-21 |
 | Sesión | Migración al [stack objetivo](../stack-objetivo.md), pieza 5 |
 

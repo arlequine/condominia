@@ -1,4 +1,4 @@
-# Copia este archivo a .env.local. Son los valores de la base local (`pnpm run db:start`), iguales en todos los equipos.
+# Copia este archivo a .dev.vars. Son los valores de la base local (`pnpm run db:start`), iguales en todos los equipos.
 # Ninguno lleva el prefijo VITE_: el navegador no los recibe.
 DATABASE_URL=postgresql://condominia_server:condominia@127.0.0.1:54330/condominia
 # Firma las cookies de sesión. Este valor es público, solo para local: en un entorno desplegado, `openssl rand -base64 32`.
@@ -10,5 +10,5 @@ ANTHROPIC_API_KEY=
 # El modelo del asistente, como proveedor:modelo (specs/asistente-reglamento.md, B-11). Necesita la llave de su proveedor.
 ASSISTANT_MODEL=anthropic:claude-sonnet-5-5
 # Sin costo: google-genai:gemini-flash-latest (GOOGLE_API_KEY, plan gratuito) u ollama:qwen3:4b (local, sin llave).
-# El sitio que la administración puede consultar con el asistente (site-inspector). Sin él, el asistente funciona sin el sitio.
-SITE_INSPECTOR_ROOT=../arlequin-dev/dist
+# El sitio que la administración puede consultar con el asistente (`pnpm run site-inspector`). Si no está en marcha, el asistente funciona sin él.
+SITE_INSPECTOR_URL=http://127.0.0.1:3210/mcp

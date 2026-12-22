@@ -1,6 +1,6 @@
 # Arquitectura
 
-Estado en la S11, más las piezas 1 a 5 de la [migración](stack-objetivo.md). Este documento se actualiza en el mismo PR que cambia un módulo, un puerto o un adaptador. Las decisiones detrás de él están en [`docs/adr/`](adr/README.md).
+Estado en la S11, más las piezas 1 a 6 de la [migración](stack-objetivo.md). Este documento se actualiza en el mismo PR que cambia un módulo, un puerto o un adaptador. Las decisiones detrás de él están en [`docs/adr/`](adr/README.md).
 
 ## Módulos, puertos y adaptadores
 
@@ -73,7 +73,7 @@ flowchart LR
 
 Responde preguntas sobre los reglamentos ([spec](../specs/asistente-reglamento.md)) con un bucle de LangGraph ([ADR-0018](adr/0018-bucle-con-langgraph.md)). La pantalla `/assistant` envía cada pregunta a `POST /v1/assistant/answers`, que responde con eventos (`askAssistant`), uno por línea, según llegan; `chat.ts` decide qué muestra cada uno. `src/web/assistant.ts` conecta los servicios reales, y el modelo sale de `ASSISTANT_MODEL` (`model.ts`). La aplicación usa `create-agent-loop.ts`; `state-graph-loop.ts`, armada a mano, es una referencia. Las dos pasan el mismo contrato. `toolbox.ts` decide qué herramientas recibe cada rol. Los E2E no usan un modelo: `e2e/local.ts` nombra uno que no existe.
 
-**Conversaciones (S11).** Cada pregunta continúa una conversación (`threadId`). El puerto `Threads` (`ports.ts`) dice cuáles son de quien pregunta; sus adaptadores son `InMemoryThreads` y `PostgresThreads`, sobre `assistant_threads` con RLS, y cumplen `threads.contract.ts`. Solo después de esa comprobación se abre el checkpointer, `PostgresSaver` sobre el esquema `assistant_memory` (`postgres/memory.ts`), que no actúa como un usuario: lo construye `src/server/database.ts`. `conversation.ts` reconstruye lo que muestra la pantalla al abrirla. `history.ts` decide lo que recibe el modelo: las 5 últimas preguntas, y nunca una petición de herramienta sin su resultado ([ADR-0019](adr/0019-recortar-no-resumir.md)).
+**Conversaciones (S11).** Cada pregunta continúa una conversación (`threadId`). El puerto `Threads` (`ports.ts`) dice cuáles son de quien pregunta; sus adaptadores son `InMemoryThreads` y `PostgresThreads`, sobre `assistant_threads` con RLS, y cumplen `threads.contract.ts`. Solo después de esa comprobación se abre el checkpointer, `PostgresSaver` sobre el esquema `assistant_memory` (`postgres/memory.ts`), que no actúa como un usuario: lo construye `src/server/services.ts`. `conversation.ts` reconstruye lo que muestra la pantalla al abrirla. `history.ts` decide lo que recibe el modelo: las 5 últimas preguntas, y nunca una petición de herramienta sin su resultado ([ADR-0019](adr/0019-recortar-no-resumir.md)).
 
 **Aprobación (S11).** La administración tiene `withdraw_article` (`withdraw-article-tool.ts`), que pausa el grafo con `interrupt()` antes de retirar. `postgres/postgres-withdraw.ts` lee el artículo bajo RLS y lo retira con `withdrawArticle` de HU-12. La pregunta termina con un evento `approval`; la ruta acepta después las decisiones (`request.ts`) y `decideApprovals` reanuda. Solo el bucle de `createAgent` pausa (ADR-0018).
 
@@ -84,7 +84,7 @@ flowchart LR
   tools -- "resultados" --> model
   model -- "no pide más" --> fin(("respuesta"))
   model -- "5 vueltas" --> na(("NO_ANSWER"))
-  tools -. "solo administración" .-> mcp["site-inspector<br/>MCP por stdio"]
+  tools -. "solo administración" .-> mcp["site-inspector<br/>MCP por HTTP"]
   tools -- "búsqueda caída" --> un(("UNAVAILABLE"))
   tools --> sr["searchRules<br/>en nombre de quien pregunta"]
   tools -. "withdraw_article" .-> pausa(("approval<br/>interrupt()"))
@@ -117,7 +117,7 @@ Lo que el navegador puede leer y escribir, en `/v1`, con Hono ([ADR-0023](adr/00
 
 ```mermaid
 flowchart LR
-  nav["Navegador"] -- "/v1" --> host["src/server<br/>Node, por ahora"]
+  nav["Navegador"] -- "/v1" --> host["src/server<br/>Worker"]
   host --> wa["withAccess<br/>¿quién es y qué puede hacer?"]
   wa --> only["only(pantalla)<br/>¿su rol la abre?"]
   only --> r["ruta"]
@@ -126,17 +126,19 @@ flowchart LR
   as --> db[("Postgres<br/>con RLS")]
 ```
 
-`createApi` recibe sus servicios (`services.ts`) en cada petición y no sabe quién la sirve; los conecta `src/server/api.ts`.
+`createApi` recibe sus servicios (`services.ts`) en cada petición y no sabe quién la sirve; los conecta `src/server/services.ts`.
 
 `src/access/` decide el acceso de cada persona ([`specs/acceso.md`](../specs/acceso.md)). Quién es lo dice `src/access/postgres/sessions.ts`, con better-auth ([ADR-0026](adr/0026-sesion-con-better-auth.md)).
 
 ## Servidor (`src/server/`)
 
-Conecta las piezas con la base, las variables de entorno y Node, sin lógica propia. `main.ts` sirve la API y los archivos de la web ya compilada; `from-socket.ts` pone la dirección de quien llama, de la que depende el límite de intentos de inicio de sesión. Todo cambiará de sitio con Cloudflare Workers (pieza 6).
+El Worker de Cloudflare ([ADR-0022](adr/0022-cloudflare-workers.md)). `worker.ts` da la API; los archivos de la web los sirve la plataforma. `services.ts` conecta las piezas con la base y las variables de entorno, **de nuevo en cada petición**: un Worker no puede reutilizar una conexión que abrió otra.
+
+En local corre en workerd, el mismo motor, tanto en `pnpm run dev` como en `pnpm run build && pnpm run start`. Para que la administración pueda consultar el sitio con el asistente, arranca aparte `pnpm run site-inspector`.
 
 ## Web (`src/client/`)
 
-Una aplicación de Vue que corre entera en el navegador ([ADR-0031](adr/0031-web-con-vue.md)). Para abrirla en local: `pnpm run db:start`, copiar `.env.example` a `.env.local` y `pnpm run dev`.
+Una aplicación de Vue que corre entera en el navegador ([ADR-0031](adr/0031-web-con-vue.md)). Para abrirla en local: `pnpm run db:start`, copiar `.dev.vars.example` a `.dev.vars` y `pnpm run dev`.
 
 ```mermaid
 flowchart LR
@@ -201,7 +203,7 @@ flowchart LR
 |---|---|---|
 | `server.ts` | Registra las tools con `outputSchema` y separa un hallazgo (resultado normal) de un fallo de la herramienta (`isError`) | `server.test.ts`: un `Client` real por `InMemoryTransport` |
 | `assets.ts`, `sitemap.ts`, `html.ts` | Leen la raíz sin salir de ella y devuelven datos estructurados, nunca el contenido de los archivos. El único texto libre es `untrusted.title`, saneado y truncado | `list-public-assets.test.ts`, `read-sitemap.test.ts`, `inspect-html-pages.test.ts`, con sitios temporales |
-| `site-inspector/main.ts` | Punto de entrada por stdio; los logs van a stderr | `main.test.ts` lanza el proceso real. Queda fuera de la cobertura y de Stryker porque v8 no ve el proceso hijo |
+| `site-inspector/main.ts` | Punto de entrada: por stdio o, con `--http`, para el asistente (`http.ts`). Los logs van a stderr | `main.test.ts` lanza el proceso real. Queda fuera de la cobertura y de Stryker porque v8 no ve el proceso hijo |
 | `tech-lead-report/schema.ts`, `validate.ts` | Contrato del reporte y todo lo que un script puede comprobar de él, incluida la nota calculada | `validate.test.ts` |
 | `tech-lead-report/run.ts`, `main.ts` | CLI: 0 válido, 1 reporte inválido (lo corrige el agente), 2 harness mal configurado (lo corrige una persona) | `run.test.ts`; `main.test.ts` lanza el proceso |
 | `auditar-sitio/reglas.json` | Catálogo que cita cada hallazgo | `catalog.test.ts`, dentro de `pnpm run check` |

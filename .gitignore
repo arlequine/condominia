@@ -4,6 +4,10 @@ reports/
 dist/
 *.tsbuildinfo
 .env*.local
+.dev.vars*
+!.dev.vars.example
+!.dev.vars.e2e
+.wrangler/
 storybook-static/
 
 # Progress of evals/assistant/run.ts: it may name errors of the providers.

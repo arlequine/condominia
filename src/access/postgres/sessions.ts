@@ -26,6 +26,8 @@ export interface Sessions {
   logOut(request: Headers): Promise<{ setCookie: string[] }>;
 }
 
+/** Whose attempts are counted (acceso §6). Cloudflare writes it, over whatever the browser sent. */
+export const ADDRESS_HEADER = "cf-connecting-ip";
 export const MAX_LOGINS = 30;
 const LOGIN_WINDOW_SECONDS = 5 * 60;
 
@@ -51,7 +53,7 @@ export function postgresSessions(pool: Pool, { secret, baseUrl, secureCookies }:
       storage: "database",
       customRules: { "/sign-in/email": { window: LOGIN_WINDOW_SECONDS, max: MAX_LOGINS } },
     },
-    advanced: { useSecureCookies: secureCookies, database: { generateId: "uuid" } },
+    advanced: { useSecureCookies: secureCookies, database: { generateId: "uuid" }, ipAddress: { ipAddressHeaders: [ADDRESS_HEADER] } },
     telemetry: { enabled: false },
     // Left to itself, it logs the errors of the database whole, with their parameters. They come out here instead.
     logger: { disabled: true },
@@ -62,7 +64,7 @@ export function postgresSessions(pool: Pool, { secret, baseUrl, secureCookies }:
     async logIn(login, request) {
       // Through the handler, not auth.api: only the handler counts the attempts.
       const headers = new Headers({ "content-type": "application/json", origin: new URL(baseUrl).origin });
-      for (const name of ["x-forwarded-for", "user-agent"]) {
+      for (const name of [ADDRESS_HEADER, "user-agent"]) {
         const value = request.get(name);
         if (value !== null) headers.set(name, value);
       }

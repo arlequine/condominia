@@ -1,0 +1,15 @@
+{
+  // The Worker that serves the web and its API (ADR-0022). No secrets here: locally, .dev.vars.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "condominia",
+  "main": "src/server/worker.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    // Any address that is not a file is a screen, and the browser decides which.
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/v1/*"]
+  },
+  // The E2E, with .dev.vars.e2e.
+  "env": { "e2e": {} }
+}

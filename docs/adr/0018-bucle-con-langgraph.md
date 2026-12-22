@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | Aceptado |
+| Estado | Aceptado, enmendado por [ADR-0027](0027-asistente-en-workers.md) |
 | Fecha | 2026-12-08 |
 | Sesión | S10 |
 

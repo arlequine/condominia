@@ -26,7 +26,7 @@ export default defineConfig({
         "src/api/services.ts",
         // Where everything is connected: the E2E go through them.
         "src/client/{main,router,theme}.ts",
-        "src/server/{main,api,assistant,database,env}.ts",
+        "src/server/*.ts",
         "**/*.stories.ts",
         "**/*.d.ts",
       ],

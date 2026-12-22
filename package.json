@@ -9,7 +9,7 @@
     "prepare": "git config core.hooksPath .githooks || true",
     "dev": "vp dev",
     "build": "vp build",
-    "start": "NODE_ENV=production node --env-file-if-exists=.env.local src/server/main.ts",
+    "start": "vp preview",
     "typecheck": "vue-tsc",
     "lint": "vp lint",
     "format": "vp fmt",
@@ -17,6 +17,7 @@
     "coverage": "vitest run --coverage",
     "mutation": "stryker run",
     "test:integration": "vitest run --config vitest.integration.config.ts",
+    "site-inspector": "SITE_INSPECTOR_ROOT=${SITE_INSPECTOR_ROOT:-../arlequin-dev/dist} node tools/site-inspector/main.ts --http 3210",
     "db:start": "database/db.sh start",
     "db:reset": "database/db.sh reset",
     "db:migrate": "database/db.sh migrate",
@@ -28,6 +29,8 @@
     "test:e2e": "playwright test"
   },
   "devDependencies": {
+    "@cloudflare/vite-plugin": "^1.72.3",
+    "@cloudflare/vitest-plugin": "1.13.0",
     "@playwright/test": "1.65.2",
     "@storybook/addon-a11y": "11.0.3",
     "@storybook/vue3-vite": "11.0.3",
@@ -36,6 +39,7 @@
     "@types/node": "26.6.6",
     "@types/pg": "8.23.1",
     "@vitejs/plugin-vue": "6.1.2",
+    "@vitest/coverage-istanbul": "5.1.2",
     "@vitest/coverage-v8": "5.1.2",
     "drizzle-kit": "0.31.11",
     "sass-embedded": "1.109.0",
@@ -43,11 +47,11 @@
     "typescript": "6.0.3",
     "vite-plus": "1.11.1",
     "vitest": "5.1.2",
-    "vue-tsc": "3.4.4"
+    "vue-tsc": "3.4.4",
+    "wrangler": "4.176.0"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "1.17.0",
-    "@hono/node-server": "2.1.13",
     "@hono/zod-validator": "0.9.1",
     "@langchain/anthropic": "1.6.8",
     "@langchain/core": "1.5.3",

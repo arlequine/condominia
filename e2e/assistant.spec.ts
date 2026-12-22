@@ -1,4 +1,4 @@
-// The assistant screen, without a model: LOCAL_ENV names one that does not exist (specs/asistente-reglamento.md).
+// The assistant screen, without a model: .dev.vars.e2e names one that does not exist (specs/asistente-reglamento.md).
 import { expect, test } from "./test.ts";
 
 test("el asistente está en el menú de cada rol y dice cuándo no está disponible", async ({ as }) => {

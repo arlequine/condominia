@@ -1,6 +1,6 @@
 // The main flows, in a real browser (ADR-0016). It resets the LOCAL database before and after.
 import { defineConfig, devices } from "@playwright/test";
-import { LOCAL_ENV, PORT } from "./e2e/local.ts";
+import { PORT } from "./e2e/local.ts";
 
 export default defineConfig({
   testDir: "e2e",
@@ -18,9 +18,10 @@ export default defineConfig({
     trace: "retain-on-failure",
   },
   webServer: {
-    command: `pnpm run build && pnpm run start`,
+    command: `pnpm run build && pnpm run start --port ${PORT} --strictPort`,
     url: `http://localhost:${PORT}/login`,
-    env: { ...LOCAL_ENV, PORT: String(PORT) },
+    // The build keeps the variables of .dev.vars.e2e, whatever .dev.vars says.
+    env: { CLOUDFLARE_ENV: "e2e" },
     reuseExistingServer: false,
     timeout: 180_000,
   },

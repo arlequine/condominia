@@ -12,7 +12,7 @@
     "!src/api/api.ts",
     "!src/api/services.ts",
     "!src/client/{main,router,theme}.ts",
-    "!src/server/{main,api,assistant,database,env}.ts",
+    "!src/server/*.ts",
     "!src/**/*.stories.ts",
     "!src/**/*.d.ts",
     "tools/**/*.ts",

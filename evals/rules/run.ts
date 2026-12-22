@@ -1,5 +1,5 @@
 // Measures the search of the rules with the real provider (HU-12, P-03). It calls Voyage, so a person runs it:
-//   node --env-file=.env.local evals/rules/run.ts
+//   node --env-file=.dev.vars evals/rules/run.ts
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { embeddingText } from "../../src/rules/index-pending-articles.ts";

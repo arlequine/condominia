@@ -11,14 +11,11 @@ export interface SiteConnection {
 }
 export type ConnectSite = () => Promise<SiteConnection>;
 
-// Relative to where the application starts: a bundled file does not know where it came from.
-const SERVER = "tools/site-inspector/main.ts";
-
-/** Starts the server as a process that can only read `root`. */
-export async function connectSiteInspector(root: string): Promise<SiteConnection> {
+/** The server runs on its own (`pnpm run site-inspector`): a Worker cannot start a process (ADR-0027). */
+export async function connectSiteInspector(url: string): Promise<SiteConnection> {
   const adapter = new MCPAdapter({
     prefixToolNameWithServerName: false,
-    servers: { site: { transport: "stdio", command: process.execPath, args: [SERVER], env: { SITE_INSPECTOR_ROOT: root }, stderr: "ignore" } },
+    servers: { site: { transport: "http", url } },
   });
   return { tools: await adapter.listTools(), close: () => adapter.close() };
 }
