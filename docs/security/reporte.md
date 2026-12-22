@@ -87,6 +87,6 @@ Alertas y PR de seguridad, activados el 2026-12-22. `pnpm audit` encuentra lo mi
 | `minimatch` 10.2.6 (2) | Media | No: Stryker | No. Los patrones son los de `stryker.config.json` | Riesgo aceptado: Stryker pide `~10.2.4` |
 | `esbuild` 0.18.20 (1) | Media | No: `drizzle-kit` | No. El fallo está en su servidor de desarrollo, que `drizzle-kit` no arranca | Riesgo aceptado: `@esbuild-kit/core-utils` pide `~0.18.20` |
 
-**Riesgo aceptado** no es para siempre: se revisa cuando Stryker o `drizzle-kit` publiquen una versión que lo corrija. Forzar otra versión con `overrides` cambiaría algo que sus autores no han probado, a cambio de cerrar un fallo que aquí no se puede aprovechar.
+**Riesgo aceptado** no es para siempre. Las 5 alertas están cerradas en GitHub con su motivo (2026-12-22), y GitHub no volverá a avisar de ellas: se revisan cuando Stryker o `drizzle-kit` publiquen una versión que las corrija. Forzar otra versión con `overrides` cambiaría algo que sus autores no han probado, a cambio de cerrar un fallo que aquí no se puede aprovechar.
 
 **Límite:** pnpm no instala versiones con menos de 24 horas (`minimumReleaseAge`). Un PR de seguridad más reciente puede fallar en la CI hasta que las cumpla.
