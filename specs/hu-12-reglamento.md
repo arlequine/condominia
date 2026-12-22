@@ -2,13 +2,13 @@
 
 | Campo | Valor |
 |---|---|
-| Versión | 0.7 |
-| Fecha | 2026-12-08 |
+| Versión | 0.8 |
+| Fecha | 2026-12-21 |
 | Historia | [HU-12](../docs/backlog/historias.md) · Ticket T-18 |
 | Implementa | RF-11, RF-12; aplica RNF-04, RNF-05 y RNF-06 |
 | Escenarios implementados | 6–26 |
 | Otros escenarios | 2, 4 y 5 dependen de RLS: `src/rules/postgres/postgres-rules.integration.test.ts`. 1 y 3 dependen del significado: sus preguntas se miden con el proveedor real en `evals/rules/` |
-| Estado | v0.7 aprobada por el estudiante (2026-12-08). `revisar-spec`: nota B, con los supuestos S-01 a S-07 y las preguntas de §7 |
+| Estado | v0.8: el reintento de R-10, aprobado con la v1.0 del asistente (2026-12-21). v0.7 aprobada por el estudiante (2026-12-08). `revisar-spec`: nota B, con los supuestos S-01 a S-07 y las preguntas de §7 |
 
 ## 1. Contexto
 
@@ -69,7 +69,7 @@ Parte del catálogo y los ámbitos de [HU-01](hu-01-alta-privada-viviendas.md) y
 | R-07 | Una búsqueda solo devuelve fragmentos de las privadas que la persona ve según RNF-05. Los demás nunca ocupan un lugar entre los resultados. | RNF-05 |
 | R-08 | Una búsqueda devuelve como máximo 5 fragmentos, del más similar al menos, y ninguno por debajo de la similitud mínima, 0.29 (P-03). Si no queda ninguno, devuelve una lista vacía. | RF-12 · Spec |
 | R-09 | Una pregunta tiene de 1 a 500 caracteres, sin contar los espacios de los extremos. Una no válida se rechaza sin llamar al proveedor. | RNF-06 |
-| R-10 | Si el proveedor falla o no responde en 5 segundos, la búsqueda lo dice. Nunca lo presenta como que no hay resultados. | Spec |
+| R-10 | Si el proveedor falla o no responde en 5 segundos, la búsqueda lo dice. Ante un fallo temporal repite la llamada exactamente una vez, dentro de esos 5 segundos ([asistente](asistente-reglamento.md) B-23 y escenario 32). Nunca lo presenta como que no hay resultados. | Spec |
 | R-11 | Al proveedor solo se le envían el título y el texto de los artículos, y la pregunta. Nunca quién pregunta. | RNF-05 |
 | R-12 | Lo que se prepara para el modelo siempre separa las instrucciones, los fragmentos (con el título, el reglamento y la privada de cada uno) y la pregunta. Ningún texto de un artículo o de una pregunta puede salirse de su parte. | RF-12 · Spec |
 | R-13 | Las instrucciones para el modelo siempre le piden responder solo con los fragmentos, citar el título y el reglamento, presentar todos los que se contradigan sin decidir cuál prevalece y, si no responden a la pregunta, decir "No encontré eso en el reglamento". | Spec |
@@ -310,7 +310,7 @@ Cada operación comprueba, en orden: rol; nombre, o título y texto; que exista 
 | P-02 | Un artículo no se podía corregir ni retirar. | Resuelta (v0.7): R-16 a R-18 |
 | P-03 | ¿Cuál es la similitud mínima? Con 40 preguntas de ejemplo y `voyage-4`, 0.29 no pierde ninguna respuesta (24 de 24). Solo calla en 7 de las 16 preguntas sin respuesta: ningún mínimo separa los dos grupos, así que en el resto debe decirlo el modelo (R-13). Se repite al cambiar de modelo o de forma de dividir. | Resuelta (2026-12-08) |
 | P-04 | El aviso de privacidad debe mencionar al proveedor de embeddings. | Planificada (S13) |
-| P-05 | ¿Cuántas preguntas por persona? | Planificada (S12) |
+| P-05 | ¿Cuántas preguntas por persona? | Resuelta (2026-12-21): 20 en 24 horas con el asistente (B-22). La búsqueda sin asistente no tiene límite propio |
 | P-06 | RNF-05 A-02 a A-05 enumeran lo que cada rol ve y crea, sin el reglamento; consultas C-11 enumera lo que muestra Actividad. | Resuelta (2026-12-08): actualizadas en RNF-05 v0.4 y v0.5, y consultas v0.3 y v0.4 |
 | P-07 | ¿Cuál es el texto de los reglamentos básicos y cómo se entregan a una privada nueva? Mientras tanto, los datos de prueba tendrán una copia ficticia. | Abierta |
 | P-08 | Al editar se pierde el texto anterior. ¿Hay que conservarlo, por ejemplo para saber qué regla regía en una fecha? Hay que decidirlo antes del piloto. | Aceptada para la S9 (S-06); abierta para el piloto |
@@ -320,6 +320,7 @@ Cada operación comprueba, en orden: rol; nombre, o título y texto; que exista 
 
 | Versión | Fecha | Cambio |
 |---|---|---|
+| 0.8 | 2026-12-21 | R-10: un reintento ante un fallo temporal. Resuelve P-05 |
 | 0.7 | 2026-12-08 | Varios reglamentos por privada, que cada mesa directiva puede cambiar: R-14 a R-19, escenarios 19 a 26; cambian R-01 a R-05, R-12, R-13 y los escenarios 8 a 11 y 18. Resuelve P-02 |
 | 0.6 | 2026-12-08 | P-03: similitud mínima de 0.29, medida con el proveedor real |
 | 0.5 | 2026-12-08 | Indica dónde se prueba cada escenario |
