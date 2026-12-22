@@ -1,6 +1,8 @@
 // Scenario 16 of specs/asistente-reglamento.md: the 40 questions of evals/rules with a real model. It costs money, so
 // a person runs it, with the model as `provider:model`:
 //   node --env-file=.dev.vars evals/assistant/run.ts anthropic:claude-sonnet-5-5
+// With LANGSMITH_TRACING=true LANGSMITH_PROJECT=condominia-evals before it, each step, its time and its cost reach LangSmith.
+// Only here, where everything is made up: a trace has the question as it was written, also what B-25 hides from the model.
 // EVAL_PAUSE_MS waits between questions, for providers with few requests per minute. Progress goes to stderr.
 import { randomUUID } from "node:crypto";
 import { writeFileSync } from "node:fs";
