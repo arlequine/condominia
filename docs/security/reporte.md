@@ -90,3 +90,20 @@ Alertas y PR de seguridad, activados el 2026-12-22. `pnpm audit` encuentra lo mi
 **Riesgo aceptado** no es para siempre. Las 5 alertas están cerradas en GitHub con su motivo (2026-12-22), y GitHub no volverá a avisar de ellas: se revisan cuando Stryker o `drizzle-kit` publiquen una versión que las corrija. Forzar otra versión con `overrides` cambiaría algo que sus autores no han probado, a cambio de cerrar un fallo que aquí no se puede aprovechar.
 
 **Límite:** pnpm no instala versiones con menos de 24 horas (`minimumReleaseAge`). Un PR de seguridad más reciente puede fallar en la CI hasta que las cumpla.
+
+## 4. Escaneo dinámico (OWASP ZAP)
+
+**Cómo:** `tools/security/zap.sh <url>`, en modo pasivo: solo peticiones de lectura, sin ataques ni formularios. El 2026-12-22, contra la web compilada en local con la configuración de los E2E. Se repite contra el despliegue en la S14.
+
+| ID | Severidad | Hallazgo | Riesgo aquí | Remediación | Estado |
+|---|---|---|---|---|---|
+| WEB-01 | Media | Sin política de seguridad de contenido (CSP) | Hoy no se conoce ninguna forma de inyectar código: Vue escapa el texto y no se usa `v-html`. Si apareciera una, nada impediría que se ejecutara ni que enviara datos fuera | CSP que solo admita lo nuestro. `index.html` tiene un script en línea, que necesita su huella | Abierto |
+| WEB-02 | Media | Otra web puede mostrar la nuestra en un marco (*clickjacking*) | Un residente o una administración podría pulsar un botón nuestro creyendo que es de otra página | `frame-ancestors 'none'` y `X-Frame-Options: DENY` | Abierto |
+| WEB-03 | Baja | Sin `X-Content-Type-Options` | El navegador podría interpretar un archivo como otro tipo | `nosniff` | Abierto |
+| WEB-04 | Baja | Un archivo de `/assets/` que no existe devuelve la página de inicio, con un año de caché. ZAP no lo marca: se vio al comprobar las cabeceras | Tras un despliegue, un navegador podría guardar HTML en lugar de un script, y la web no cargaría | Comprobarlo en Cloudflare y que responda 404 | Abierto (S14) |
+
+El cuarto aviso de ZAP, *Modern Web Application*, es informativo.
+
+**Lo que está bien:** la API responde con `Cache-Control: no-store`, y sin sesión da 401 también en las rutas que no existen: no revela cuáles hay.
+
+**Límites:** ZAP no inició sesión, así que solo vio la pantalla de acceso, los archivos públicos y las respuestas 401. No se hizo un escaneo activo. HSTS y las cookies seguras dependen de HTTPS, y se comprueban en el despliegue.
