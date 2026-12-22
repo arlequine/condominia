@@ -53,7 +53,7 @@ async function toolsFor(c: AnswerCase) {
   repo.addRulebook({ id: rulebookId, subdivisionId: location.subdivisionId, name: "Interno", normalizedName: "INTERNO" });
   const deps = { repo, embedder, ids: new SequentialRuleIds(), clock: new FixedClock(new Date()) };
   for (const [title, body] of Object.entries(articlesOf(c))) await publishAndIndex({ actor, rulebookId, title, body }, deps);
-  const search = searchRulesTool((cmd) => searchRules(cmd, { repo, embedder }));
+  const search = searchRulesTool((cmd) => searchRules(cmd, { repo, embedder }), { withIds: c.admin === true });
   if (!c.admin) return [search];
   const withdraw = withdrawArticleTool({
     async describe(articleId) {

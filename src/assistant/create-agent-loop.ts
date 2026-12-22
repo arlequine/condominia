@@ -72,7 +72,10 @@ export async function* streamAgentLoop(
   const agent = createAgent({
     model,
     tools,
-    systemPrompt: instructionsFor(site),
+    systemPrompt: instructionsFor(
+      site,
+      tools.some(({ name }) => name === WITHDRAW_TOOL),
+    ),
     middleware: [limitTurns, onlyRejectionsForTheModel, onlyWhatTheModelReceives, resilientModel(resilience)],
     checkpointer,
   });

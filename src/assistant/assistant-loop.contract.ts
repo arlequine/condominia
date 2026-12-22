@@ -91,6 +91,7 @@ export function describeAssistantLoopContract(name: string, loop: AssistantLoop)
       const instructions = first![0]!.text;
       assert.match(instructions, /Antes de afirmar algo del reglamento, búscalo/);
       assert.match(instructions, /Responde solo con lo que devuelven tus herramientas/);
+      assert.match(instructions, /Empieza por la conclusión/);
       assert.match(instructions, /Cita el título y el reglamento/);
       assert.match(instructions, /se contradicen, preséntalos todos y no decidas cuál prevalece/);
       assert.match(instructions, /"No encontré eso en el reglamento"/);
