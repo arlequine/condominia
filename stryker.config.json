@@ -26,6 +26,13 @@
     "!evals/harness/ablation/setup.ts",
     "!evals/harness/ablation/facts.ts"
   ],
+  "ignorePatterns": [
+    ".dev.vars*",
+    ".env*",
+    "dist",
+    ".wrangler",
+    "storybook-static"
+  ],
   "reporters": [
     "clear-text",
     "html",
