@@ -120,6 +120,20 @@ const DATA_ROUTES = [
   ["POST", "/assistant/answers"],
 ] as const;
 
+test("every answer says it is data, and only for whoever asks", async () => {
+  const { send } = await seededApi();
+  for (const [path, as] of [
+    ["/units", ADMIN],
+    ["/units", undefined],
+    ["/does-not-exist", ADMIN],
+  ] as const) {
+    const { headers } = await send("GET", path, { ...(as && { as }) });
+    assert.equal(headers.get("cache-control"), "no-store");
+    assert.equal(headers.get("x-content-type-options"), "nosniff");
+    assert.equal(headers.get("content-security-policy"), "default-src 'none'; frame-ancestors 'none'");
+  }
+});
+
 test("Escenario 1: sesión", async () => {
   const { send } = await seededApi();
   const opened = await send("POST", "/session", { body: { email: ` ${ANA.toUpperCase()} `, password: "condominia" } });

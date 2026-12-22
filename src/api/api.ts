@@ -82,6 +82,9 @@ export function createApi(servicesOf: () => Services) {
   api.use(async (c, next) => {
     // Everything here is about whoever asks: nobody else may be given a copy.
     c.header("Cache-Control", "no-store");
+    // An answer is data, even if someone opens it as a page. The files of the web have theirs in public/_headers.
+    c.header("Content-Security-Policy", "default-src 'none'; frame-ancestors 'none'");
+    c.header("X-Content-Type-Options", "nosniff");
     c.set("services", servicesOf());
     await next();
   });

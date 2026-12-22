@@ -97,12 +97,14 @@ Alertas y PR de seguridad, activados el 2026-12-22. `pnpm audit` encuentra lo mi
 
 | ID | Severidad | Hallazgo | Riesgo aquí | Remediación | Estado |
 |---|---|---|---|---|---|
-| WEB-01 | Media | Sin política de seguridad de contenido (CSP) | Hoy no se conoce ninguna forma de inyectar código: Vue escapa el texto y no se usa `v-html`. Si apareciera una, nada impediría que se ejecutara ni que enviara datos fuera | CSP que solo admita lo nuestro. `index.html` tiene un script en línea, que necesita su huella | Abierto |
-| WEB-02 | Media | Otra web puede mostrar la nuestra en un marco (*clickjacking*) | Un residente o una administración podría pulsar un botón nuestro creyendo que es de otra página | `frame-ancestors 'none'` y `X-Frame-Options: DENY` | Abierto |
-| WEB-03 | Baja | Sin `X-Content-Type-Options` | El navegador podría interpretar un archivo como otro tipo | `nosniff` | Abierto |
+| WEB-01 | Media | Sin política de seguridad de contenido (CSP) | Hoy no se conoce ninguna forma de inyectar código: Vue escapa el texto y no se usa `v-html`. Si apareciera una, nada impediría que se ejecutara ni que enviara datos fuera | CSP en `public/_headers`: solo admite lo nuestro, y el script en línea de `index.html`, por su huella. La API lleva la suya | Corregido (2026-12-22) |
+| WEB-02 | Media | Otra web puede mostrar la nuestra en un marco (*clickjacking*) | Un residente o una administración podría pulsar un botón nuestro creyendo que es de otra página | `frame-ancestors 'none'` y `X-Frame-Options: DENY` | Corregido (2026-12-22) |
+| WEB-03 | Baja | Sin `X-Content-Type-Options` | El navegador podría interpretar un archivo como otro tipo | `nosniff` en la web y en la API | Corregido (2026-12-22) |
 | WEB-04 | Baja | Un archivo de `/assets/` que no existe devuelve la página de inicio, con un año de caché. ZAP no lo marca: se vio al comprobar las cabeceras | Tras un despliegue, un navegador podría guardar HTML en lugar de un script, y la web no cargaría | Comprobarlo en Cloudflare y que responda 404 | Abierto (S14) |
 
-El cuarto aviso de ZAP, *Modern Web Application*, es informativo.
+Repetido con las cabeceras puestas, ZAP solo da un aviso informativo, *Modern Web Application*.
+
+**Cómo se comprueba la CSP:** cada E2E falla si el navegador bloquea algo de nuestra web, y `e2e/headers.spec.ts` comprueba que un script insertado no se ejecuta y que los datos no salen a otra web. `src/headers.test.ts` avisa si cambia el script de `index.html` y no su huella. En desarrollo (`pnpm run dev`) no se aplican las cabeceras: un bloqueo solo se ve en la web compilada.
 
 **Lo que está bien:** la API responde con `Cache-Control: no-store`, y sin sesión da 401 también en las rutas que no existen: no revela cuáles hay.
 

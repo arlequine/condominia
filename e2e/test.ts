@@ -1,4 +1,4 @@
-import { test as base } from "@playwright/test";
+import { expect, test as base } from "@playwright/test";
 import type { BrowserContext, BrowserContextOptions, Page, Response } from "@playwright/test";
 
 export { expect } from "@playwright/test";
@@ -32,18 +32,34 @@ export async function received(page: Page, path: string): Promise<string> {
 // Each person logs in once: the app allows 30 logins every 5 minutes from one address (MAX_LOGINS).
 const sessions = new Map<string, Awaited<ReturnType<BrowserContext["storageState"]>>>();
 
+/** What the browser did not load because of public/_headers. The screen may look fine without it. */
+function blockedIn(context: BrowserContext): string[] {
+  const blocked: string[] = [];
+  context.on("console", (message) => {
+    if (message.text().includes("Content Security Policy")) blocked.push(message.text());
+  });
+  return blocked;
+}
+
 interface Fixtures {
   /** A browser of their own, already at home. */
   as: (email: string, options?: BrowserContextOptions) => Promise<Page>;
 }
 
 export const test = base.extend<Fixtures>({
+  context: async ({ context }, use) => {
+    const blocked = blockedIn(context);
+    await use(context);
+    expect(blocked).toEqual([]);
+  },
   as: async ({ browser }, use) => {
     const contexts: BrowserContext[] = [];
+    const blocked: string[][] = [];
     await use(async (email, options = {}) => {
       const session = sessions.get(email);
       const context = await browser.newContext({ ...options, ...(session && { storageState: session }) });
       contexts.push(context);
+      blocked.push(blockedIn(context));
       const page = await context.newPage();
       if (session) {
         await page.goto("/");
@@ -55,5 +71,6 @@ export const test = base.extend<Fixtures>({
       return page;
     });
     for (const context of contexts) await context.close();
+    expect(blocked.flat()).toEqual([]);
   },
 });
