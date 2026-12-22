@@ -6,7 +6,7 @@
 | Fecha | 2026-12-08 |
 | Historia | Transversal y técnica: no añade nada que el usuario pueda hacer. Sin ticket |
 | Implementa | Ningún RF. Conserva lo que fijan [acceso](acceso.md) y [consultas](consultas.md) |
-| Estado | **Planificada. No implementar todavía**: faltan las condiciones de V-01 |
+| Estado | **Cerrada sin implementar** (2026-12-21): la migración al [stack objetivo](../docs/stack-objetivo.md) cambió también React por Vue, así que el catálogo se escribió de nuevo ([ADR-0030](../docs/adr/0030-scss-modules-y-reka-ui.md)). De aquí salieron las capas (V-07) y comparar capturas (V-03) |
 | Código | `src/ui/`, `src/app/` · verificación: `pnpm run check`, `pnpm run build` y Playwright |
 
 ## 1. Contexto

@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | Aceptado, enmendado por [ADR-0023](0023-api-con-hono.md) |
+| Estado | Reemplazado por [ADR-0031](0031-web-con-vue.md) |
 | Fecha | 2026-12-07 |
 | Sesión | S7 |
 

@@ -2,24 +2,24 @@
 
 Qué usa CondominIA, para qué y qué no usar en su lugar. Léelo antes de añadir una dependencia o elegir una tecnología.
 
-Es un índice: las versiones están en [`package.json`](../package.json), los porqués en los [ADR](adr/README.md) y cómo encajan las piezas en [`arquitectura.md`](arquitectura.md). El front y el back son **una sola app** Next.js.
+Es un índice: las versiones están en [`package.json`](../package.json), los porqués en los [ADR](adr/README.md) y cómo encajan las piezas en [`arquitectura.md`](arquitectura.md). El front y el back viven en **un solo repositorio**: una web en el navegador y la API que usa.
 
 ## Base común
 
 | Capa | Usamos | Para qué | No usar | Decisión |
 |---|---|---|---|---|
-| Lenguaje | `typescript` 6, sobre Node | Todo el código, en modo estricto | TypeScript 7, hasta que `vue-tsc` lo admita | [0021](adr/0021-pnpm-y-vite-plus.md) |
+| Lenguaje | `typescript` 6, sobre Node, y `vue-tsc` | Todo el código, en modo estricto; `vue-tsc` revisa los tipos, también en los `.vue` | TypeScript 7, hasta que `vue-tsc` lo admita; `tsc`, que no lee los `.vue` | [0021](adr/0021-pnpm-y-vite-plus.md), [0031](adr/0031-web-con-vue.md) |
 | Paquetes | pnpm, con versiones exactas | Instalar dependencias, con 24 h de espera por versión nueva | npm; rangos `^` | [0021](adr/0021-pnpm-y-vite-plus.md) |
-| Lint y formato | `vite-plus` | `vp lint` (Oxlint) y `vp fmt` (Oxfmt) | ESLint, Prettier, Biome | [0021](adr/0021-pnpm-y-vite-plus.md) |
+| Toolchain | `vite-plus` | Servidor de desarrollo, compilación, `vp lint` (Oxlint) y `vp fmt` (Oxfmt) | ESLint, Prettier, Biome | [0021](adr/0021-pnpm-y-vite-plus.md) |
 | Validación | `zod` y `@hono/zod-validator` | Datos que llegan de fuera: peticiones a la API, `tools/`, las respuestas de Voyage y lo que pide el modelo a sus herramientas | Interpretar texto libre de un modelo | [0008](adr/0008-revisor-de-excepciones.md) |
 
 ## Backend
 
 | Capa | Usamos | Para qué | No usar | Decisión |
 |---|---|---|---|---|
-| API | `hono` | Leer y escribir desde `/v1`, en `src/api/`. Hoy la usa el asistente; la usará toda la web nueva | Server Actions nuevas; reglas de negocio en una ruta | [0023](adr/0023-api-con-hono.md) |
-| Servidor | `next` | Servir la API y, hasta que llegue la web nueva, las páginas y sus formularios | Añadirle pantallas | [0013](adr/0013-web-con-nextjs.md) |
-| Frontera con el navegador | `server-only` | Que la compilación falle si un Client Component importa credenciales | — | [0013](adr/0013-web-con-nextjs.md) |
+| API | `hono` | Leer y escribir desde `/v1`, en `src/api/` | Reglas de negocio en una ruta | [0023](adr/0023-api-con-hono.md) |
+| Servidor | `@hono/node-server` | Servir la API y los archivos de la web, hasta pasar a Cloudflare Workers | Lógica en `src/server/`: solo conecta piezas | [0031](adr/0031-web-con-vue.md) |
+| Frontera con el navegador | Una regla de Oxlint y un plugin de Vite | Que falle si la web importa del servidor algo que no sean tipos | — | [0031](adr/0031-web-con-vue.md) |
 | Base de datos | PostgreSQL 18, en Docker | Datos. Se maneja con `db:start` y `db:reset` | Supabase; compartir la base con otro producto | [0024](adr/0024-postgresql-18.md) |
 | Acceso a datos | `drizzle-orm`, sobre `pg` | Consultas tipadas, con una transacción por operación | Consultar fuera de `transactAs(userId)`; `drizzle-kit push` | [0025](adr/0025-drizzle.md) |
 | Migraciones | `drizzle-kit` | Generar las de tablas; roles, RLS y funciones, a mano. Solo añaden | Editar una ya fusionada | [0024](adr/0024-postgresql-18.md) |
@@ -35,12 +35,13 @@ Es un índice: las versiones están en [`package.json`](../package.json), los po
 
 | Capa | Usamos | Para qué | No usar | Decisión |
 |---|---|---|---|---|
-| Interfaz | `react` y `react-dom` | Pantallas, en `src/app/` | — | [0013](adr/0013-web-con-nextjs.md) |
-| Estilos | `tailwindcss` y `@tailwindcss/postcss` | Clases, con los colores de los tokens | Colores sueltos, como `red-600` | [0014](adr/0014-design-system.md) |
-| Componentes | Shadcn/UI | Toda la interfaz, copiado en `src/ui/` | MUI, Mantine; piezas propias en una pantalla | [0014](adr/0014-design-system.md) |
-| Piezas de los componentes | `radix-ui`, `class-variance-authority`, `cn` y `lucide-react` | Accesibilidad, variantes, clases e iconos | Importar `radix-ui` desde una pantalla; el `Select` de Radix | [0014](adr/0014-design-system.md) |
-| Tema | Cookie y Server Action | Claro u oscuro | `next-themes`, `localStorage` | [0014](adr/0014-design-system.md) |
-| Catálogo | `storybook`, `@storybook/nextjs-vite` y `@storybook/addon-a11y` | Ver cada componente y sus estados | Una página `/catalogo`; Markdown con capturas | [0015](adr/0015-storybook.md) |
+| Interfaz | `vue` y `@vitejs/plugin-vue` | Pantallas, en `src/client/`, con script setup y sin render en el servidor | Nuxt; la Options API | [0031](adr/0031-web-con-vue.md) |
+| Rutas y datos | `vue-router` | Navegar; los datos se leen con el cliente tipado de Hono | Sus cargadores de datos, experimentales; autorizar en el navegador | [0031](adr/0031-web-con-vue.md) |
+| Estilos | SCSS Modules, con `sass-embedded` | Los de cada componente, en su `<style module lang="scss">`, con los colores de los tokens | Tailwind; colores literales; estilos sin `module` | [0030](adr/0030-scss-modules-y-reka-ui.md) |
+| Componentes | Propios | Toda la interfaz, en `src/ui/`; las variantes, con atributos `data-*` | Vuetify, PrimeVue; piezas propias en una pantalla | [0030](adr/0030-scss-modules-y-reka-ui.md) |
+| Piezas de los componentes | `reka-ui` y `@lucide/vue` | Comportamiento accesible, sin estilos, e iconos | Importar `reka-ui` desde una pantalla; su `Select` | [0030](adr/0030-scss-modules-y-reka-ui.md) |
+| Tema | Cookie, aplicada antes de pintar | Claro u oscuro | `localStorage` | [0030](adr/0030-scss-modules-y-reka-ui.md) |
+| Catálogo | `storybook`, `@storybook/vue3-vite` y `@storybook/addon-a11y` | Ver cada componente y sus estados | Una página `/catalogo`; Markdown con capturas | [0015](adr/0015-storybook.md) |
 
 ## Pruebas
 
@@ -50,7 +51,7 @@ Es un índice: las versiones están en [`package.json`](../package.json), los po
 | Aserciones | El módulo assert/strict de Node | Comprobar resultados | `expect` de Vitest | [0001](adr/0001-vitest.md) |
 | Mutantes | `@stryker-mutator/core` y `@stryker-mutator/vitest-runner` | Saber si los tests comprueban algo | La cobertura como prueba | [0002](adr/0002-mutation-testing.md) |
 | Base de datos | pgTAP | Esquema y RLS | — | [0012](adr/0012-rls-con-rol-propio.md) |
-| E2E | `@playwright/test` | Flujos principales en un navegador | `next dev` como servidor de pruebas | [0016](adr/0016-e2e-playwright.md) |
+| E2E | `@playwright/test` | Flujos principales en un navegador | El servidor de desarrollo | [0016](adr/0016-e2e-playwright.md) |
 
 ## Herramientas del harness
 

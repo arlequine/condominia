@@ -22,9 +22,9 @@ Mientras su PR no está fusionado, un ADR se corrige en el mismo PR. Ya fusionad
 | [0010](0010-supabase-local.md) | Supabase corre en local con Docker, desde una CLI fijada en el proyecto | Reemplazado por 0024 |
 | [0011](0011-adaptadores-pg.md) | Los adaptadores hablan con Postgres mediante `pg`, con una transacción por operación | Reemplazado por 0025 |
 | [0012](0012-rls-con-rol-propio.md) | RLS aísla los datos, con un rol de Postgres propio de la aplicación | Aceptado, enmendado por 0026 |
-| [0013](0013-web-con-nextjs.md) | La web es Next.js 16: lee y escribe desde el servidor, y Supabase solo identifica al usuario | Aceptado, enmendado por 0023 |
-| [0014](0014-design-system.md) | El design system es Tailwind con componentes de Shadcn/UI copiados al repo | Aceptado |
-| [0015](0015-storybook.md) | El catálogo se muestra con Storybook y un test obliga a usarlo | Aceptado |
+| [0013](0013-web-con-nextjs.md) | La web es Next.js 16: lee y escribe desde el servidor, y Supabase solo identifica al usuario | Reemplazado por 0031 |
+| [0014](0014-design-system.md) | El design system es Tailwind con componentes de Shadcn/UI copiados al repo | Reemplazado por 0030 |
+| [0015](0015-storybook.md) | El catálogo se muestra con Storybook y un test obliga a usarlo | Aceptado, enmendado por 0030 |
 | [0016](0016-e2e-playwright.md) | Los flujos principales se prueban con Playwright antes de cada push | Aceptado |
 | [0017](0017-embeddings-voyage.md) | Los embeddings se calculan con `voyage-4`, en 1024 dimensiones | Aceptado |
 | [0018](0018-bucle-con-langgraph.md) | El bucle del asistente se construye con LangGraph, mediante `createAgent` | Aceptado |
@@ -35,7 +35,9 @@ Mientras su PR no está fusionado, un ADR se corrige en el mismo PR. Ya fusionad
 | [0024](0024-postgresql-18.md) | La base es PostgreSQL 18 sin Supabase, con migraciones de `drizzle-kit` | Aceptado |
 | [0025](0025-drizzle.md) | Los adaptadores consultan con Drizzle, con una transacción por operación | Aceptado |
 | [0026](0026-sesion-con-better-auth.md) | better-auth identifica a las personas, y el servidor se conecta sin acceso a sus datos | Aceptado |
+| [0030](0030-scss-modules-y-reka-ui.md) | El design system son componentes propios de Vue, con SCSS Modules y Reka UI | Aceptado |
+| [0031](0031-web-con-vue.md) | La web es una aplicación de Vue que corre en el navegador y solo habla con la API | Aceptado |
 
-Los números 0022 y 0027 a 0031 están reservados para la migración ([`stack-objetivo.md`](../stack-objetivo.md)).
+Los números 0022 y 0027 a 0029 están reservados para la migración ([`stack-objetivo.md`](../stack-objetivo.md)).
 
 Para uno nuevo, copia [`plantilla.md`](plantilla.md) con el siguiente número.

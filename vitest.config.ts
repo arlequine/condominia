@@ -24,9 +24,11 @@ export default defineConfig({
         // Its tests need a database: vitest.integration.config.ts.
         "src/api/api.ts",
         "src/api/services.ts",
-        "src/app/**",
-        "src/web/**",
-        "src/proxy.ts",
+        // Where everything is connected: the E2E go through them.
+        "src/client/{main,router,theme}.ts",
+        "src/server/{main,api,assistant,database,env}.ts",
+        "**/*.stories.ts",
+        "**/*.d.ts",
       ],
       reporter: ["text", "html"],
       reportsDirectory: "reports/coverage",

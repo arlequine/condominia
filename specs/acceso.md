@@ -7,7 +7,7 @@
 | Historia | Transversal. Resuelve en parte P-04 de [HU-01](hu-01-alta-privada-viviendas.md) |
 | Implementa | HU-02 R-11 (una cuenta desactivada no opera); S-01 de [RNF-05](rnf-05-aislamiento.md) (saber quién hace cada operación) |
 | Estado | Alcance aprobado por el estudiante (2026-12-07). `revisar-spec`: nota B |
-| Código | `src/access/` y `src/app/` · verificación: `pnpm run check`, `pnpm run test:integration` y, desde la S8, Playwright |
+| Código | `src/access/`, `src/api/` y `src/client/` · verificación: `pnpm run check`, `pnpm run test:integration` y, desde la S8, Playwright |
 
 ## 1. Contexto
 

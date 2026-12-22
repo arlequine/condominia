@@ -10,7 +10,7 @@ Es un índice: los porqués estarán en los [ADR](adr/README.md); los marcados c
 
 | Capa | Usamos | Para qué | No usar | Decisión |
 |---|---|---|---|---|
-| Lenguaje | `typescript` 6, en modo estricto, y `vue-tsc` | Todo el código; `vue-tsc` revisa los tipos, también en los `.vue` | TypeScript 7 hasta que `vue-tsc` estable lo admita; `tsc` para revisar tipos, porque no lee los `.vue` | ADR-0031 (nuevo) |
+| Lenguaje | `typescript` 6, en modo estricto, y `vue-tsc` | Todo el código; `vue-tsc` revisa los tipos, también en los `.vue` | TypeScript 7 hasta que `vue-tsc` estable lo admita; `tsc` para revisar tipos, porque no lee los `.vue` | [0031](adr/0031-web-con-vue.md) |
 | Paquetes | pnpm, con versiones exactas | Instalar dependencias, con 24 h de espera por versión nueva | npm; rangos `^` | [0021](adr/0021-pnpm-y-vite-plus.md) |
 | Toolchain | `vite-plus` | Compilar, lint (Oxlint), formato (Oxfmt) y tareas, con `vp` | ESLint, Prettier, Biome | [0021](adr/0021-pnpm-y-vite-plus.md) |
 | Validación | `zod` y `@hono/zod-validator` | Datos que llegan de fuera: peticiones a la API, `tools/`, las respuestas de Voyage y lo que pide el modelo a sus herramientas | Interpretar texto libre de un modelo; validadores propios | [0008](adr/0008-revisor-de-excepciones.md) |
@@ -29,7 +29,7 @@ Es un índice: los porqués estarán en los [ADR](adr/README.md); los marcados c
 | Capa | Usamos | Para qué | No usar | Decisión |
 |---|---|---|---|---|
 | API | `hono` | Leer y escribir desde `/v1`; sirve a la web y a la futura app móvil | Server Actions; reglas de negocio en una ruta | [0023](adr/0023-api-con-hono.md) |
-| Frontera con el navegador | Regla de Oxlint | Que falle el lint si `src/client/` importa de la API algo que no sean tipos | `server-only`, que es de Next.js | ADR-0031 (nuevo) |
+| Frontera con el navegador | Regla de Oxlint | Que falle el lint si `src/client/` importa de la API algo que no sean tipos | `server-only`, que es de Next.js | [0031](adr/0031-web-con-vue.md) |
 | Base de datos | PostgreSQL 18: Neon en la nube, Docker en local | Datos, con una rama por entorno | Supabase; D1; compartir la base con otro producto | [0024](adr/0024-postgresql-18.md); la nube, en ADR-0022 (nuevo) |
 | Conexión | Hyperdrive, con la caché apagada, y `pg` | Reutilizar conexiones desde el Worker | La caché de Hyperdrive: lo que ve cada quien depende de RLS | ADR-0022 (nuevo) |
 | Acceso a datos | `drizzle-orm` | Consultas tipadas, con una transacción por operación | Consultar fuera de `transactAs(userId)`; `drizzle-kit push` | [0025](adr/0025-drizzle.md) |
@@ -46,12 +46,12 @@ Es un índice: los porqués estarán en los [ADR](adr/README.md); los marcados c
 
 | Capa | Usamos | Para qué | No usar | Decisión |
 |---|---|---|---|---|
-| Interfaz | `vue` y `@vitejs/plugin-vue` | Pantallas, en `src/client/`, con script setup en TypeScript y sin render en el servidor | React, Next.js, Nuxt; la Options API | ADR-0031 (nuevo) |
-| Rutas y carga de datos | `vue-router` | Navegar; leer y escribir con funciones propias que llaman a la API con el cliente tipado de Hono | Sus cargadores de datos, que son experimentales; autorizar en el navegador | ADR-0031 (nuevo) |
-| Estilos | SCSS Modules, con `sass-embedded` | Estilos de cada componente, en su `<style module lang="scss">`, con los colores de los tokens (variables CSS) | Tailwind; colores literales fuera de los tokens; estilos sin `module` | ADR-0030 (nuevo), reemplaza a [0014](adr/0014-design-system.md) |
-| Componentes | Propios, en `src/ui/` | Toda la interfaz; las variantes, con atributos `data-*` | Shadcn; una librería con estilos, como Vuetify o PrimeVue; piezas propias en una pantalla | ADR-0030 (nuevo) |
-| Piezas de los componentes | `reka-ui` y `@lucide/vue` | Comportamiento accesible, sin estilos, e iconos | Importar `reka-ui` desde una pantalla; su `Select`, en lugar del nativo | ADR-0030 (nuevo) |
-| Tema | Cookie, aplicada antes de pintar la página | Claro u oscuro | `localStorage` | ADR-0030 (nuevo) |
+| Interfaz | `vue` y `@vitejs/plugin-vue` | Pantallas, en `src/client/`, con script setup en TypeScript y sin render en el servidor | React, Next.js, Nuxt; la Options API | [0031](adr/0031-web-con-vue.md) |
+| Rutas y carga de datos | `vue-router` | Navegar; leer y escribir con funciones propias que llaman a la API con el cliente tipado de Hono | Sus cargadores de datos, que son experimentales; autorizar en el navegador | [0031](adr/0031-web-con-vue.md) |
+| Estilos | SCSS Modules, con `sass-embedded` | Estilos de cada componente, en su `<style module lang="scss">`, con los colores de los tokens (variables CSS) | Tailwind; colores literales fuera de los tokens; estilos sin `module` | [0030](adr/0030-scss-modules-y-reka-ui.md), reemplaza a [0014](adr/0014-design-system.md) |
+| Componentes | Propios, en `src/ui/` | Toda la interfaz; las variantes, con atributos `data-*` | Shadcn; una librería con estilos, como Vuetify o PrimeVue; piezas propias en una pantalla | [0030](adr/0030-scss-modules-y-reka-ui.md) |
+| Piezas de los componentes | `reka-ui` y `@lucide/vue` | Comportamiento accesible, sin estilos, e iconos | Importar `reka-ui` desde una pantalla; su `Select`, en lugar del nativo | [0030](adr/0030-scss-modules-y-reka-ui.md) |
+| Tema | Cookie, aplicada antes de pintar la página | Claro u oscuro | `localStorage` | [0030](adr/0030-scss-modules-y-reka-ui.md) |
 | Catálogo | `storybook`, `@storybook/vue3-vite` y `@storybook/addon-a11y` | Ver cada componente y sus estados | Una página `/catalogo`; Markdown con capturas | [0015](adr/0015-storybook.md) |
 
 ## Pruebas

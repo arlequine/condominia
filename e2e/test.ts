@@ -1,5 +1,5 @@
 import { test as base } from "@playwright/test";
-import type { BrowserContext, BrowserContextOptions, Page } from "@playwright/test";
+import type { BrowserContext, BrowserContextOptions, Page, Response } from "@playwright/test";
 
 export { expect } from "@playwright/test";
 
@@ -10,6 +10,23 @@ export async function logIn(page: Page, email: string, password = PASSWORD): Pro
   await page.getByLabel("Correo").fill(email);
   await page.getByLabel("Contraseña").fill(password);
   await page.getByRole("button", { name: "Entrar" }).click();
+}
+
+/**
+ * Opens an address and returns all that the browser received for it: the page, and what the API answered. A leak
+ * breaks nothing and may not be shown, so what is shown is not enough.
+ */
+export async function received(page: Page, path: string): Promise<string> {
+  // What the previous screen was still asking for would be lost halfway.
+  await page.waitForLoadState("networkidle");
+  const bodies: Promise<string>[] = [];
+  const collect = (response: Response) => {
+    if (response.url().includes("/v1/")) bodies.push(response.text());
+  };
+  page.on("response", collect);
+  const response = await page.goto(path, { waitUntil: "networkidle" });
+  page.off("response", collect);
+  return [await response!.text(), ...(await Promise.all(bodies))].join("\n");
 }
 
 // Each person logs in once: the app allows 30 logins every 5 minutes from one address (MAX_LOGINS).

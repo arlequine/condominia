@@ -1,6 +1,6 @@
 # Arquitectura
 
-Estado en la S11, más las piezas 1 a 4 de la [migración](stack-objetivo.md). Este documento se actualiza en el mismo PR que cambia un módulo, un puerto o un adaptador. Las decisiones detrás de él están en [`docs/adr/`](adr/README.md).
+Estado en la S11, más las piezas 1 a 5 de la [migración](stack-objetivo.md). Este documento se actualiza en el mismo PR que cambia un módulo, un puerto o un adaptador. Las decisiones detrás de él están en [`docs/adr/`](adr/README.md).
 
 ## Módulos, puertos y adaptadores
 
@@ -73,7 +73,7 @@ flowchart LR
 
 Responde preguntas sobre los reglamentos ([spec](../specs/asistente-reglamento.md)) con un bucle de LangGraph ([ADR-0018](adr/0018-bucle-con-langgraph.md)). La pantalla `/assistant` envía cada pregunta a `POST /v1/assistant/answers`, que responde con eventos (`askAssistant`), uno por línea, según llegan; `chat.ts` decide qué muestra cada uno. `src/web/assistant.ts` conecta los servicios reales, y el modelo sale de `ASSISTANT_MODEL` (`model.ts`). La aplicación usa `create-agent-loop.ts`; `state-graph-loop.ts`, armada a mano, es una referencia. Las dos pasan el mismo contrato. `toolbox.ts` decide qué herramientas recibe cada rol. Los E2E no usan un modelo: `e2e/local.ts` nombra uno que no existe.
 
-**Conversaciones (S11).** Cada pregunta continúa una conversación (`threadId`). El puerto `Threads` (`ports.ts`) dice cuáles son de quien pregunta; sus adaptadores son `InMemoryThreads` y `PostgresThreads`, sobre `assistant_threads` con RLS, y cumplen `threads.contract.ts`. Solo después de esa comprobación se abre el checkpointer, `PostgresSaver` sobre el esquema `assistant_memory` (`postgres/memory.ts`), que no actúa como un usuario: lo construye `src/web/database.ts`. `conversation.ts` reconstruye lo que muestra la pantalla al abrirla. `history.ts` decide lo que recibe el modelo: las 5 últimas preguntas, y nunca una petición de herramienta sin su resultado ([ADR-0019](adr/0019-recortar-no-resumir.md)).
+**Conversaciones (S11).** Cada pregunta continúa una conversación (`threadId`). El puerto `Threads` (`ports.ts`) dice cuáles son de quien pregunta; sus adaptadores son `InMemoryThreads` y `PostgresThreads`, sobre `assistant_threads` con RLS, y cumplen `threads.contract.ts`. Solo después de esa comprobación se abre el checkpointer, `PostgresSaver` sobre el esquema `assistant_memory` (`postgres/memory.ts`), que no actúa como un usuario: lo construye `src/server/database.ts`. `conversation.ts` reconstruye lo que muestra la pantalla al abrirla. `history.ts` decide lo que recibe el modelo: las 5 últimas preguntas, y nunca una petición de herramienta sin su resultado ([ADR-0019](adr/0019-recortar-no-resumir.md)).
 
 **Aprobación (S11).** La administración tiene `withdraw_article` (`withdraw-article-tool.ts`), que pausa el grafo con `interrupt()` antes de retirar. `postgres/postgres-withdraw.ts` lee el artículo bajo RLS y lo retira con `withdrawArticle` de HU-12. La pregunta termina con un evento `approval`; la ruta acepta después las decisiones (`request.ts`) y `decideApprovals` reanuda. Solo el bucle de `createAgent` pausa (ADR-0018).
 
@@ -117,7 +117,7 @@ Lo que el navegador puede leer y escribir, en `/v1`, con Hono ([ADR-0023](adr/00
 
 ```mermaid
 flowchart LR
-  nav["Navegador"] -- "/v1" --> host["src/app/v1<br/>Next.js, por ahora"]
+  nav["Navegador"] -- "/v1" --> host["src/server<br/>Node, por ahora"]
   host --> wa["withAccess<br/>¿quién es y qué puede hacer?"]
   wa --> only["only(pantalla)<br/>¿su rol la abre?"]
   only --> r["ruta"]
@@ -126,29 +126,37 @@ flowchart LR
   as --> db[("Postgres<br/>con RLS")]
 ```
 
-`createApi` recibe sus servicios (`services.ts`) en cada petición y no sabe quién la sirve; hoy los conecta `src/web/api.ts`. Solo la usa el asistente: las páginas siguen leyendo por su cuenta hasta la web nueva (pieza 5).
+`createApi` recibe sus servicios (`services.ts`) en cada petición y no sabe quién la sirve; los conecta `src/server/api.ts`.
 
-## Web (`src/app/`)
+`src/access/` decide el acceso de cada persona ([`specs/acceso.md`](../specs/acceso.md)). Quién es lo dice `src/access/postgres/sessions.ts`, con better-auth ([ADR-0026](adr/0026-sesion-con-better-auth.md)).
 
-Next.js 16 ([ADR-0013](adr/0013-web-con-nextjs.md)). Para abrirla en local: `pnpm run db:start`, copiar `.env.example` a `.env.local` y `pnpm run dev`.
+## Servidor (`src/server/`)
+
+Conecta las piezas con la base, las variables de entorno y Node, sin lógica propia. `main.ts` sirve la API y los archivos de la web ya compilada; `from-socket.ts` pone la dirección de quien llama, de la que depende el límite de intentos de inicio de sesión. Todo cambiará de sitio con Cloudflare Workers (pieza 6).
+
+## Web (`src/client/`)
+
+Una aplicación de Vue que corre entera en el navegador ([ADR-0031](adr/0031-web-con-vue.md)). Para abrirla en local: `pnpm run db:start`, copiar `.env.example` a `.env.local` y `pnpm run dev`.
 
 ```mermaid
 flowchart LR
-  form["Formulario<br/>Client Component"] -- "Server Action" --> act["actions.ts"]
-  page["page.tsx<br/>Server Component"] --> q["catalog-queries<br/>dashboard-queries"]
-  act --> uc["createSubdivision<br/>createUnitBatch<br/>logIn"]
-  page & act --> acc["requireAccess<br/>¿quién es y qué puede hacer?"]
-  q & uc & acc --> as["transactAs(userId)"]
-  as --> db[("Postgres<br/>con RLS")]
+  router["router.ts"] --> frame["app-frame<br/>quién ha entrado y menú"]
+  frame --> page["pages/*<br/>una por dirección"]
+  page --> load["useLoad<br/>leer"]
+  page --> form["useForm<br/>escribir"]
+  load & form --> call["api.ts<br/>cliente tipado"]
+  call -- "/v1" --> api["src/api"]
+  call -. "sin sesión o sin acceso" .-> session["session.ts"]
+  session -.-> frame
 ```
 
-`src/access/` decide el acceso de cada persona ([`specs/acceso.md`](../specs/acceso.md)). Quién es lo dice `src/access/postgres/sessions.ts`, con better-auth y sin conocer Next.js ([ADR-0026](adr/0026-sesion-con-better-auth.md)); `src/web/` lo conecta con las cookies y la base.
-
-Las páginas con sesión están en `src/app/(app)/`, dentro de un armazón con menú. El menú no autoriza: lo hace `Guarded` en cada página.
+- **No autoriza:** lo hace la API en cada petición. El menú solo evita ofrecer lo que no funcionaría.
+- **Del servidor solo importa tipos.** Lo impiden el lint y la compilación (`vite.config.ts`).
+- **Comparte con el servidor** lo que es puro: `src/dashboards/list-params.ts`, `src/dashboards/pages.ts`, `src/assistant/chat.ts` y `src/assistant/messages.ts`.
 
 `src/dashboards/` decide qué pantallas abre cada rol y lee lo que muestran ([`specs/consultas.md`](../specs/consultas.md)). Todas las tablas son `DataTable`.
 
-`src/ui/` es el catálogo de componentes, con los tokens en `src/app/globals.css` ([ADR-0014](adr/0014-design-system.md)). Para añadir uno: `pnpm dlx shadcn@latest add <componente>`, y su historia. Se ve con `pnpm run storybook`, y `src/design-system.test.ts` obliga a usarlo ([ADR-0015](adr/0015-storybook.md)).
+`src/ui/` es el catálogo de componentes, con los tokens en `src/ui/global.scss` ([ADR-0030](adr/0030-scss-modules-y-reka-ui.md)). Un componente nuevo lleva su historia. Se ve con `pnpm run storybook`, y `src/design-system.test.ts` obliga a usarlo ([ADR-0015](adr/0015-storybook.md)).
 
 ## Herramientas del harness (`tools/`)
 

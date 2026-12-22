@@ -20,9 +20,12 @@ export function toListParams(raw: RawParams): ListParams {
   return { q, page: /^[1-9]\d{0,5}$/.test(page) ? Number(page) : 1 };
 }
 
-export function listHref(path: PagePath, { q, page }: ListParams): string {
-  const params = new URLSearchParams();
-  if (q !== "") params.set("q", q);
-  if (page > 1) params.set("page", String(page));
-  return params.size > 0 ? `${path}?${params}` : path;
+/** What `toListParams` reads, without what is already so by default. */
+export function listQuery({ q, page }: ListParams): Record<string, string> {
+  return { ...(q !== "" && { q }), ...(page > 1 && { page: String(page) }) };
+}
+
+export function listHref(path: PagePath, params: ListParams): string {
+  const query = new URLSearchParams(listQuery(params));
+  return query.size > 0 ? `${path}?${query}` : path;
 }

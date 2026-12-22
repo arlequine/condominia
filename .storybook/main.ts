@@ -1,8 +1,8 @@
-import type { StorybookConfig } from "@storybook/nextjs-vite";
+import type { StorybookConfig } from "@storybook/vue3-vite";
 
 const config: StorybookConfig = {
-  framework: "@storybook/nextjs-vite",
-  stories: ["../src/**/*.stories.tsx"],
+  framework: "@storybook/vue3-vite",
+  stories: ["../src/**/*.stories.ts"],
   addons: ["@storybook/addon-a11y"],
   core: { disableTelemetry: true },
 };
