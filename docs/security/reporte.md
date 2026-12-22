@@ -59,3 +59,18 @@ La búsqueda por valor completa a gitleaks, que solo mira git y reconoce las lla
 3. **Revisar el uso** desde la hora del commit: gasto, peticiones y accesos que no sean nuestros.
 4. **Limpiar el historial**, si vale la pena. Los clones, los forks y la caché de GitHub pueden conservarla.
 5. **Anotar cómo se filtró** y añadir la comprobación que lo habría evitado.
+
+## 2. Análisis estático (CodeQL)
+
+Activado el 2026-12-22 con la configuración predeterminada de GitHub: TypeScript y workflows, en `main`, en cada PR y una vez por semana. Se configura en GitHub, no en este repo.
+
+| Lenguaje | Reglas | Alertas en `main` |
+|---|---|---|
+| TypeScript | 87 | 1 |
+| Workflows | 17 | 0 |
+
+| ID | Severidad de CodeQL | Alerta | Clasificación |
+|---|---|---|---|
+| CQ-01 | Alta | `js/incomplete-multi-character-sanitization` en `src/design-system.test.ts:13`: al quitar los comentarios de un texto podría quedar `<!--` | **Falso positivo.** Es un test que lee los archivos del propio repo. El resultado solo se compara con una lista y nunca llega a un navegador |
+
+**Qué no dice este resultado.** CodeQL busca patrones de fallo conocidos en el recorrido de los datos. No conoce las reglas del negocio, como quién administra qué privada: eso lo cubren RLS y los tests de aislamiento ([RNF-05](../../specs/rnf-05-aislamiento.md)). Tampoco revisa SQL, así que las políticas de la base quedan fuera. No se ha comprobado con un fallo sembrado que siga los datos a través de Hono.
