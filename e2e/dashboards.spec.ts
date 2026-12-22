@@ -1,6 +1,6 @@
 // specs/consultas.md: what each screen shows.
 import { sql } from "./local.ts";
-import { expect, test } from "./test.ts";
+import { expect, received, test } from "./test.ts";
 
 const ADMIN = "admin@valle-real.example";
 
@@ -30,11 +30,12 @@ test("Escenario 13: Inicio de guardia y de residente", async ({ as }) => {
 
 test("Escenario 5: las cuentas sin secretos", async ({ as }) => {
   const page = await as(ADMIN);
-  const received = await (await page.goto("/accounts"))!.text();
+  const all = await received(page, "/accounts");
+  expect(all).toContain("eva@valle-real.example");
   await expect(page.locator("thead th")).toHaveText(["Correo", "Rol", "Lugar", "Estado"]);
   await expect(page.locator("tbody tr")).toHaveCount(8);
   await expect(page.locator("tbody tr").filter({ hasText: "eva@" })).toHaveText("eva@valle-real.exampleResidenteLos Robles, vivienda 3Invitada");
-  expect(received).not.toMatch(/code_?hash|code_?expires/i);
+  expect(all).not.toMatch(/code_?hash|code_?expires/i);
 });
 
 test("Escenario 6: actividad reciente primero", async ({ as }) => {

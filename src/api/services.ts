@@ -1,5 +1,5 @@
-// What the API needs from outside. It knows neither who serves it nor where the connections come from: today Next.js
-// (src/web/api.ts), later a Cloudflare Worker, where each request opens its own (ADR-0023).
+// What the API needs from outside. It knows neither who serves it nor where the connections come from: today a Node server
+// (src/server/api.ts), later a Cloudflare Worker, where each request opens its own (ADR-0023).
 import type { Sessions } from "../access/postgres/sessions.ts";
 import type { AskDeps } from "../assistant/ask-assistant.ts";
 import type { ConversationDeps } from "../assistant/conversation.ts";

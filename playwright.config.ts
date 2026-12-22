@@ -18,9 +18,9 @@ export default defineConfig({
     trace: "retain-on-failure",
   },
   webServer: {
-    command: `pnpm run build && pnpm run start -p ${PORT}`,
+    command: `pnpm run build && pnpm run start`,
     url: `http://localhost:${PORT}/login`,
-    env: LOCAL_ENV,
+    env: { ...LOCAL_ENV, PORT: String(PORT) },
     reuseExistingServer: false,
     timeout: 180_000,
   },

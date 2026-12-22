@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | Aceptado |
+| Estado | Aceptado, enmendado por [ADR-0030](0030-scss-modules-y-reka-ui.md): usa `@storybook/vue3-vite`, y las historias son `*.stories.ts` |
 | Fecha | 2026-12-08 |
 | Sesión | S8 |
 

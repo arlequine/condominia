@@ -1,5 +1,4 @@
 // What the API answers when something is not possible (specs/api.md, §5). Always the same shape.
-import type { ContentfulStatusCode } from "hono/utils/http-status";
 
 export interface ApiError {
   error: { code: string; message: string; problems?: { reason: string; label: string; message: string }[] };
@@ -17,7 +16,7 @@ export const TOO_LARGE = failure("TOO_LARGE", "La petición es demasiado grande"
 export const UNAVAILABLE = failure("UNAVAILABLE", "No se pudieron cargar los datos. Inténtalo de nuevo en unos minutos");
 
 /** The status of a rejection of the domain, by its type (API-05). */
-export function statusOf(type: string): ContentfulStatusCode {
+export function statusOf(type: string): 403 | 404 | 409 | 422 {
   if (type === "FORBIDDEN") return 403;
   if (type.endsWith("_NOT_FOUND")) return 404;
   if (type === "ALREADY_EXISTS") return 409;

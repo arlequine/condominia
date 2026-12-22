@@ -23,7 +23,7 @@ Requiere Node 24 o superior.
 ```bash
 corepack enable pnpm   # una vez: la versión sale de package.json
 pnpm install
-pnpm run check      # tsc, lint, formato, tests, cobertura y specs ↔ tests
+pnpm run check      # vue-tsc, lint, formato, tests, cobertura y specs ↔ tests
 pnpm run test:e2e   # Playwright; necesita `pnpm run db:start` y reinicia la base local
 pnpm run storybook  # catálogo de componentes
 pnpm run mutation   # Stryker: ¿los tests comprueban algo? (corte: 85 %)

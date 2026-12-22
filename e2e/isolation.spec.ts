@@ -1,6 +1,6 @@
 // Who sees what: specs/consultas.md (C-01 to C-03) and specs/rnf-05-aislamiento.md. A leak breaks nothing, so
 // nobody would notice it: these look at all the browser receives, not only at what it shows.
-import { expect, test } from "./test.ts";
+import { expect, received, test } from "./test.ts";
 
 const ALL = ["Inicio", "Asistente", "Privadas", "Viviendas", "Cuentas", "Actividad"];
 const PATHS = { Asistente: "/assistant", Privadas: "/subdivisions", Viviendas: "/units", Cuentas: "/accounts", Actividad: "/activity" };
@@ -15,13 +15,12 @@ for (const { who, email, opens } of [
     await expect(page.getByRole("navigation", { name: "Menú principal" }).getByRole("link")).toHaveText(opens);
 
     for (const [name, path] of Object.entries(PATHS)) {
-      const response = await page.goto(path);
-      const received = await response!.text();
+      const all = await received(page, path);
       if (opens.includes(name)) {
         await expect(page.getByRole("heading", { name, level: 1 })).toBeVisible();
       } else {
         await expect(page.getByRole("main")).toHaveText("No tienes permiso");
-        expect(received, `${path} manda datos a quien no debe verlos`).not.toMatch(/@valle-real\.example|Las Lomas/);
+        expect(all, `${path} manda datos a quien no debe verlos`).not.toMatch(/@valle-real\.example|Las Lomas/);
       }
     }
   });
@@ -34,9 +33,9 @@ for (const { email, others, own } of [
   test(`una residencial no recibe nada de la otra: ${email}`, async ({ as }) => {
     const page = await as(email);
     for (const path of ["/", "/subdivisions", "/units", "/accounts", "/activity"]) {
-      const received = await (await page.goto(path))!.text();
-      expect(received, path).toMatch(own);
-      expect(received, path).not.toMatch(others);
+      const all = await received(page, path);
+      expect(all, path).toMatch(own);
+      expect(all, path).not.toMatch(others);
     }
   });
 }
@@ -55,7 +54,7 @@ test("Escenario 4: buscar no salta el aislamiento", async ({ as }) => {
 
 test("una residente no recibe otras viviendas ni vecinos", async ({ as }) => {
   const page = await as("ana@valle-real.example");
-  const received = await (await page.goto("/"))!.text();
-  expect(received).toContain("Los Robles");
-  expect(received).not.toMatch(/Las Lomas|Los Sauces|beto@|eva@/);
+  const all = await received(page, "/");
+  expect(all).toContain("Los Robles");
+  expect(all).not.toMatch(/Las Lomas|Los Sauces|beto@|eva@/);
 });

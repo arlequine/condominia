@@ -1,0 +1,64 @@
+// What several components share. It writes nothing by itself.
+
+@mixin text-sm {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+/// Only where there is a pointer: on a phone, what was touched would stay as if it still were.
+@mixin hover {
+  @media (hover: hover) {
+    &:hover {
+      @content;
+    }
+  }
+}
+
+/// `$shadow`: the one the component already has, which the ring would replace.
+@mixin focus-ring($shadow: null) {
+  &:focus-visible {
+    border-color: var(--ring);
+    box-shadow:
+      0 0 0 3px color-mix(in oklab, var(--ring) 50%, transparent),
+      $shadow;
+  }
+}
+
+/// Where something is written or chosen.
+@mixin field {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--input);
+  border-radius: var(--radius-md);
+  outline: none;
+  background: var(--field);
+  box-shadow: var(--shadow-xs);
+  transition:
+    color 150ms,
+    box-shadow 150ms;
+
+  @include focus-ring(var(--shadow-xs));
+
+  &::placeholder {
+    color: var(--muted-foreground);
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+
+  &[aria-invalid="true"] {
+    border-color: var(--destructive);
+  }
+}
+
+/// Bigger on a phone: below 16 px, iOS zooms in when the field is chosen.
+@mixin field-text {
+  font-size: 1rem;
+  line-height: 1.5;
+
+  @media (width >= 48rem) {
+    @include text-sm;
+  }
+}

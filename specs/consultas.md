@@ -7,7 +7,7 @@
 | Historia | Transversal: muestra los datos de [HU-01](hu-01-alta-privada-viviendas.md) y [HU-02](hu-02-residentes-guardias.md) · Tickets T-01 y T-02 |
 | Implementa | RF-01 (parcial: consulta); aplica RNF-04 y RNF-05 |
 | Estado | Pantallas aprobadas por el estudiante con una maqueta (2026-12-08). `revisar-spec`: nota B, con los supuestos S-01 y S-02 y las preguntas de §7 |
-| Código | `src/dashboards/` y `src/app/(app)/` · verificación: `pnpm run check`, `pnpm run test:integration` y, con los E2E de la S8, Playwright |
+| Código | `src/dashboards/`, `src/api/` y `src/client/` · verificación: `pnpm run check`, `pnpm run test:integration` y, con los E2E de la S8, Playwright |
 
 ## 1. Contexto
 

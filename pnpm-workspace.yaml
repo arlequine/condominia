@@ -10,3 +10,5 @@ verifyDepsBeforeRun: false
 strictDepBuilds: true
 allowBuilds:
   esbuild: true
+  # Only to watch files from the command line of Sass, which nobody uses here.
+  "@parcel/watcher": false
