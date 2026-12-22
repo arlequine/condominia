@@ -1,6 +1,6 @@
 // Scenario 42, first half: the 20 cases with a real model, without judging them (specs/asistente-reglamento.md).
 //   LANGSMITH_TRACING=true LANGSMITH_PROJECT=condominia-evals \
-//   node --env-file=.dev.vars evals/answers/run.ts google-genai:gemini-3.5-flash-lite [name of the run]
+//   node --env-file=.dev.vars evals/answers/run.ts google-genai:gemini-3.5-flash-lite [name of the run] [ids, with commas]
 // Then a person labels some, and evals/answers/judge/run.ts judges them.
 import { randomUUID } from "node:crypto";
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -28,7 +28,8 @@ import { articlesOf, cases } from "./cases.ts";
 import type { AnswerCase } from "./cases.ts";
 import type { Transcript } from "./rubric.ts";
 
-const [spec = "", name = "base"] = process.argv.slice(2);
+const [spec = "", name = "base", ids] = process.argv.slice(2);
+const chosen = ids === undefined ? cases : cases.filter(({ id }) => ids.split(",").includes(id));
 const model = await modelFromConfig(spec);
 const embedder = cachedEmbedder(new VoyageEmbedder({ apiKey: process.env["VOYAGE_API_KEY"] ?? "" }));
 
@@ -73,6 +74,8 @@ async function answer(c: AnswerCase): Promise<Transcript> {
     let step = await loop.next();
     while (!step.done) step = await loop.next();
     const end = step.value;
+    // Voyage, not the assistant: it says nothing about the answer.
+    if ("error" in end && end.error.type === "UNAVAILABLE") throw new Error(end.error.message);
     if (!("paused" in end)) return end.ok ? end.value.text : `[${end.error.type}] ${end.error.message}`;
     const pending = await pendingApprovals(checkpointer, threadId);
     return ask({ resume: Object.fromEntries(pending.map(({ id, article }) => [id, { approve: false, version: article.version }])) });
@@ -86,7 +89,7 @@ async function answer(c: AnswerCase): Promise<Transcript> {
 }
 
 const transcripts: Transcript[] = [];
-for (const c of cases) {
+for (const c of chosen) {
   // A free plan runs out of requests per minute: once more, after it recovers.
   const transcript = await answer(c).catch(async (error: Error) => {
     console.error(`${c.id}: ${error.message.slice(0, 200)}`);
@@ -94,7 +97,7 @@ for (const c of cases) {
     return answer(c);
   });
   transcripts.push(transcript);
-  console.error(`${transcripts.length}/${cases.length} ${c.id}: ${transcript.answer.replaceAll("\n", " ").slice(0, 200)}`);
+  console.error(`${transcripts.length}/${chosen.length} ${c.id}: ${transcript.answer.replaceAll("\n", " ").slice(0, 200)}`);
   await new Promise((resolve) => setTimeout(resolve, 4000));
 }
 await awaitAllCallbacks();
