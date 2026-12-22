@@ -41,9 +41,10 @@ test("without a valid configuration there is no model", async () => {
   for (const spec of [undefined, "", "claude-sonnet-5-5", "anthropic:", ":claude", " anthropic:claude", "anthropic:claude\nx"]) {
     await assert.rejects(modelFromConfig(spec), { message: "ASSISTANT_MODEL debe tener la forma proveedor:modelo" }, String(spec));
   }
-  // A provider whose package is not installed, even with a name another one would recognize.
-  await assert.rejects(modelFromConfig("mistralai:mistral-large"));
-  await assert.rejects(modelFromConfig("cohere:claude-sonnet-5-5"));
+  // A provider we do not have, even with a name another one would recognize, or one every object has.
+  for (const provider of ["mistralai", "cohere", "constructor"]) {
+    await assert.rejects(modelFromConfig(`${provider}:claude-sonnet-5-5`), { message: `ASSISTANT_MODEL nombra un proveedor desconocido: ${provider}` });
+  }
   // Without its key: before the first question, not during it.
   vi.stubEnv("ANTHROPIC_API_KEY", "");
   await assert.rejects(modelFromConfig("anthropic:claude-sonnet-5-5"), /API key/);

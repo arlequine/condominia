@@ -18,6 +18,7 @@ Repositorio de la aplicación **CondominIA**: producto, specs y código. El segu
 
 ## Código
 - TypeScript estricto. Verificación: `pnpm run check` (vue-tsc, lint y formato con Vite+, y Vitest con umbrales de cobertura). `pnpm run format` arregla el formato. La cobertura es un piso, no una prueba: `pnpm run mutation` (Stryker) muestra si los tests comprueban algo.
+- La aplicación corre en un Worker de Cloudflare, no en Node: sin procesos ni disco, y con una conexión a la base por petición (ADR-0022).
 - Dominio puro en `src/<módulo>/`; los adaptadores van en subcarpetas (por ejemplo, `in-memory/`). Los errores de negocio son valores (`Result`), no excepciones.
 - Interfaz: antes de escribir una pantalla, busca la pieza en `src/ui/` y su ejemplo en `*.stories.ts`; toda tabla es `DataTable`. Si falta una pieza, se añade al catálogo con su historia, no en la pantalla. Los colores, solo de los tokens de `src/ui/global.scss`, y los estilos, en `<style module lang="scss">`. Lo verifica `src/design-system.test.ts`.
 - Solo se construye lo de la sesión en curso. Si algo pertenece a otra sesión, se avisa y se anota.

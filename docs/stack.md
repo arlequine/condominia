@@ -18,7 +18,7 @@ Es un índice: las versiones están en [`package.json`](../package.json), los po
 | Capa | Usamos | Para qué | No usar | Decisión |
 |---|---|---|---|---|
 | API | `hono` | Leer y escribir desde `/v1`, en `src/api/` | Reglas de negocio en una ruta | [0023](adr/0023-api-con-hono.md) |
-| Servidor | `@hono/node-server` | Servir la API y los archivos de la web, hasta pasar a Cloudflare Workers | Lógica en `src/server/`: solo conecta piezas | [0031](adr/0031-web-con-vue.md) |
+| Servidor | `wrangler` y `@cloudflare/vite-plugin` | Un Worker de Cloudflare con la API y los archivos de la web; hoy, solo en local | Node, procesos o disco en `src/server/`; compartir una conexión entre peticiones; la línea 2 del plugin, con `cf` | [0022](adr/0022-cloudflare-workers.md) |
 | Frontera con el navegador | Una regla de Oxlint y un plugin de Vite | Que falle si la web importa del servidor algo que no sean tipos | — | [0031](adr/0031-web-con-vue.md) |
 | Base de datos | PostgreSQL 18, en Docker | Datos. Se maneja con `db:start` y `db:reset` | Supabase; compartir la base con otro producto | [0024](adr/0024-postgresql-18.md) |
 | Acceso a datos | `drizzle-orm`, sobre `pg` | Consultas tipadas, con una transacción por operación | Consultar fuera de `transactAs(userId)`; `drizzle-kit push` | [0025](adr/0025-drizzle.md) |
@@ -26,7 +26,7 @@ Es un índice: las versiones están en [`package.json`](../package.json), los po
 | Aislamiento | RLS, con dos roles propios | Que `condominia_app` no vea datos ajenos, y que `condominia_server`, la conexión, no vea ninguno | Conectarse con el dueño de las tablas | [0012](adr/0012-rls-con-rol-propio.md), [0026](adr/0026-sesion-con-better-auth.md) |
 | Vectores | pgvector, extensión de PostgreSQL | Buscar en los reglamentos por su significado | Un índice vectorial: con RLS, descarta resultados válidos | — |
 | Embeddings | API de Voyage AI, con fetch | Convertir textos en vectores | El SDK de Voyage | [0017](adr/0017-embeddings-voyage.md) |
-| Modelo del asistente | `@langchain/anthropic`, `@langchain/xai`, `@langchain/google-genai` y `@langchain/ollama` | Claude, Grok, Gemini o un modelo local, elegido con `ASSISTANT_MODEL` e `initChatModel` | Importar el paquete de un proveedor fuera de `model.ts` | [0018](adr/0018-bucle-con-langgraph.md) |
+| Modelo del asistente | `@langchain/anthropic`, `@langchain/xai`, `@langchain/google-genai` y `@langchain/ollama` | Claude, Grok, Gemini o un modelo local, elegido con `ASSISTANT_MODEL` | `initChatModel`, que en un Worker no encuentra los proveedores; importar uno fuera de `model.ts` | [0018](adr/0018-bucle-con-langgraph.md), [0027](adr/0027-asistente-en-workers.md) |
 | Asistente | `langchain`, `@langchain/langgraph`, `@langchain/core` y `@langchain/mcp-adapters` | El bucle, las herramientas (también las de un servidor MCP) y el modelo, en `src/assistant/` | El SDK de un proveedor; LangChain fuera de `src/assistant/` | [0018](adr/0018-bucle-con-langgraph.md) |
 | Memoria del asistente | `@langchain/langgraph-checkpoint-postgres` | Guarda cada conversación en el esquema `assistant_memory`, cuyas tablas crea la migración `0003_assistant_memory.sql` | Llamar a su `setup()` fuera de su test; abrir una conversación sin pasar por `assistant_threads` (B-15) | [0020](adr/0020-memoria-con-postgressaver.md) |
 | Sesión | `better-auth` | Identificar a las personas, solo en el servidor; los usuarios viven en nuestra base | Registro abierto; decidir permisos con él; `auth.api.signInEmail`, que no cuenta los intentos | [0026](adr/0026-sesion-con-better-auth.md) |
@@ -48,7 +48,8 @@ Es un índice: las versiones están en [`package.json`](../package.json), los po
 | Capa | Usamos | Para qué | No usar | Decisión |
 |---|---|---|---|---|
 | Tests y cobertura | `vitest` y `@vitest/coverage-v8` | `pnpm run check` | Jest, `node:test` | [0001](adr/0001-vitest.md) |
-| Aserciones | El módulo assert/strict de Node | Comprobar resultados | `expect` de Vitest | [0001](adr/0001-vitest.md) |
+| Integración | `@cloudflare/vitest-plugin` y `@vitest/coverage-istanbul` | La API y los adaptadores dentro de workerd, contra PostgreSQL | Simular la base; correrlos en Node | [0028](adr/0028-pruebas-en-workerd.md) |
+| Aserciones | La función expect de Vitest | Comprobar resultados | El módulo assert de Node en tests nuevos | [0028](adr/0028-pruebas-en-workerd.md) |
 | Mutantes | `@stryker-mutator/core` y `@stryker-mutator/vitest-runner` | Saber si los tests comprueban algo | La cobertura como prueba | [0002](adr/0002-mutation-testing.md) |
 | Base de datos | pgTAP | Esquema y RLS | — | [0012](adr/0012-rls-con-rol-propio.md) |
 | E2E | `@playwright/test` | Flujos principales en un navegador | El servidor de desarrollo | [0016](adr/0016-e2e-playwright.md) |
@@ -59,7 +60,7 @@ Viven en `tools/` y `evals/`: no forman parte de la app.
 
 | Capa | Usamos | Para qué | No usar | Decisión |
 |---|---|---|---|---|
-| Servidor MCP | `@modelcontextprotocol/sdk` | `site-inspector`, por stdio | Transporte HTTP | [0005](adr/0005-mcp-site-inspector.md) |
+| Servidor MCP | `@modelcontextprotocol/sdk` | `site-inspector`: por stdio para Claude Code, por HTTP para el asistente | Arrancarlo desde la aplicación | [0005](adr/0005-mcp-site-inspector.md), [0027](adr/0027-asistente-en-workers.md) |
 | Lectura de sitios | `parse5` y `fast-xml-parser` | HTML y sitemap | Expresiones regulares para el XML | [0005](adr/0005-mcp-site-inspector.md) |
 | Modelo | `@anthropic-ai/sdk` | Revisor de excepciones de G3 | `claude-code-action` | [0008](adr/0008-revisor-de-excepciones.md) |
 

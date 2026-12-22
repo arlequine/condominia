@@ -6,7 +6,7 @@
 | Fecha | 2026-12-21 |
 | Historia | Amplía [HU-12](hu-12-reglamento.md) con la respuesta redactada que dejó fuera · Ticket T-18 |
 | Implementa | RF-12; aplica RNF-05, RNF-06 y RNF-07 |
-| Código | `src/assistant/`, `src/server/assistant.ts`, `src/api/` y `src/client/` · escenarios 1–12, 14 (en su versión 0.5) y 15 en `src/assistant/*.test.ts`, el 5 también contra Postgres y el 3, el 11 y la pantalla en `e2e/assistant.spec.ts`. El 13, con Gemini y Ollama, y el 16, parcial: [`evals/assistant/results/parcial-2026-12-09.md`](../evals/assistant/results/parcial-2026-12-09.md). El 16 completo queda para la S12 (P-09) |
+| Código | `src/assistant/`, `src/server/services.ts`, `src/api/` y `src/client/` · escenarios 1–12, 14 (en su versión 0.5) y 15 en `src/assistant/*.test.ts`, el 5 también contra Postgres y el 3, el 11 y la pantalla en `e2e/assistant.spec.ts`. El 13, con Gemini y Ollama, y el 16, parcial: [`evals/assistant/results/parcial-2026-12-09.md`](../evals/assistant/results/parcial-2026-12-09.md). El 16 completo queda para la S12 (P-09) |
 | Escenarios implementados | 1–15, 16 (parcial) y 17–28. El 14, también en `database/tests/assistant.test.sql`; el 17, el 18, el 22, el 24 y el 27, también en `e2e/assistant.spec.ts`; el 18, el 22, el 25 y el 26, también contra Postgres |
 | Estado | v0.8 aprobada por el estudiante (2026-12-09), con B-18 a B-21 y sus dos recomendaciones. Toda regla nueva tiene escenario. `revisar-spec`: nota B, con los supuestos S-01 a S-06 y las preguntas de §7 |
 
@@ -318,7 +318,7 @@ Toda pregunta, y toda decisión, termina con exactamente un `done`, un `approval
 | P-01 | ¿Cuántas preguntas por persona? Incluye el límite de peticiones de Voyage: una pregunta puede hacer varias búsquedas. | Planificada (S12) |
 | P-02 | El aviso de privacidad debe mencionar al proveedor del modelo. | Planificada (S13) |
 | P-03 | RNF-07 (primera respuesta en < 5 s en el p95) se mide en producción. | Planificada (S14) |
-| P-04 | `site-inspector` se ejecuta como proceso local. ¿Cómo se despliega en Vercel? Mientras tanto, B-07: el asistente funciona sin él. | Abierta (S14) |
+| P-04 | `site-inspector` se sirve por HTTP, solo en local ([ADR-0027](../docs/adr/0027-asistente-en-workers.md)). ¿Dónde corre publicado, y con qué autenticación? Mientras tanto, B-07: el asistente funciona sin él. | Abierta (S14) |
 | P-05 | ¿Basta el umbral del escenario 16 (16 de 16 y 22 de 24)? | Resuelta (2026-12-08): sí |
 | P-06 | Consultas C-01 enumera las pantallas de cada rol, sin el asistente. | Resuelta (2026-12-08): consultas v0.5 |
 | P-07 | RF-12 pide encontrar los artículos, no redactar la respuesta. | Cambio pendiente del PRD |

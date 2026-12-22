@@ -74,7 +74,7 @@ async function seededApi(replies: AIMessageChunk[][] = [], changes: Partial<Serv
       method,
       headers: {
         origin: ORIGIN,
-        "x-forwarded-for": DEVICE,
+        "cf-connecting-ip": DEVICE,
         ...(as !== undefined && { cookie: await cookieOf(as) }),
         ...(body !== undefined && { "content-type": "application/json" }),
         ...headers,
@@ -96,7 +96,7 @@ const cookiesIn = (setCookie: string[]) => setCookie.map((cookie) => cookie.spli
 async function cookieOf(email: string): Promise<string> {
   const known = cookies.get(email);
   if (known !== undefined) return known;
-  const { outcome, setCookie } = await sessions.logIn({ email, password: "condominia" }, new Headers({ "x-forwarded-for": DEVICE }));
+  const { outcome, setCookie } = await sessions.logIn({ email, password: "condominia" }, new Headers({ "cf-connecting-ip": DEVICE }));
   assert.equal(outcome, "accepted");
   cookies.set(email, cookiesIn(setCookie));
   return cookies.get(email)!;
@@ -175,7 +175,7 @@ test("Escenario 4: sin acceso", async () => {
   const nobody = await seededApi([], { sessions: { ...sessions, find: async () => ({ userId: randomUUID() as UserId, setCookie: [] }) } });
   assert.deepEqual(await nobody.call("GET", "/me"), { status: 403, body: errorOf("NO_ACCESS", "Tu cuenta no tiene acceso a CondominIA") });
 
-  const own = cookiesIn((await sessions.logIn({ email: ANA, password: "condominia" }, new Headers({ "x-forwarded-for": DEVICE }))).setCookie);
+  const own = cookiesIn((await sessions.logIn({ email: ANA, password: "condominia" }, new Headers({ "cf-connecting-ip": DEVICE }))).setCookie);
   assert.equal((await send("DELETE", "/session", { headers: { cookie: own } })).status, 204);
 });
 

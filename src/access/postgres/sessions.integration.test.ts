@@ -22,7 +22,7 @@ function device(): Headers {
     await admin.query("delete from auth.sessions where ip_address = $1", [ip]);
     await admin.query("delete from auth.rate_limits where key like $1 || '%'", [ip]);
   });
-  return new Headers({ "x-forwarded-for": ip, "user-agent": "test" });
+  return new Headers({ "cf-connecting-ip": ip, "user-agent": "test" });
 }
 
 /** The browser sends back what it was given. */

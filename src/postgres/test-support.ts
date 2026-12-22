@@ -15,13 +15,22 @@ export type Queryable = Pick<ClientBase, "query">;
 
 const LOCAL_DATABASE = "postgresql://postgres:postgres@127.0.0.1:54330/condominia";
 
+/** In a Worker, closing a connection also fails what was still waiting to read from it. Any other error is one. */
+function closedByUs(error: Error): void {
+  if (error.message !== "This socket has been closed.") throw error;
+}
+
+function open(connectionString: string, max: number): Pool {
+  return new Pool({ connectionString, max }).on("error", closedByUs);
+}
+
 export function localPool(max = 10): Pool {
-  return new Pool({ connectionString: LOCAL_DATABASE, max });
+  return open(LOCAL_DATABASE, max);
 }
 
 /** Connected as the app is: with almost no permissions of its own (ADR-0026). */
 export function serverPool(max = 10): Pool {
-  return new Pool({ connectionString: LOCAL_DATABASE.replace("postgres:postgres", "condominia_server:condominia"), max });
+  return open(LOCAL_DATABASE.replace("postgres:postgres", "condominia_server:condominia"), max);
 }
 
 /** An empty database for the current test. */
@@ -36,7 +45,7 @@ export async function emptyDatabase(): Promise<{ client: Client; transact: Trans
  * back at the end, so nothing is left behind; each transaction of the adapter becomes a savepoint.
  */
 export async function seededDatabase(): Promise<{ client: Client; transact: Transact }> {
-  const client = new Client({ connectionString: LOCAL_DATABASE });
+  const client = new Client({ connectionString: LOCAL_DATABASE }).on("error", closedByUs);
   await client.connect();
   // Closing the connection rolls back.
   onTestFinished(() => client.end());

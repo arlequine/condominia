@@ -12,3 +12,9 @@ allowBuilds:
   esbuild: true
   # Only to watch files from the command line of Sass, which nobody uses here.
   "@parcel/watcher": false
+  # Downloads the program again if the package did not bring it, and it does.
+  workerd: false
+# One Vite for everybody, the one of Vite+. With two, the plugin of Cloudflare hands its own pieces to the other, which
+# ignores them: the Worker builds, and does not start (ADR-0022).
+overrides:
+  vite: "npm:@voidzero-dev/vite-plus-core@8.4.4001"

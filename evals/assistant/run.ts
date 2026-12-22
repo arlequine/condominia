@@ -1,6 +1,6 @@
 // Scenario 16 of specs/asistente-reglamento.md: the 40 questions of evals/rules with a real model. It costs money, so
 // a person runs it, with the model as `provider:model`:
-//   node --env-file=.env.local evals/assistant/run.ts anthropic:claude-sonnet-5-5
+//   node --env-file=.dev.vars evals/assistant/run.ts anthropic:claude-sonnet-5-5
 // EVAL_PAUSE_MS waits between questions, for providers with few requests per minute. Progress goes to stderr.
 import { randomUUID } from "node:crypto";
 import { writeFileSync } from "node:fs";

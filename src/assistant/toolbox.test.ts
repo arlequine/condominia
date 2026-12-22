@@ -4,8 +4,9 @@ import { AIMessage } from "@langchain/core/messages";
 import { fakeModel } from "@langchain/core/testing";
 import { MemorySaver } from "@langchain/langgraph";
 import { tool } from "@langchain/core/tools";
-import { beforeEach, describe, test, vi } from "vitest";
+import { beforeEach, describe, onTestFinished, test, vi } from "vitest";
 import { z } from "zod";
+import { serveSiteInspector } from "../../tools/site-inspector/http.ts";
 import { makeSite } from "../../tools/site-inspector/test-support.ts";
 import { ok } from "../catalog/types.ts";
 import type { Role } from "../catalog/types.ts";
@@ -38,10 +39,16 @@ async function ask(role: Role, connectSite: ConnectSite, toolName = "search_rule
   }
 }
 
+/** The real server, over HTTP. */
+const served = async (root: string) => {
+  const server = await serveSiteInspector({ root, port: 0 });
+  onTestFinished(() => server.close());
+  return server;
+};
 const siteWith =
   (files: Record<string, string>): ConnectSite =>
   async () =>
-    connectSiteInspector(await makeSite(files));
+    connectSiteInspector((await served(await makeSite(files))).url);
 const brokenSite: ConnectSite = async () => {
   throw new Error("cannot start");
 };
@@ -73,7 +80,7 @@ describe("Asistente · herramientas de cada rol", () => {
     assert.doesNotMatch(down.instructions, /También puedes/);
 
     // The server starts, but has nothing to read. Its own error tells the path of the folder.
-    const failing = await ask("admin", () => connectSiteInspector("/missing/folder"), "read_sitemap");
+    const failing = await ask("admin", async () => connectSiteInspector((await served("/missing/folder")).url), "read_sitemap");
     assert.deepEqual(failing.result, answered);
     assert.equal(failing.received, "La herramienta read_sitemap falló");
     assert.match(failing.instructions, CANNOT);
@@ -115,12 +122,16 @@ describe("Asistente · herramientas de cada rol", () => {
     assert.doesNotMatch(instructions, /También puedes/);
   });
 
-  test("closing the connection stops the server", async () => {
-    const site = await connectSiteInspector(await makeSite({}));
-    const sitemap = site.tools.find(({ name }) => name === "read_sitemap")!;
-    await sitemap.invoke({});
-    await site.close();
-    await assert.rejects(sitemap.invoke({}));
+  test("a server that stops halfway does not end the question (B-07)", async () => {
+    const server = await served(await makeSite({}));
+    const stopping: ConnectSite = async () => {
+      const site = await connectSiteInspector(server.url);
+      await server.close();
+      return site;
+    };
+    const { result, received } = await ask("admin", stopping, "read_sitemap");
+    assert.deepEqual(result, answered);
+    assert.equal(received, "La herramienta read_sitemap falló");
   });
 
   test("a site tool that breaks does not end the question (B-07)", async () => {
