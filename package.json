@@ -30,7 +30,7 @@
     "test:e2e": "playwright test"
   },
   "devDependencies": {
-    "@cloudflare/vite-plugin": "^1.72.3",
+    "@cloudflare/vite-plugin": "^2.0.3",
     "@cloudflare/vitest-plugin": "1.13.0",
     "@playwright/test": "1.66.0",
     "@storybook/addon-a11y": "11.0.5",
