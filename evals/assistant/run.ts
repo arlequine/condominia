@@ -12,11 +12,13 @@ import { searchRulesTool } from "../../src/assistant/search-rules-tool.ts";
 import { FixedClock } from "../../src/catalog/in-memory/in-memory-catalog.ts";
 import type { Actor, ResidentialId, SectionId, SubdivisionId, UserId } from "../../src/catalog/types.ts";
 import { InMemoryRules, SequentialRuleIds } from "../../src/rules/in-memory/in-memory-rules.ts";
-import type { Embedder } from "../../src/rules/ports.ts";
+import { embeddingText } from "../../src/rules/index-pending-articles.ts";
 import { publishAndIndex } from "../../src/rules/publish-and-index.ts";
 import { searchRules } from "../../src/rules/search-rules.ts";
+import { splitIntoChunks } from "../../src/rules/split-into-chunks.ts";
 import type { RulebookId } from "../../src/rules/types.ts";
 import { VoyageEmbedder } from "../../src/rules/voyage/voyage-embedder.ts";
+import { cachedEmbedder } from "../rules/cached-embedder.ts";
 import { articles, cases } from "../rules/cases.ts";
 import type { Case } from "../rules/cases.ts";
 import { grade, passes, shouldStop } from "./grade.ts";
@@ -25,17 +27,15 @@ import type { Graded } from "./grade.ts";
 const spec = process.argv[2] ?? "";
 const model = await modelFromConfig(spec);
 
-// Without a payment method, Voyage allows 3 requests per minute: wait and try again instead of failing the question.
-const voyage = new VoyageEmbedder({ apiKey: process.env["VOYAGE_API_KEY"] ?? "", reportError: () => {} });
-const embedder: Embedder = {
-  async embed(texts, kind) {
-    for (let attempt = 1; ; attempt++) {
-      const result = await voyage.embed(texts, kind);
-      if (result.ok || attempt === 6) return result;
-      await new Promise((resolve) => setTimeout(resolve, 21_000));
-    }
-  },
-};
+const embedder = cachedEmbedder(new VoyageEmbedder({ apiKey: process.env["VOYAGE_API_KEY"] ?? "" }));
+
+// All at once, before they are asked for one by one: two calls instead of one per article and per question.
+const chunks = Object.entries(articles).flatMap(([title, body]) => splitIntoChunks(body).map((content) => embeddingText(title, content)));
+await embedder.embed(chunks, "document");
+await embedder.embed(
+  cases.map(({ question }) => question),
+  "query",
+);
 
 // The rules of evals/rules, published and indexed as the application does.
 const repo = new InMemoryRules();
