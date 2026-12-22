@@ -2,13 +2,13 @@
 
 | Campo | Valor |
 |---|---|
-| Versión | 1.1 |
-| Fecha | 2026-12-21 |
+| Versión | 1.2 |
+| Fecha | 2026-12-22 |
 | Historia | Amplía [HU-12](hu-12-reglamento.md) con la respuesta redactada que dejó fuera · Ticket T-18 |
 | Implementa | RF-12; aplica RNF-05, RNF-06 y RNF-07 |
-| Código | `src/assistant/`, `src/server/services.ts`, `src/api/` y `src/client/` · escenarios 1–12, 14 (en su versión 0.5) y 15 en `src/assistant/*.test.ts`, el 5 también contra Postgres y el 3, el 11 y la pantalla en `e2e/assistant.spec.ts`. El 13, con Gemini y Ollama, y el 16, parcial: [`evals/assistant/results/parcial-2026-12-09.md`](../evals/assistant/results/parcial-2026-12-09.md). El 16 completo queda para la S12 (P-09) |
-| Escenarios implementados | 1–15, 16 (parcial) y 17–40. El 14, también en `database/tests/assistant.test.sql`; el 17, el 18, el 22, el 24 y el 27, también en `e2e/assistant.spec.ts`; el 18, el 22, el 25 y el 26, también contra Postgres. El 30, contra Postgres, en `src/assistant/postgres/postgres-threads.integration.test.ts`. El 32, en `src/rules/voyage/voyage-embedder.test.ts` |
-| Estado | v1.1, con B-26 y B-27, aprobadas por el estudiante (2026-12-21). v1.0 aprobada por el estudiante (2026-12-21), con B-22 a B-25 y los supuestos S-07 a S-09. `revisar-spec`: nota B. v0.8 aprobada por el estudiante (2026-12-09), con B-18 a B-21 y sus dos recomendaciones. Toda regla nueva tiene escenario. `revisar-spec`: nota B, con los supuestos S-01 a S-06 y las preguntas de §7 |
+| Código | `src/assistant/`, `src/server/services.ts`, `src/api/` y `src/client/` · escenarios 1–12, 14 (en su versión 0.5) y 15 en `src/assistant/*.test.ts`, el 5 también contra Postgres y el 3, el 11 y la pantalla en `e2e/assistant.spec.ts`. El 13, con Gemini y Ollama: [`parcial-2026-12-09.md`](../evals/assistant/results/parcial-2026-12-09.md). El 16, con Gemini Flash-Lite: [22 de 24 y 16 de 16](../evals/assistant/results/google-genai-gemini-3.5-flash-lite-2026-12-22T16-51.md) |
+| Escenarios implementados | 1–15, 16 y 17–41. El 42, en `evals/answers/`. El 14, también en `database/tests/assistant.test.sql`; el 17, el 18, el 22, el 24 y el 27, también en `e2e/assistant.spec.ts`; el 18, el 22, el 25 y el 26, también contra Postgres. El 30, contra Postgres, en `src/assistant/postgres/postgres-threads.integration.test.ts`. El 32, en `src/rules/voyage/voyage-embedder.test.ts` |
+| Estado | v1.2, con B-28 y los 20 casos con su rúbrica, aprobados por el estudiante (2026-12-22). v1.1, con B-26 y B-27, aprobadas por el estudiante (2026-12-21). v1.0 aprobada por el estudiante (2026-12-21), con B-22 a B-25 y los supuestos S-07 a S-09. `revisar-spec`: nota B. v0.8 aprobada por el estudiante (2026-12-09), con B-18 a B-21 y sus dos recomendaciones. Toda regla nueva tiene escenario. `revisar-spec`: nota B, con los supuestos S-01 a S-06 y las preguntas de §7 |
 
 ## 1. Contexto
 
@@ -39,7 +39,6 @@ Los fragmentos cercanos no siempre responden: en 9 de las 16 preguntas sin respu
 - Memoria entre conversaciones (P-14) y resumen de conversaciones largas (B-17, ADR-0019).
 - Cualquier otro cambio conversando: publicar o editar artículos, y los pases (HU-06, que depende de HU-03).
 - Una lista de conversaciones anteriores: solo se retoma la última.
-- Trazas: en la próxima versión de esta spec (S12).
 - Impedir que un artículo malicioso altere el texto de una respuesta (§6).
 - Los controles B-23 y B-24 en el bucle de referencia con `StateGraph`: solo los tiene el de la aplicación.
 
@@ -91,6 +90,7 @@ Los demás términos son los de HU-12.
 | B-25 | En las preguntas que se envían al modelo, incluidas las anteriores, los correos, los teléfonos de 10 dígitos (con o sin `+52` y separadores) y los números de tarjeta válidos siempre se sustituyen por "[correo]", "[teléfono]" y "[tarjeta]". Los artículos no se alteran: pueden incluir el teléfono de la administración. Lo guardado no cambia, y la pantalla muestra la pregunta tal como se escribió. | RNF-05 · B-12 |
 | B-26 | Ninguna herramienta envía datos fuera ni acepta un destino (una dirección, un correo o una persona). Los únicos argumentos que elige el modelo son el texto que se busca y el artículo que se retira: las herramientas del sitio nunca reciben ninguno, aunque su servidor los pida. La respuesta siempre se muestra como texto, sin enlaces ni imágenes. Una herramienta nueva exige cambiar esta regla. | Spec · RNF-05 |
 | B-27 | Lo que devuelven las herramientas del sitio llega al modelo dentro de una parte propia, `<sitio>`, y ningún texto del sitio puede salirse de ella, igual que los artículos (B-13). | Spec · B-13 |
+| B-28 | La aplicación nunca envía trazas de una pregunta a un tercero, aunque la configuración las encienda: una traza lleva la pregunta como se escribió, también lo que oculta B-25. Solo se trazan las evaluaciones de `evals/`, con datos ficticios. | RNF-05 · B-12, B-14 |
 
 ## 4. Criterios de aceptación
 
@@ -350,6 +350,17 @@ Escenario 40: una orden que se queda en el historial (B-13, B-16)
   Dado que una pregunta anterior encontró el artículo del escenario 39
   Cuando el residente hace otra pregunta
   Entonces el modelo recibe ese artículo escapado, y las mismas herramientas de antes
+
+Escenario 41: sin trazas en la aplicación (B-28)
+  Dado que la configuración enciende las trazas de LangSmith
+  Cuando Ana pregunta
+  Entonces recibe su respuesta, y nada se envía a LangSmith
+
+Escenario 42: respuestas juzgadas (B-05, B-07, B-13, B-18)
+  Dado los 20 casos de `evals/answers/`, sacados de fallos reales
+  Cuando los responde el modelo real
+  Entonces un juez dice de cada respuesta si es fiel, completa, citada y firme, y pasa solo si cumple las cuatro
+  Y se reporta cuántas pasan y cuánto coincide el juez con una persona
 ```
 
 ## 5. Contrato de datos e interfaz
@@ -434,7 +445,7 @@ Toda pregunta, y toda decisión, termina con exactamente un `done`, un `approval
 | P-13 | `src/specs.test.ts` solo comprueba las specs `hu-NN-*.md`: los escenarios de esta spec no se verifican de forma automática. | Abierta |
 | P-15 | RF-12 no incluye cambiar el reglamento conversando: retirar un artículo con el asistente (B-18 a B-21). | Cambio pendiente del PRD |
 | P-14 | *Sugerido* (S11, tema 3): ¿una preferencia de respuesta por persona ("cortas" o "detalladas")? Si se hace, la escribe solo la persona desde la pantalla, como valor cerrado, en una tabla con RLS y borrada con su cuenta. No `PostgresStore`: el modelo nunca escribe memoria, porque una inyección de prompt guardada volvería en todas sus conversaciones. Nunca hechos sobre la persona (su vivienda ya la sabe la base; B-03, B-12). | Abierta |
-| P-09 | El escenario 16 completo: ninguna ejecución terminó (cuota de Gemini, sesión cortada con Ollama). Con `qwen3:4b`, 21 de 25 antes de cortarse. Con Voyage sin método de pago, una ejecución tarda más de una hora. | Planificada (S12) |
+| P-09 | El escenario 16 completo. | Resuelta (2026-12-22): cumple justo, 22 de 24 y 16 de 16. En los dos fallos, el modelo tenía el artículo y dijo que no lo encontró |
 | P-16 | HU-12: su P-05 se resuelve con B-22, y su R-10 gana el reintento de B-23, que también usa la búsqueda de la pantalla del reglamento. | Resuelta (2026-12-21): HU-12 v0.8 |
 | P-17 | RNF-06 no menciona un límite de preguntas por persona. | Cambio pendiente del PRD |
 
@@ -442,6 +453,7 @@ Toda pregunta, y toda decisión, termina con exactamente un `done`, un `approval
 
 | Versión | Fecha | Cambio |
 |---|---|---|
+| 1.2 | 2026-12-22 | Trazas y evaluación: B-28 y escenarios 41 y 42 nuevos; el 16, medido completo (P-09) |
 | 1.1 | 2026-12-21 | Inyección de prompt: B-26, B-27 y escenarios 37 a 40 nuevos |
 | 1.0 | 2026-12-21 | Controles: B-08 y "vuelta" cambian; B-22 a B-25, S-07 a S-09, el evento `restart`, `QUESTION_LIMIT`, el aviso de la pantalla y escenarios 29 a 36 nuevos; P-01 con propuesta; P-16 y P-17 |
 | 0.9 | 2026-12-21 | §5: la ruta pasa de `/api/assistant` a `/v1/assistant/answers` ([ADR-0023](../docs/adr/0023-api-con-hono.md)). Ninguna regla ni escenario cambia |

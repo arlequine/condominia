@@ -24,9 +24,9 @@ export const runClaude: RunCli = (args, input, cwd) => {
   return { status: run.status, stdout: run.stdout ?? "", stderr: run.stderr ?? "" };
 };
 
-export function cliArgs(system: string, model: string, effort: string): string[] {
+export function cliArgs(system: string, model: string, effort: string, answerSchema: z.ZodType = verdictSchema): string[] {
   // Claude Code's validator does not know the draft zod names in $schema and rejects it.
-  const { $schema: _draft, ...schema } = z.toJSONSchema(verdictSchema);
+  const { $schema: _draft, ...schema } = z.toJSONSchema(answerSchema);
   return [
     "-p",
     "--model",

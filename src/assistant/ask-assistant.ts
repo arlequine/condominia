@@ -11,6 +11,7 @@ import { ANSWER_TIMEOUT_MS } from "./limits.ts";
 import { messages } from "./messages.ts";
 import type { Threads } from "./ports.ts";
 import type { Toolbox } from "./toolbox.ts";
+import { turnOffTracing } from "./tracing.ts";
 import type { AssistantEvent } from "./types.ts";
 import type { WithdrawalDecision } from "./withdraw-article-tool.ts";
 
@@ -55,6 +56,7 @@ async function* run(
   threadId: string,
   deps: AskDeps,
 ): AsyncGenerator<AssistantEvent> {
+  turnOffTracing(); // B-28
   const timeout = AbortSignal.timeout(deps.timeoutMs ?? ANSWER_TIMEOUT_MS);
   const signal = deps.signal ? AbortSignal.any([timeout, deps.signal]) : timeout;
   let toolbox: Toolbox | null = null;

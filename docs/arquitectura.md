@@ -77,6 +77,8 @@ Responde preguntas sobre los reglamentos ([spec](../specs/asistente-reglamento.m
 
 **Inyección de prompt (S12).** Ninguna herramienta acepta un destino, y las del sitio no reciben argumentos del modelo; lo que devuelven llega dentro de `<sitio>`, escapado (`site-inspector.ts`). `prompt-injection.test.ts` ataca con un modelo simulado que obedece siempre al atacante, y falla si aparece una herramienta o un argumento nuevo.
 
+**Trazas (S12).** `askAssistant` las apaga siempre (`tracing.ts`), aunque la configuración las encienda. Las evaluaciones usan el bucle directamente y sí pueden enviarlas a LangSmith.
+
 **Límite de preguntas (S12).** 20 por persona en 24 horas. Lo aplica la base: `private.record_question` atiende las preguntas de cada persona de una en una, así que dos a la vez no pueden pasarse. La app no puede leer ni borrar ese registro, y `Threads.ask` lo llama antes de cambiar la conversación.
 
 **Conversaciones (S11).** Cada pregunta continúa una conversación (`threadId`). El puerto `Threads` (`ports.ts`) dice cuáles son de quien pregunta; sus adaptadores son `InMemoryThreads` y `PostgresThreads`, sobre `assistant_threads` con RLS, y cumplen `threads.contract.ts`. Solo después de esa comprobación se abre el checkpointer, `PostgresSaver` sobre el esquema `assistant_memory` (`postgres/memory.ts`), que no actúa como un usuario: lo construye `src/server/services.ts`. `conversation.ts` reconstruye lo que muestra la pantalla al abrirla. `history.ts` decide lo que recibe el modelo: las 5 últimas preguntas, nunca una petición de herramienta sin su resultado y, en las preguntas, sin correos, teléfonos ni tarjetas (`personal-data.ts`) ([ADR-0019](adr/0019-recortar-no-resumir.md)).
