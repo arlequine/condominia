@@ -1,0 +1,62 @@
+# Reporte de seguridad
+
+| Campo | Valor |
+|---|---|
+| Estado | En curso (Sesión 13) |
+| Alcance | El producto y su asistente, en local: todavía no hay despliegue (S14) |
+| Última revisión | 2026-12-22 |
+
+**Severidad:** *alta*, puede causar daño hoy y no se deshace; *media*, necesita otro fallo o un despliegue; *baja*, reduce el daño si algo más falla.
+
+## 1. Secretos
+
+### 1.1 Inventario
+
+Nombres y uso, nunca valores. En local viven en `.dev.vars`, que está fuera de git.
+
+| Credencial | Quién la usa | Qué puede hacer quien la robe | Cómo se rota |
+|---|---|---|---|
+| `ANTHROPIC_API_KEY` (local) | El asistente, si `ASSISTANT_MODEL` elige Claude | Gastar el saldo de la cuenta | Crear otra en la consola de Anthropic, cambiarla y anular la anterior |
+| `ANTHROPIC_API_KEY` (GitHub Actions) | El revisor de excepciones, `guardrails-adr.yml` | Lo mismo | Igual, y `gh secret set ANTHROPIC_API_KEY` |
+| `GOOGLE_API_KEY` | El asistente y las evaluaciones, con Gemini | Agotar la cuota, o gastar si la cuenta tiene facturación | Google AI Studio |
+| `XAI_API_KEY` | El asistente, si `ASSISTANT_MODEL` elige Grok. Hoy, nadie | Gastar el saldo de la cuenta | Consola de xAI |
+| `VOYAGE_API_KEY` | La búsqueda en el reglamento y las evaluaciones | Gastar el saldo de la cuenta | Panel de Voyage |
+| `LANGSMITH_API_KEY` | Las trazas de las evaluaciones (B-28) | Leer y borrar trazas. Solo tienen datos ficticios | Ajustes de LangSmith |
+| `BETTER_AUTH_SECRET` | La firma de las cookies de sesión | Por sí solo, no entrar: la sesión se busca en la base por un token aleatorio. Junto con una copia de la tabla de sesiones, suplantar a quien tenga una abierta | `openssl rand -base64 32`. Cierra todas las sesiones |
+| `DATABASE_URL` | El Worker, con el rol `condominia_server`, sin permiso para saltarse RLS | Llegar a la base con los permisos del servidor, incluidas las conversaciones y las sesiones | Cambiar la contraseña del rol |
+| `SUPABASE_PUBLISHABLE_KEY` | Nadie desde la migración del 2026-12-21 | Nada: es de la instancia local | Borrarla de `.dev.vars` |
+
+`DATABASE_URL` y `BETTER_AUTH_SECRET` tienen en local los valores públicos de `.dev.vars.example`. No son secretos hasta que haya un despliegue.
+
+### 1.2 Qué se comprobó
+
+| Comprobación | Resultado |
+|---|---|
+| Los valores reales, en todos los objetos de git de `condominia` y del repo del curso | Ninguno, salvo los dos públicos |
+| Los valores reales, en `dist/client`, lo que recibe el navegador | Ninguno |
+| gitleaks, en los 192 commits | Sin hallazgos |
+| Los valores reales, en el resto de la carpeta del proyecto | Dos copias: SEC-02 |
+| El workflow que usa la llave | Solo la recibe el paso que la necesita, y usa `pull_request`, que no entrega secretos a los forks |
+
+La búsqueda por valor completa a gitleaks, que solo mira git y reconoce las llaves por su forma.
+
+### 1.3 Hallazgos
+
+| ID | Severidad | Hallazgo | Remediación | Estado |
+|---|---|---|---|---|
+| SEC-01 | Alta | El repo es público y gitleaks corre al abrir el PR, cuando la rama ya se subió: una llave estaría expuesta antes del aviso. El escaneo de secretos de GitHub y su bloqueo al subir están desactivados | Activar los dos en GitHub, y gitleaks en `pre-push` | Abierto |
+| SEC-02 | Media | Hay copias de las llaves reales fuera de `.dev.vars`: `dist/condominia/.dev.vars`, que escribe cada `vp build`, y `.stryker-tmp/`, de ejecuciones interrumpidas de Stryker. Git las ignora, pero saldrían en un zip o en un artefacto de la CI | Borrar `.stryker-tmp/`, excluir `.dev.vars*` y `dist` de Stryker, y no publicar nunca `dist/` entero como artefacto (S14) | Abierto |
+| SEC-03 | Media | Un despliegue con el `BETTER_AUTH_SECRET` público de `.dev.vars.example` arrancaría sin avisar | Que el Worker rechace ese valor en producción, antes de la S14 | Abierto |
+| SEC-04 | Baja | Hay llaves guardadas que hoy no se usan: `XAI_API_KEY` y `SUPABASE_PUBLISHABLE_KEY` | Anular la de xAI y borrar las dos de `.dev.vars` | Abierto |
+| SEC-05 | Baja | `.dev.vars` tiene permisos 644. Los de la carpeta personal (750) ya impiden que lo lean otros usuarios | `chmod 600 .dev.vars` | Abierto |
+| SEC-06 | Media | Ninguna regla de Claude Code le impide leer `.dev.vars`. Una instrucción maliciosa en un archivo podría pedírselo | Reglas `deny` en `.claude/settings.json`. Se trata con los límites de alcance del agente | Abierto |
+
+**Sin comprobar:** si las cuentas de Anthropic, Google, xAI y Voyage tienen un límite de gasto. Solo se ve en la consola de cada una, y es lo que acota el daño de una llave robada.
+
+### 1.4 Si se filtra una llave
+
+1. **Anularla** en la consola del proveedor. Es lo único que detiene el daño: en un repo público, la llave se da por copiada.
+2. **Crear otra** y cambiarla en `.dev.vars` y, si es la de la CI, en GitHub.
+3. **Revisar el uso** desde la hora del commit: gasto, peticiones y accesos que no sean nuestros.
+4. **Limpiar el historial**, si vale la pena. Los clones, los forks y la caché de GitHub pueden conservarla.
+5. **Anotar cómo se filtró** y añadir la comprobación que lo habría evitado.
