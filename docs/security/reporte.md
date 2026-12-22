@@ -74,3 +74,19 @@ Activado el 2026-12-22 con la configuración predeterminada de GitHub: TypeScrip
 | CQ-01 | Alta | `js/incomplete-multi-character-sanitization` en `src/design-system.test.ts:13`: al quitar los comentarios de un texto podría quedar `<!--` | **Falso positivo.** Es un test que lee los archivos del propio repo. El resultado solo se compara con una lista y nunca llega a un navegador. Cerrada en GitHub como "usada en tests" (2026-12-22) |
 
 **Qué no dice este resultado.** CodeQL busca patrones de fallo conocidos en el recorrido de los datos. No conoce las reglas del negocio, como quién administra qué privada: eso lo cubren RLS y los tests de aislamiento ([RNF-05](../../specs/rnf-05-aislamiento.md)). Tampoco revisa SQL, así que las políticas de la base quedan fuera. No se ha comprobado con un fallo sembrado que siga los datos a través de Hono.
+
+## 3. Dependencias vulnerables (Dependabot)
+
+Alertas y PR de seguridad, activados el 2026-12-22. `pnpm audit` encuentra lo mismo: 11 avisos en 5 paquetes, todos dependencias indirectas. Dependabot cerró solo 2 de los 4 de `qs`, por ser de desarrollo.
+
+| Paquete | Severidad del aviso | ¿Llega al Worker? | ¿Se puede aprovechar aquí? | Tratamiento |
+|---|---|---|---|---|
+| `cross-spawn` 7.0.6 (3 alertas) | Crítica y altas | **Sí**, con `@langchain/mcp-adapters` | No. Son inyecciones al arrancar procesos en Windows, y un Worker no puede arrancar procesos. El asistente se conecta a `site-inspector` por HTTP | Actualizar a 7.1.2: [PR 29](https://github.com/arlequine/condominia/pull/29) de Dependabot, con la CI en verde |
+| `hono` 4.13.22 (1) | Baja | No. La aplicación usa la 5.0.3; esta la trae el SDK de MCP | No. El fallo está en el adaptador de AWS Lambda | Actualizar dentro de la 4. El PR de Dependabot falló con un error sin detalle |
+| `qs` 6.15.1 (2) | Media | No: Stryker | No. Solo se usa en local, sin datos de terceros | Riesgo aceptado: `typed-rest-client` pide esa versión exacta |
+| `minimatch` 10.2.6 (2) | Media | No: Stryker | No. Los patrones son los de `stryker.config.json` | Riesgo aceptado: Stryker pide `~10.2.4` |
+| `esbuild` 0.18.20 (1) | Media | No: `drizzle-kit` | No. El fallo está en su servidor de desarrollo, que `drizzle-kit` no arranca | Riesgo aceptado: `@esbuild-kit/core-utils` pide `~0.18.20` |
+
+**Riesgo aceptado** no es para siempre: se revisa cuando Stryker o `drizzle-kit` publiquen una versión que lo corrija. Forzar otra versión con `overrides` cambiaría algo que sus autores no han probado, a cambio de cerrar un fallo que aquí no se puede aprovechar.
+
+**Límite:** pnpm no instala versiones con menos de 24 horas (`minimumReleaseAge`). Un PR de seguridad más reciente puede fallar en la CI hasta que las cumpla.
