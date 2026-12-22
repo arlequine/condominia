@@ -10,7 +10,7 @@ import { cases } from "../cases.ts";
 import { agreement, CRITERIA, judgementSchema, judgePrompt, passes } from "../rubric.ts";
 import type { Judgement, Transcript } from "../rubric.ts";
 
-const [folder = "", model = "claude-sonnet-5-6"] = process.argv.slice(2);
+const [folder = "", model = "claude-sonnet-5-5"] = process.argv.slice(2);
 const { model: answered, transcripts } = JSON.parse(readFileSync(join(folder, "transcripts.json"), "utf8")) as { model: string; transcripts: Transcript[] };
 
 function ask(system: string, user: string): Promise<Judgement> {
@@ -18,13 +18,16 @@ function ask(system: string, user: string): Promise<Judgement> {
   const cwd = mkdtempSync(join(tmpdir(), "judge-"));
   const { CLAUDECODE: _session, CLAUDE_CODE_ENTRYPOINT: _entry, ...env } = process.env;
   return new Promise<Judgement>((resolve, reject) => {
-    const child = execFile("claude", cliArgs(system, model, "medium", judgementSchema), { cwd, env, timeout: 180_000 }, (error, stdout) => {
+    const child = execFile("claude", cliArgs(system, model, "medium", judgementSchema), { cwd, env, timeout: 180_000 }, (error, stdout, stderr) => {
       try {
         const reply = JSON.parse(stdout) as Record<string, unknown>;
         if (reply["is_error"] === true) throw new Error(String(reply["result"]));
         resolve(judgementSchema.parse(reply["structured_output"]));
       } catch (cause) {
-        reject(error ?? (cause as Error));
+        // Not the error of execFile: it repeats the whole command.
+        reject(
+          new Error(`claude -p: ${error ? `salida ${error.code}, ` : ""}${(stderr || (cause as Error).message).trim().slice(-300)} ${stdout.slice(0, 300)}`),
+        );
       }
     });
     child.stdin!.end(user);
