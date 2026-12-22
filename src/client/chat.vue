@@ -2,7 +2,7 @@
 // It shows the answer as it arrives. What it shows of each event is decided in src/assistant/chat.ts.
 import { MessageSquarePlusIcon, SendIcon } from "@lucide/vue";
 import { computed, onUnmounted, ref } from "vue";
-import { asked, decodeEvents, showEvent } from "../assistant/chat.ts";
+import { asked, decodeEvents, neverAsked, showEvent } from "../assistant/chat.ts";
 import type { Exchange } from "../assistant/chat.ts";
 import { messages } from "../assistant/messages.ts";
 import type { AssistantRequest, Decision } from "../assistant/request.ts";
@@ -42,6 +42,7 @@ async function startNew(clear: boolean) {
 
 async function ask() {
   const text = question.value;
+  const before = exchanges.value;
   // What was pending is rejected, as the model will receive it (B-18).
   exchanges.value = [
     ...exchanges.value.map((exchange): Exchange =>
@@ -50,7 +51,8 @@ async function ask() {
     asked(text),
   ];
   question.value = "";
-  await send(exchanges.value.length - 1, { question: text, threadId: threadId.value });
+  const refused = await send(exchanges.value.length - 1, { question: text, threadId: threadId.value });
+  if (refused) exchanges.value = [...before, exchanges.value.at(-1)!];
 }
 
 /** Only once each approval of the question is decided, all of them at once (B-18). */
@@ -59,9 +61,11 @@ async function decide(index: number, decisions: Decision[]) {
   await send(index, { threadId: threadId.value, decisions });
 }
 
-async function send(index: number, body: AssistantRequest) {
+/** Whether the server refused the question, and nothing changed. */
+async function send(index: number, body: AssistantRequest): Promise<boolean> {
   const show = (event: Parameters<typeof showEvent>[1]) => (exchanges.value[index] = showEvent(exchanges.value[index]!, event));
   let ended = false;
+  let refused = false;
   try {
     const response = await fetch(v1.assistant.answers.$path(), {
       method: "POST",
@@ -72,6 +76,7 @@ async function send(index: number, body: AssistantRequest) {
     if (!response.ok || response.body === null) throw new Error(`HTTP ${response.status}`);
     for await (const received of decodeEvents(response.body)) {
       ended ||= received.type === "done" || received.type === "error" || received.type === "approval";
+      refused ||= neverAsked(received);
       show(received);
       // Deleted, or not theirs: the next question goes to a new one, and what was shown stays (§5).
       if (received.type === "error" && received.code === "THREAD_NOT_FOUND") await startNew(false);
@@ -80,6 +85,7 @@ async function send(index: number, body: AssistantRequest) {
     // Nothing to add: what failed is the connection, not the question.
   }
   if (!ended) show(unavailable);
+  return refused;
 }
 </script>
 

@@ -33,6 +33,11 @@ export function showEvent(exchange: Exchange, event: AssistantEvent): Exchange {
   }
 }
 
+/** The server refused the question before it was part of the conversation: what was pending is still pending (B-18, B-22). */
+export function neverAsked(event: AssistantEvent): boolean {
+  return event.type === "error" && ["EMPTY_QUESTION", "QUESTION_TOO_LONG", "QUESTION_LIMIT"].includes(event.code);
+}
+
 /** One JSON per line: the text of an event never has a line break of its own once encoded. */
 export function encodeEvent(event: AssistantEvent): string {
   return `${JSON.stringify(event)}\n`;

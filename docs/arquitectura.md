@@ -75,6 +75,8 @@ Responde preguntas sobre los reglamentos ([spec](../specs/asistente-reglamento.m
 
 **Fallos del modelo (S12).** `resilient-model.ts` es un middleware del bucle con `createAgent`: ante un fallo temporal (`transient-failure.ts`) repite la llamada una vez y, si vuelve a fallar, responde el modelo de `ASSISTANT_FALLBACK_MODEL`. Antes avisa a la pantalla con `restart`, para que retire el texto parcial. Ningún proveedor reintenta por su cuenta: `model.ts` lo apaga. La búsqueda tiene su propio reintento, en `VoyageEmbedder`, y las herramientas nunca se repiten.
 
+**Límite de preguntas (S12).** 20 por persona en 24 horas. Lo aplica la base: `private.record_question` atiende las preguntas de cada persona de una en una, así que dos a la vez no pueden pasarse. La app no puede leer ni borrar ese registro, y `Threads.ask` lo llama antes de cambiar la conversación.
+
 **Conversaciones (S11).** Cada pregunta continúa una conversación (`threadId`). El puerto `Threads` (`ports.ts`) dice cuáles son de quien pregunta; sus adaptadores son `InMemoryThreads` y `PostgresThreads`, sobre `assistant_threads` con RLS, y cumplen `threads.contract.ts`. Solo después de esa comprobación se abre el checkpointer, `PostgresSaver` sobre el esquema `assistant_memory` (`postgres/memory.ts`), que no actúa como un usuario: lo construye `src/server/services.ts`. `conversation.ts` reconstruye lo que muestra la pantalla al abrirla. `history.ts` decide lo que recibe el modelo: las 5 últimas preguntas, nunca una petición de herramienta sin su resultado y, en las preguntas, sin correos, teléfonos ni tarjetas (`personal-data.ts`) ([ADR-0019](adr/0019-recortar-no-resumir.md)).
 
 **Aprobación (S11).** La administración tiene `withdraw_article` (`withdraw-article-tool.ts`), que pausa el grafo con `interrupt()` antes de retirar. `postgres/postgres-withdraw.ts` lee el artículo bajo RLS y lo retira con `withdrawArticle` de HU-12. La pregunta termina con un evento `approval`; la ruta acepta después las decisiones (`request.ts`) y `decideApprovals` reanuda. Solo el bucle de `createAgent` pausa (ADR-0018).
@@ -105,6 +107,8 @@ El esquema se cambia solo con migraciones, y estas solo añaden. Las tablas se d
 | `0001_tables.sql` | Generada: el catálogo, las cuentas, la auditoría, los reglamentos, las conversaciones y el esquema `auth` |
 | `0002_security.sql` | RNF-05: permisos, funciones de `private` y políticas ([ADR-0012](adr/0012-rls-con-rol-propio.md)); auditoría de solo inserción |
 | `0003_assistant_memory.sql` | El esquema `assistant_memory` de `PostgresSaver`; borrar una conversación borra lo que guardó |
+| `0004_assistant_questions.sql` | Generada: quién preguntó al asistente y cuándo |
+| `0005_question_limit.sql` | `private.record_question`, que cuenta y registra cada pregunta en un solo paso |
 
 - **Datos de prueba:** usuarios y contraseñas en [`datos-de-prueba.md`](datos-de-prueba.md).
 - **Cerrada por defecto:** todas las tablas tienen RLS y nadie tiene privilegios hasta que una migración los concede a `condominia_app`.

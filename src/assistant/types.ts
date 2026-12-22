@@ -36,6 +36,7 @@ export type AssistantErrorCode =
   | "EMPTY_QUESTION"
   | "QUESTION_TOO_LONG"
   | "THREAD_NOT_FOUND"
+  | "QUESTION_LIMIT"
   | "NOTHING_TO_DECIDE"
   | AssistantError["type"]
   | "ASSISTANT_UNAVAILABLE";

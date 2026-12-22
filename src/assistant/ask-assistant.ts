@@ -59,8 +59,10 @@ async function* run(
   const signal = deps.signal ? AbortSignal.any([timeout, deps.signal]) : timeout;
   let toolbox: Toolbox | null = null;
   try {
-    // Before anything of the conversation is loaded, and before the model (B-15).
-    if (!(await deps.threads.touch(threadId))) return yield { type: "error", code: "THREAD_NOT_FOUND", message: messages.threadNotFound() };
+    // Before anything of the conversation is loaded, and before the model (B-15, B-22).
+    const outcome = "question" in input ? await deps.threads.ask(threadId) : (await deps.threads.touch(threadId)) ? "recorded" : "THREAD_NOT_FOUND";
+    if (outcome === "THREAD_NOT_FOUND") return yield { type: "error", code: outcome, message: messages.threadNotFound() };
+    if (outcome === "QUESTION_LIMIT") return yield { type: "error", code: outcome, message: messages.questionLimit() };
     let start: LoopInput;
     if ("question" in input) start = { question: input.question };
     else {

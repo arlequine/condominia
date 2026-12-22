@@ -1,7 +1,7 @@
 // What the screen shows of each question, event by event (specs/asistente-reglamento.md, B-08 to B-10).
 import assert from "node:assert/strict";
 import { describe, test } from "vitest";
-import { asked, decodeEvents, encodeEvent, showEvent } from "./chat.ts";
+import { asked, decodeEvents, encodeEvent, neverAsked, showEvent } from "./chat.ts";
 import type { Exchange } from "./chat.ts";
 import type { AssistantEvent, RuleSource } from "./types.ts";
 
@@ -60,6 +60,13 @@ describe("Asistente · pantalla", () => {
       status: "error",
       error: message,
     });
+  });
+
+  test("a question the server refused leaves what was pending as it was (B-18, B-22)", () => {
+    const refused = (code: "EMPTY_QUESTION" | "QUESTION_TOO_LONG" | "QUESTION_LIMIT" | "NO_ANSWER" | "ASSISTANT_UNAVAILABLE") =>
+      neverAsked({ type: "error", code, message: "" });
+    assert.deepEqual([refused("EMPTY_QUESTION"), refused("QUESTION_TOO_LONG"), refused("QUESTION_LIMIT")], [true, true, true]);
+    assert.deepEqual([refused("NO_ANSWER"), refused("ASSISTANT_UNAVAILABLE"), neverAsked({ type: "done", sources: [] })], [false, false, false]);
   });
 
   test("events travel one per line, and arrive whole however the bytes are cut", async () => {

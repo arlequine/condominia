@@ -1,10 +1,13 @@
 // The conversations of one person, in memory, for the tests (src/assistant/ports.ts).
 import { randomUUID } from "node:crypto";
-import type { Threads } from "../ports.ts";
+import { MAX_QUESTIONS_PER_DAY } from "../limits.ts";
+import type { AskOutcome, Threads } from "../ports.ts";
 
 interface Store {
   threads: Map<string, { owner: string; lastAsked: number }>;
   questions: number; // a clock: what order the questions came in
+  asked: { by: string; minute: number }[];
+  minute: number;
 }
 
 export class InMemoryThreads implements Threads {
@@ -13,13 +16,26 @@ export class InMemoryThreads implements Threads {
 
   /** All the conversations, by id, with their owner; and who has the session. */
   constructor(owners: Record<string, string>, me: string, store?: Store) {
-    this.store = store ?? { threads: new Map(Object.entries(owners).map(([id, owner]) => [id, { owner, lastAsked: 0 }])), questions: 0 };
+    this.store = store ?? { threads: new Map(Object.entries(owners).map(([id, owner]) => [id, { owner, lastAsked: 0 }])), questions: 0, asked: [], minute: 0 };
     this.me = me;
   }
 
   /** The same conversations, for another person. */
   as(other: string): InMemoryThreads {
     return new InMemoryThreads({}, other, this.store);
+  }
+
+  async ask(threadId: string): Promise<AskOutcome> {
+    if (this.store.threads.get(threadId)?.owner !== this.me) return "THREAD_NOT_FOUND";
+    const { asked, minute } = this.store;
+    if (asked.filter((question) => question.by === this.me && question.minute > minute - 24 * 60).length >= MAX_QUESTIONS_PER_DAY) return "QUESTION_LIMIT";
+    asked.push({ by: this.me, minute });
+    await this.touch(threadId);
+    return "recorded";
+  }
+
+  minutesPass(minutes: number): void {
+    this.store.minute += minutes;
   }
 
   async touch(threadId: string): Promise<boolean> {

@@ -1,4 +1,4 @@
-// The assistant as the screen sees it: events, as they happen (specs/asistente-reglamento.md, B-01, B-08, B-09, B-12, B-14, B-15).
+// The assistant as the screen sees it: events, as they happen (specs/asistente-reglamento.md, B-01, B-08, B-09, B-12, B-14, B-15, B-22).
 import assert from "node:assert/strict";
 import { MemorySaver } from "@langchain/langgraph";
 import { afterEach, beforeEach, describe, test, vi } from "vitest";
@@ -147,6 +147,22 @@ describe("Asistente · eventos", () => {
       assert.deepEqual(state, { opened: 0, closed: 0, modelsCreated: 0 }, threadId);
       assert.equal(model.calls.length, 0, threadId);
     }
+  });
+
+  test("Escenario 29: límite de preguntas", async () => {
+    const LIMIT = { type: "error", code: "QUESTION_LIMIT", message: "Llegaste al límite de 20 preguntas en 24 horas. Inténtalo de nuevo más tarde" };
+    // The first one ends in an error, and counts.
+    const { model, state, threads, ask } = world([new Error("overloaded"), ...Array.from({ length: 20 }, () => says("Sí"))]);
+    for (let i = 1; i <= 19; i++) await ask(QUESTION, i % 2 === 0 ? ANA : OTHER_OF_ANA);
+    assert.equal((await ask()).at(-1)?.type, "done");
+    const before = { asked: threads.lastAsked(ANA), opened: state.opened };
+    // One that is not valid never counted, and says why before the limit does.
+    assert.deepEqual(await ask(" "), [{ type: "error", code: "EMPTY_QUESTION", message: "Escribe tu pregunta" }]);
+    assert.deepEqual(await ask(), [LIMIT]);
+    assert.equal(model.calls.length, 20);
+    assert.deepEqual({ asked: threads.lastAsked(ANA), opened: state.opened }, before);
+    threads.minutesPass(24 * 60);
+    assert.equal((await ask()).at(-1)?.type, "done");
   });
 
   test("a question is checked before its conversation, and recorded in it (B-01, B-15)", async () => {

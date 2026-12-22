@@ -231,6 +231,17 @@ describe("Asistente · aprobación humana", () => {
     assert.deepEqual(results, ["Se retiró el artículo Drones.", REJECTED]);
   });
 
+  test("Escenario 30: decidir una aprobación no cuenta para el límite", async () => {
+    const { conversations, withdrawn, question, decide } = world([withdraws("drones"), says("Listo")]);
+    for (let i = 1; i < 20; i++) await conversations.threads.ask(THREAD);
+    const [approval] = approvalIn(await question("Retira el artículo de drones"));
+    const [refused] = await question("¿Y el de ruido?");
+    assert.equal(refused?.type === "error" && refused.code, "QUESTION_LIMIT");
+    // The question that was refused did not reject what was pending either.
+    assert.equal((await decide([{ id: approval!.id, approve: true }])).at(-1)?.type, "done");
+    assert.deepEqual(withdrawn, [{ articleId: "drones", version: 1 }]);
+  });
+
   test("Escenario 33: un retiro nunca se repite", async () => {
     const logged = vi.spyOn(console, "error").mockImplementation(() => {});
     const { database, model, question, decide } = world([withdraws("drones"), says("No debería")]);
