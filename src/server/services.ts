@@ -39,8 +39,10 @@ export function servicesOfRequest(): Services {
     assistantFor(actor, signal) {
       const transact = transactAs(actor.id);
       const repo = new PostgresRules(transact);
+      const fallback = process.env["ASSISTANT_FALLBACK_MODEL"];
       return {
         model: () => modelFromConfig(process.env["ASSISTANT_MODEL"]),
+        ...(fallback && { fallback: () => modelFromConfig(fallback, "ASSISTANT_FALLBACK_MODEL") }),
         openToolbox: () =>
           openToolbox(actor.role, {
             search: (cmd) => searchRules(cmd, { repo, embedder: new VoyageEmbedder({ apiKey: env("VOYAGE_API_KEY") }) }),

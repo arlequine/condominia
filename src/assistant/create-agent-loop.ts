@@ -9,6 +9,7 @@ import type { Result } from "../catalog/types.ts";
 import { sentToTheModel } from "./history.ts";
 import { instructionsFor } from "./instructions.ts";
 import { MAX_TURNS } from "./limits.ts";
+import { resilientModel, RESTART } from "./resilient-model.ts";
 import { outcomeOf, sourcesOf, thisQuestion } from "./outcome.ts";
 import { SearchUnavailable, ToolRejection, WithdrawalConflict } from "./tool-errors.ts";
 import type { Answer, Approval, AssistantDeps, AssistantError, AssistantLoop } from "./types.ts";
@@ -54,7 +55,7 @@ const TOOLS_NODE = "tools";
 const MODEL_NODE = "model_request";
 
 /** What the screen can show before the answer is complete (B-09). */
-export type LoopEvent = { type: "text"; text: string } | { type: "tool" };
+export type LoopEvent = { type: "text"; text: string } | { type: "tool" } | { type: "restart" };
 
 /** A new question, or the decisions that resume a paused one, by the id of each pause. */
 export type LoopInput = { question: string } | { resume: Record<string, WithdrawalDecision> };
@@ -65,14 +66,14 @@ export type LoopEnd = Result<Answer, AssistantError> | { paused: Approval[] };
 /** The loop, telling what happens as it happens. */
 export async function* streamAgentLoop(
   input: LoopInput & { threadId: string },
-  { model, tools, site, checkpointer }: AssistantDeps,
+  { model, tools, site, checkpointer, ...resilience }: AssistantDeps,
   signal?: AbortSignal,
 ): AsyncGenerator<LoopEvent, LoopEnd> {
   const agent = createAgent({
     model,
     tools,
     systemPrompt: instructionsFor(site),
-    middleware: [limitTurns, onlyRejectionsForTheModel, onlyWhatTheModelReceives],
+    middleware: [limitTurns, onlyRejectionsForTheModel, onlyWhatTheModelReceives, resilientModel(resilience)],
     checkpointer,
   });
   let messages: BaseMessage[] = [];
@@ -81,13 +82,15 @@ export async function* streamAgentLoop(
   try {
     const stream = await agent.stream(start, {
       configurable: { thread_id: input.threadId },
-      streamMode: ["messages", "updates", "values"],
+      streamMode: ["messages", "updates", "values", "custom"],
       ...(signal && { signal }),
     });
     for await (const [mode, data] of stream) {
       if (mode === "messages") {
         const [part] = data;
         if (AIMessageChunk.isInstance(part) && part.text !== "") yield { type: "text", text: part.text };
+      } else if (mode === "custom") {
+        if (data === RESTART) yield RESTART;
       } else if (mode === "updates") {
         if ("__interrupt__" in data) paused.push(...(data["__interrupt__"] as unknown as Interrupt<ArticleToWithdraw>[]).map(toApproval));
         // A turn that asks for tools is over: what it said is not part of the answer.

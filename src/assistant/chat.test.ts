@@ -32,6 +32,11 @@ describe("Asistente · pantalla", () => {
     assert.equal(play({ type: "text", text: "Voy" }, { type: "tool" }, { type: "text", text: "Sí" }).answer, "Sí");
   });
 
+  test("a turn that starts again withdraws what it had said (B-24)", () => {
+    assert.deepEqual(play({ type: "text", text: "La alberca" }, { type: "restart" }), asked("¿Música?"));
+    assert.equal(play({ type: "text", text: "La alberca" }, { type: "restart" }, { type: "text", text: "Abre a las 7:00" }).answer, "Abre a las 7:00");
+  });
+
   test("an approval waits for the decisions, without what was said before asking (B-09, B-18)", () => {
     const drones = { id: "i1", articleId: "drones", title: "Drones", rulebook: "Interno", subdivision: "Los Robles" };
     const waiting = play({ type: "text", text: "Lo retiro" }, { type: "approval", approvals: [drones] });

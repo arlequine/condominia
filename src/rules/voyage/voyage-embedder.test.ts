@@ -60,6 +60,54 @@ describe("VoyageEmbedder", () => {
     assert.deepEqual(reported, ["Voyage: TypeError"]);
   });
 
+  test("Asistente, escenario 32: reintentar la búsqueda", async () => {
+    const good = () => answer({ data: [{ index: 0, embedding: vector(1) }] });
+    const offline = (): Response => {
+      throw new TypeError("fetch failed");
+    };
+    for (const first of [() => answer({}, 503), () => answer({}, 429), offline]) {
+      const replies = [first, good];
+      const { embedder, requests, reported } = setUp(() => replies.shift()!());
+      assert.deepEqual(await embedder.embed(["a"], "query"), ok([vector(1)]));
+      assert.equal(requests.length, 2);
+      assert.deepEqual(reported, []);
+    }
+    for (const always of [() => answer({}, 503), offline]) {
+      const { embedder, requests, reported } = setUp(always);
+      assert.deepEqual(await embedder.embed(["a"], "query"), unavailable);
+      assert.equal(requests.length, 2);
+      assert.equal(reported.length, 1);
+    }
+    // Both attempts share the time of one: the second is cancelled when the first would have been.
+    const signals: AbortSignal[] = [];
+    const slow = setUp(
+      (signal) => {
+        signals.push(signal);
+        if (signals.length === 1) return answer({}, 503);
+        return new Promise((_, reject) => signal.addEventListener("abort", () => reject(signal.reason)));
+      },
+      { query: 20, document: 60_000 },
+    );
+    assert.deepEqual(await slow.embedder.embed(["a"], "query"), unavailable);
+    assert.equal(signals[0], signals[1]);
+    // Out of time, there is no other attempt.
+    const hangs = setUp((signal) => new Promise((_, reject) => signal.addEventListener("abort", () => reject(signal.reason))), { query: 20, document: 60_000 });
+    assert.deepEqual(await hangs.embedder.embed(["a"], "query"), unavailable);
+    assert.equal(hangs.requests.length, 1);
+  });
+
+  test("only a search repeats a call, and not one the provider rejects (B-23)", async () => {
+    for (const [kind, status] of [
+      ["document", 503],
+      ["query", 401],
+      ["query", 400],
+    ] as const) {
+      const { embedder, requests } = setUp(() => answer({}, status));
+      assert.deepEqual(await embedder.embed(["a"], kind), unavailable);
+      assert.equal(requests.length, 1, `${kind} ${status}`);
+    }
+  });
+
   test.each([
     ["it is not JSON", () => new Response("<html>")],
     ["it has another shape", () => answer({ embeddings: [] })],

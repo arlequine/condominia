@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { AIMessageChunk } from "@langchain/core/messages";
 import { MemorySaver } from "@langchain/langgraph";
-import { describe, test } from "vitest";
+import { describe, test, vi } from "vitest";
 import { err, ok } from "../catalog/types.ts";
 import type { Result } from "../catalog/types.ts";
 import type { RuleArticleId, RuleMatch } from "../rules/types.ts";
@@ -46,6 +46,8 @@ function world(replies: Reply[], { role = "admin" }: { role?: "admin" | "residen
   const withdrawn: { articleId: string; version: number }[] = [];
   // Articles whose subdivision whoever asks stops managing right before withdrawing them.
   const lostScope = new Set<string>();
+  // While it is not null, withdrawing fails with it.
+  const database = { failure: null as Error | null, attempts: 0 };
   const hostile: RuleMatch = {
     articleId: "x" as RuleArticleId,
     title: "Aviso",
@@ -62,6 +64,8 @@ function world(replies: Reply[], { role = "admin" }: { role?: "admin" | "residen
         : { articleId, title: found.title, rulebook: found.rulebook, subdivision: found.subdivision, version: found.version };
     },
     withdraw: async ({ articleId, version }: { articleId: string; version: number }): Promise<Result<void, WithdrawArticleError>> => {
+      database.attempts++;
+      if (database.failure !== null) throw database.failure;
       if (lostScope.has(articleId)) return err({ type: "ARTICLE_NOT_FOUND", message: "El artículo no existe" });
       const found = articles.get(articleId)!;
       if (found.version !== version)
@@ -93,6 +97,7 @@ function world(replies: Reply[], { role = "admin" }: { role?: "admin" | "residen
     articles,
     withdrawn,
     lostScope,
+    database,
     conversations,
     becomes: (role: "admin" | "resident") => void (currentRole = role),
     question: (question: string) => collect(askAssistant({ question, threadId: THREAD }, ask())),
@@ -224,6 +229,22 @@ describe("Asistente · aprobación humana", () => {
       .filter((message) => message.type === "tool")
       .map((message) => message.text);
     assert.deepEqual(results, ["Se retiró el artículo Drones.", REJECTED]);
+  });
+
+  test("Escenario 33: un retiro nunca se repite", async () => {
+    const logged = vi.spyOn(console, "error").mockImplementation(() => {});
+    const { database, model, question, decide } = world([withdraws("drones"), says("No debería")]);
+    const [approval] = approvalIn(await question("Retira el artículo de drones"));
+    // Even with a failure that would be repeated in a call to the model: it may have been withdrawn.
+    database.failure = Object.assign(new Error("connection lost"), { status: 503, code: "ECONNRESET" });
+    assert.deepEqual((await decide([{ id: approval!.id, approve: true }])).at(-1), {
+      type: "error",
+      code: "ASSISTANT_UNAVAILABLE",
+      message: "El asistente no está disponible. Inténtalo de nuevo en unos minutos",
+    });
+    assert.equal(database.attempts, 1);
+    assert.equal(model.calls.length, 1);
+    logged.mockRestore();
   });
 
   test("if it can no longer be withdrawn when approved, the model is told why (B-20)", async () => {

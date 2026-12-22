@@ -16,6 +16,8 @@ import type { WithdrawalDecision } from "./withdraw-article-tool.ts";
 
 export interface AskDeps {
   model: () => Promise<BaseChatModel>;
+  /** Only loaded if the model fails twice (B-24). */
+  fallback?: () => Promise<BaseChatModel>;
   /** Already for whoever asks: the search acts for them and the tools are those of their role. */
   openToolbox: () => Promise<Toolbox>;
   /** Those of whoever asks (B-15). */
@@ -23,6 +25,7 @@ export interface AskDeps {
   /** Where conversations are kept: only opened once their owner was checked (B-14, B-15). */
   checkpointer: BaseCheckpointSaver;
   timeoutMs?: number;
+  startTimeoutMs?: number;
   signal?: AbortSignal; // whoever asks left
 }
 
@@ -68,7 +71,12 @@ async function* run(
     const model = await deps.model();
     // Those of the role it has now, also when it resumes (B-16, B-20).
     toolbox = await deps.openToolbox();
-    const loop = streamAgentLoop({ ...start, threadId }, { model, tools: toolbox.tools, site: toolbox.site, checkpointer: deps.checkpointer }, signal);
+    const { fallback, startTimeoutMs, checkpointer } = deps;
+    const loop = streamAgentLoop(
+      { ...start, threadId },
+      { model, tools: toolbox.tools, site: toolbox.site, checkpointer, ...(fallback && { fallback }), ...(startTimeoutMs !== undefined && { startTimeoutMs }) },
+      signal,
+    );
     for (;;) {
       const step = await loop.next();
       if (!step.done) {

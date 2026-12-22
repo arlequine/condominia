@@ -21,6 +21,8 @@ export function showEvent(exchange: Exchange, event: AssistantEvent): Exchange {
       return { ...exchange, status: "writing", answer: exchange.answer + event.text };
     case "tool":
       return { ...exchange, status: "consulting", answer: "" };
+    case "restart":
+      return { ...exchange, status: "waiting", answer: "" };
     case "done":
       return { ...exchange, status: "done", sources: event.sources, approvals: [] };
     // What it said before asking is not the answer (B-09): it waits for the decisions.

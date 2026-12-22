@@ -8,8 +8,9 @@ import { defineConfig } from "vitest/config";
 export default defineConfig({
   plugins: [cloudflareTest({ wrangler: { configPath: "./wrangler.jsonc" } })],
   test: {
-    // The providers of the model also run in Node, but it is here where they used to be missing.
-    include: ["src/**/*.integration.test.ts", "src/assistant/model.test.ts"],
+    // These also run in Node. The providers of the model used to be missing here, and repeating a turn needs LangGraph to
+    // tell the screen, and calls to be cancelled, as they are here.
+    include: ["src/**/*.integration.test.ts", "src/assistant/model.test.ts", "src/assistant/resilient-model.test.ts"],
     allowOnly: false,
     // One database for all the files.
     fileParallelism: false,

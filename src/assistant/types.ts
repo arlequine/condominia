@@ -22,6 +22,8 @@ export type SiteAccess = "none" | "available" | "unavailable";
 
 export interface AssistantDeps {
   model: BaseChatModel;
+  fallback?: () => Promise<BaseChatModel>; // answers a turn when the model could not (B-24)
+  startTimeoutMs?: number;
   tools: StructuredToolInterface[]; // those of the role of whoever asks (B-02)
   site: SiteAccess;
   checkpointer: BaseCheckpointSaver; // where each conversation is kept (B-14)
@@ -50,6 +52,7 @@ export interface Approval {
 export type AssistantEvent =
   | { type: "text"; text: string } // a new part of the answer
   | { type: "tool" } // "Consultando…", and what was shown of this turn is withdrawn
+  | { type: "restart" } // the turn starts again, and what was shown of it is withdrawn (B-24)
   | { type: "done"; sources: RuleSource[] }
   | { type: "approval"; approvals: Approval[] } // the question pauses until each one is decided
   | { type: "error"; code: AssistantErrorCode; message: string }; // it replaces whatever was shown
