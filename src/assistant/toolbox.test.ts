@@ -100,7 +100,8 @@ describe("Asistente · herramientas de cada rol", () => {
   test("the model receives what the site tools find, which are not articles (B-10)", async () => {
     const { result, received } = await ask("admin", siteWith({ "index.html": "<!doctype html>" }), "list_public_assets");
     assert.deepEqual(result, answered);
-    assert.deepEqual(JSON.parse(received), { assets: [{ path: "index.html", kind: "html", bytes: 15 }], skipped: [] });
+    const site = /^<sitio>\n(.*)\n<\/sitio>$/.exec(received);
+    assert.deepEqual(JSON.parse(site![1]!), { assets: [{ path: "index.html", kind: "html", bytes: 15 }], skipped: [] });
   });
 
   const connection = (...tools: SiteConnection["tools"]) => {

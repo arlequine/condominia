@@ -1,8 +1,10 @@
-// The tools of the MCP server of tools/site-inspector (specs/asistente-reglamento.md, B-02 and B-07).
+// The tools of the MCP server of tools/site-inspector (specs/asistente-reglamento.md, B-02, B-07, B-26 and B-27).
 import { ToolMessage } from "@langchain/core/messages";
 import { tool } from "@langchain/core/tools";
 import type { StructuredToolInterface } from "@langchain/core/tools";
 import { MCPAdapter } from "@langchain/mcp-adapters";
+import { z } from "zod";
+import { escapeMarkup } from "../rules/build-rules-prompt.ts";
 import { ToolRejection } from "./tool-errors.ts";
 
 export interface SiteConnection {
@@ -24,18 +26,22 @@ export async function connectSiteInspector(url: string): Promise<SiteConnection>
 const ALLOWED = new Set(["inspect_html_pages", "list_public_assets", "read_sitemap"]);
 
 export function siteToolsForModel(tools: StructuredToolInterface[]): StructuredToolInterface[] {
-  return tools.filter(({ name }) => ALLOWED.has(name)).map(withoutDetails);
+  return tools.filter(({ name }) => ALLOWED.has(name)).map(onlyForReading);
 }
 
-/** The error of the server may tell paths: the model only learns that the tool failed. */
-function withoutDetails(site: StructuredToolInterface): StructuredToolInterface {
-  const { name, description, schema } = site;
+/**
+ * The model chooses nothing of the call, whatever the server asks for: an argument could carry what it knows out (B-26).
+ * What it returns is data of the site, and cannot leave its part (B-27). Its error may tell paths: the model only learns
+ * that the tool failed (B-07).
+ */
+function onlyForReading(site: StructuredToolInterface): StructuredToolInterface {
+  const { name, description } = site;
   return tool(
-    async (args: Record<string, unknown>, config) => {
-      const result = await site.invoke({ name, args, id: "site", type: "tool_call" }, { signal: config.signal }).catch(() => null);
+    async (_, config) => {
+      const result = await site.invoke({ name, args: {}, id: "site", type: "tool_call" }, { signal: config.signal }).catch(() => null);
       if (!ToolMessage.isInstance(result) || result.status === "error") throw new ToolRejection(`La herramienta ${name} falló`);
-      return result.text;
+      return `<sitio>\n${escapeMarkup(result.text)}\n</sitio>`;
     },
-    { name, description, schema },
+    { name, description, schema: z.object({}) },
   ) as StructuredToolInterface;
 }

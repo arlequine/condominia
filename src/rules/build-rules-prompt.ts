@@ -25,6 +25,11 @@ export function formatMatches(matches: RuleMatch[]): string {
 const ENTITIES: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" };
 
 /** Without these characters, no text can close its part and pass for another (R-12). */
+export function escapeMarkup(text: string): string {
+  return text.replace(/[&<>]/g, (character) => ENTITIES[character]!);
+}
+
+/** Also inside an attribute, which a quote would close. */
 function escape(text: string): string {
-  return text.replace(/[&<>"]/g, (character) => ENTITIES[character]!);
+  return escapeMarkup(text).replaceAll('"', ENTITIES['"']!);
 }
