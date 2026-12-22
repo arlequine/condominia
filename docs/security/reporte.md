@@ -71,6 +71,6 @@ Activado el 2026-12-22 con la configuración predeterminada de GitHub: TypeScrip
 
 | ID | Severidad de CodeQL | Alerta | Clasificación |
 |---|---|---|---|
-| CQ-01 | Alta | `js/incomplete-multi-character-sanitization` en `src/design-system.test.ts:13`: al quitar los comentarios de un texto podría quedar `<!--` | **Falso positivo.** Es un test que lee los archivos del propio repo. El resultado solo se compara con una lista y nunca llega a un navegador |
+| CQ-01 | Alta | `js/incomplete-multi-character-sanitization` en `src/design-system.test.ts:13`: al quitar los comentarios de un texto podría quedar `<!--` | **Falso positivo.** Es un test que lee los archivos del propio repo. El resultado solo se compara con una lista y nunca llega a un navegador. Cerrada en GitHub como "usada en tests" (2026-12-22) |
 
 **Qué no dice este resultado.** CodeQL busca patrones de fallo conocidos en el recorrido de los datos. No conoce las reglas del negocio, como quién administra qué privada: eso lo cubren RLS y los tests de aislamiento ([RNF-05](../../specs/rnf-05-aislamiento.md)). Tampoco revisa SQL, así que las políticas de la base quedan fuera. No se ha comprobado con un fallo sembrado que siga los datos a través de Hono.
