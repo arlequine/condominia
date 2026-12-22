@@ -38,9 +38,8 @@ Mientras su PR no está fusionado, un ADR se corrige en el mismo PR. Ya fusionad
 | [0026](0026-sesion-con-better-auth.md) | better-auth identifica a las personas, y el servidor se conecta sin acceso a sus datos | Aceptado |
 | [0027](0027-asistente-en-workers.md) | El asistente se adapta a un Worker: proveedores por su nombre, contexto explícito y MCP por HTTP | Aceptado |
 | [0028](0028-pruebas-en-workerd.md) | Las pruebas de integración corren dentro de workerd | Aceptado |
+| [0029](0029-seguridad-en-ci.md) | La CI busca secretos y workflows inseguros, y Dependabot propone las versiones nuevas | Aceptado |
 | [0030](0030-scss-modules-y-reka-ui.md) | El design system son componentes propios de Vue, con SCSS Modules y Reka UI | Aceptado |
 | [0031](0031-web-con-vue.md) | La web es una aplicación de Vue que corre en el navegador y solo habla con la API | Aceptado, enmendado por 0022 |
-
-El número 0029 está reservado para la migración ([`stack-objetivo.md`](../stack-objetivo.md)).
 
 Para uno nuevo, copia [`plantilla.md`](plantilla.md) con el siguiente número.

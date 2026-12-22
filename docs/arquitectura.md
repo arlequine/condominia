@@ -252,6 +252,7 @@ flowchart TB
 | `.github/workflows/guardrails-adr.yml` | G3 en cada PR a `main`, también al editar la descripción. La descripción entra solo por `env:` | [0007](adr/0007-guardarrailes-en-ci.md) |
 | Paso «migraciones aditivas» en `guardrails-adr.yml` | Un PR no edita una migración fusionada ni trae una que pierda datos, salvo «Migración no aditiva: motivo» | [0024](adr/0024-postgresql-18.md) |
 | Job «Revisor de excepciones (no bloquea)» en `guardrails-adr.yml` | Comenta en el PR si un «Sin ADR» se sostiene. No está en el ruleset | [0008](adr/0008-revisor-de-excepciones.md) |
+| `.github/workflows/security.yml` | Secretos en el historial y workflows inseguros en cada PR a `main`, con `tools/security/scan.sh` | [0029](adr/0029-seguridad-en-ci.md) |
 | Ruleset «main · guardarraíles» (GitHub) | G2 y G3 obligatorios y atados a GitHub Actions; PR obligatorio; sin borrado ni force-push; sin excepciones | [0007](adr/0007-guardarrailes-en-ci.md) |
 | `.claude/settings.json` · `.mcp.json` | `site-inspector` se aprueba por persona; solo sus tres tools de lectura están en `allow` | [0005](adr/0005-mcp-site-inspector.md) |
 | `.claude/hooks/validar-reporte.sh` | Un reporte de `docs/calidad/tech-lead/` no se entrega ni se deja inválido: `PostToolUse` lo corrige, `Stop` no deja terminar. Primera auditoría: [`calidad/tech-lead/arlequin-dev.json`](calidad/tech-lead/arlequin-dev.json) | [0006](adr/0006-skill-con-validador.md) |

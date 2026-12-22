@@ -1,0 +1,27 @@
+# Versiones nuevas, como PR que pasan la misma CI que los demás (ADR-0029). Los fusiona una persona.
+version: 2
+updates:
+  # También pnpm.
+  - package-ecosystem: npm
+    directory: /
+    schedule: { interval: weekly }
+    # Más que las 24 h que exige pnpm-workspace.yaml: con menos, el PR nacería roto.
+    cooldown: { default-days: 7 }
+    commit-message: { prefix: "chore:" }
+    # Un solo PR con lo pequeño. Los cambios de versión mayor, cada uno en el suyo.
+    groups:
+      menores: { update-types: [minor, patch] }
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
+    commit-message: { prefix: "chore:" }
+    groups:
+      actions: { patterns: ["*"] }
+
+  - package-ecosystem: docker
+    directory: /database
+    schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
+    commit-message: { prefix: "chore:" }
