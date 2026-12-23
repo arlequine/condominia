@@ -180,6 +180,20 @@ Los tres primeros se comprobaron con ataques en local el 2026-12-22.
 | AST-02 | Media | Un fallo no temporal del modelo se registraba con su mensaje completo. Si el proveedor repite la petición en él, la pregunta quedaba en el registro, contra B-14. Se comprobó con un error simulado | Se registran el tipo y el código (`BadRequestError 400`). Lo que falla antes de enviar la pregunta conserva su mensaje, que dice qué configurar. Se revisaron los demás registros: ninguno lleva la pregunta | Corregido (2026-12-22) |
 | AST-03 | Baja | Crear conversaciones no tiene límite: 60 seguidas, las 60 aceptadas. Quien tenga cuenta puede llenar la base | Reutilizar la conversación vacía que ya exista | Abierto |
 | AST-04 | Baja | No se ocultan algunas formas de escribir un dato: `55/1234/5678`, `55 - 1234 - 5678`, `4111.1111.1111.1111` o "ana (arroba) correo.mx". Con un carácter invisible en medio ya se oculta, desde AST-01 | Ampliar los formatos. Nunca será completo: la pantalla pide no escribir datos personales | Abierto |
-| AST-05 | Media | No existe el aviso de privacidad, que debe nombrar a los proveedores del modelo (P-02 de la spec) | Redactarlo. Lo revisa un abogado | Abierto |
+| AST-05 | Media | No existía el aviso de privacidad, que debe nombrar a los proveedores del modelo (P-02 de la spec) | [Borrador](../legal/aviso-de-privacidad.md) escrito el 2026-12-22. Falta la revisión de un abogado, completar sus huecos y mostrarlo en la aplicación (§6) | Abierto, con borrador |
 | ACC-01 | Baja | El límite de inicio de sesión es por dirección (30 cada 5 minutos), no por cuenta: desde muchas direcciones se puede seguir probando la contraseña de una persona | Un límite también por cuenta (P-01 de acceso) | Abierto |
 | ACC-02 | — | Límite de intentos al activar una cuenta (P-04 de HU-02) | Activar la cuenta no está implementado: el límite entra con esa función | No aplica todavía |
+
+## 6. Privacidad
+
+El [aviso de privacidad](../legal/aviso-de-privacidad.md) tiene un borrador, contrastado con el esquema de la base y con el texto de la ley. Al redactarlo aparecieron promesas que hoy no se cumplirían. Las condiciones de los proveedores se consultaron el 2026-12-22 y pueden cambiar.
+
+| ID | Severidad | Hallazgo | Remediación | Estado |
+|---|---|---|---|---|
+| PRV-01 | Alta, antes de abrirlo a residentes | El plan gratuito de Gemini usa lo que recibe para mejorar los productos de Google, puede leerlo una persona, y sus [condiciones](https://ai.google.dev/gemini-api/terms) piden no enviar datos personales. Hoy solo recibe datos ficticios | En producción, un plan de pago o Claude, cuya API [no entrena con los datos por defecto](https://privacy.claude.com/en/articles/7996868-is-my-data-used-for-model-training). No desplegar con el plan gratuito | Abierto (S14) |
+| PRV-02 | Media | Voyage usa por defecto lo que recibe para entrenar sus modelos ([condiciones](https://www.voyageai.com/tos), §3) | Desactivarlo en su panel **antes** de enviar datos reales: no se aplica a lo ya enviado, y exige un método de pago | Abierto |
+| PRV-03 | Media | Los plazos no se cumplen solos: el borrado de conversaciones a los 90 días existe, pero nadie lo ejecuta (P-10), y el de 12 meses del RNF-05 no está hecho. El registro de cuándo preguntó alguien solo se borra si vuelve a preguntar | Tareas programadas | Abierto (S14, T-16) |
+| PRV-04 | Media | La bitácora no se puede borrar (RNF-04), pero los datos se retienen 12 meses (RNF-05) y una persona puede pedir la cancelación | Decidir el plazo de la bitácora y si se borra o se separa de la persona | Abierto: decisión de producto y legal |
+| PRV-05 | Baja | No hay a quién enviar una solicitud ARCO ni forma de atenderla: el artículo 29 pide designar a una persona o un departamento | Designarla. Con pocas cuentas se atiende a mano | Abierto |
+
+**Para el abogado:** quién es el responsable (la privada, CondominIA o ambos), si un proveedor que entrena con los datos sigue siendo encargado o es una transferencia, qué cláusulas exigen los contratos con ellos, y el Reglamento de la ley, que no se consultó.

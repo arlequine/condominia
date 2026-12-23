@@ -317,7 +317,7 @@ Cada operación comprueba, en orden: rol; nombre, o título y texto; que exista 
 | P-01 | ¿Con qué pantalla gestiona la administración los reglamentos? Esta versión no tiene. Con ella hará falta consultar los artículos y su versión para editarlos. | Abierta |
 | P-02 | Un artículo no se podía corregir ni retirar. | Resuelta (v0.7): R-16 a R-18 |
 | P-03 | ¿Cuál es la similitud mínima? Con 40 preguntas de ejemplo y `voyage-4`, 0.29 no pierde ninguna respuesta (24 de 24). Solo calla en 7 de las 16 preguntas sin respuesta: ningún mínimo separa los dos grupos, así que en el resto debe decirlo el modelo (R-13). Se repite al cambiar de modelo o de forma de dividir. | Resuelta (2026-12-08) |
-| P-04 | El aviso de privacidad debe mencionar al proveedor de embeddings. | Planificada (S13) |
+| P-04 | El aviso de privacidad debe mencionar al proveedor de embeddings. | En borrador (S13): [aviso](../docs/legal/aviso-de-privacidad.md). Falta la revisión legal |
 | P-05 | ¿Cuántas preguntas por persona? | Resuelta (2026-12-21): 20 en 24 horas con el asistente (B-22). La búsqueda sin asistente no tiene límite propio |
 | P-06 | RNF-05 A-02 a A-05 enumeran lo que cada rol ve y crea, sin el reglamento; consultas C-11 enumera lo que muestra Actividad. | Resuelta (2026-12-08): actualizadas en RNF-05 v0.4 y v0.5, y consultas v0.3 y v0.4 |
 | P-07 | ¿Cuál es el texto de los reglamentos básicos y cómo se entregan a una privada nueva? Mientras tanto, los datos de prueba tendrán una copia ficticia. | Abierta |
