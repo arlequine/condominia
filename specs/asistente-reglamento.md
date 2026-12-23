@@ -440,7 +440,7 @@ Toda pregunta, y toda decisión, termina con exactamente un `done`, un `approval
 | # | Tema | Estado |
 |---|---|---|
 | P-01 | ¿Cuántas preguntas por persona? Incluye el límite de peticiones de Voyage: una pregunta puede hacer varias búsquedas. | Resuelta (2026-12-21): 20 en 24 horas (B-22, S-07) |
-| P-02 | El aviso de privacidad debe mencionar al proveedor del modelo y, si se configura, al de respaldo (B-24). | Planificada (S13) |
+| P-02 | El aviso de privacidad debe mencionar al proveedor del modelo y, si se configura, al de respaldo (B-24). | En borrador (S13): [aviso](../docs/legal/aviso-de-privacidad.md). Falta la revisión legal y elegir el proveedor de producción (PRV-01 del [reporte](../docs/security/reporte.md)) |
 | P-03 | RNF-07 (primera respuesta en < 5 s en el p95) se mide en producción. | Planificada (S14) |
 | P-04 | `site-inspector` se sirve por HTTP, solo en local ([ADR-0027](../docs/adr/0027-asistente-en-workers.md)). ¿Dónde corre publicado, y con qué autenticación? Mientras tanto, B-07: el asistente funciona sin él. | Abierta (S14) |
 | P-05 | ¿Basta el umbral del escenario 16 (16 de 16 y 22 de 24)? | Resuelta (2026-12-08): sí |

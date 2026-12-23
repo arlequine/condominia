@@ -1,0 +1,23 @@
+# What ZAP does, for zap.sh. It only reads: no attacks, and no forms sent.
+env:
+  contexts:
+    - name: condominia
+      urls: ["${ZAP_TARGET}"]
+  parameters:
+    failOnError: true
+    progressToStdout: true
+jobs:
+  # What the spider does not find on its own: the web builds its screens with JavaScript, and nothing links to the API.
+  - type: requestor
+    requests:
+      - { url: "${ZAP_TARGET}/login", method: GET }
+      - { url: "${ZAP_TARGET}/v1/me", method: GET, responseCode: 401 }
+      - { url: "${ZAP_TARGET}/v1/units", method: GET, responseCode: 401 }
+      # Without a session it does not even say which addresses exist.
+      - { url: "${ZAP_TARGET}/v1/does-not-exist", method: GET, responseCode: 401 }
+  - type: spider
+    parameters: { maxDuration: 1, postForm: false, processForm: false }
+  - type: passiveScan-wait
+    parameters: { maxDuration: 1 }
+  - type: report
+    parameters: { template: traditional-json, reportDir: /zap/wrk, reportFile: zap.json }

@@ -24,3 +24,5 @@ jobs:
           # Todo el historial: un secreto que se borró después sigue siendo público.
           fetch-depth: 0
       - run: tools/security/scan.sh
+      - name: el hook pre-push bloquea una llave sembrada
+        run: bash tools/guardrails/test-pre-push.sh

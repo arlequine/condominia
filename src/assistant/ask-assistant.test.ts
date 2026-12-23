@@ -36,7 +36,7 @@ function world(replies: Reply[], { timeoutMs }: { timeoutMs?: number } = {}) {
   const threads = new InMemoryThreads({ [ANA]: "ana", [OTHER_OF_ANA]: "ana", [CIRA]: "cira" }, "ana");
   const state = { opened: 0, closed: 0, modelsCreated: 0 };
   const deps = {
-    model: async () => (state.modelsCreated++, model),
+    model: async (): Promise<ScriptedModel> => (state.modelsCreated++, model),
     openToolbox: async () => {
       state.opened++;
       return { tools: [searchRulesTool(async () => ok([ruido]))], site: "none" as const, close: async () => void state.closed++ };
@@ -50,7 +50,7 @@ function world(replies: Reply[], { timeoutMs }: { timeoutMs?: number } = {}) {
     for await (const event of askAssistant({ question, threadId }, deps)) events.push(event);
     return events;
   };
-  return { model, state, threads, ask };
+  return { model, state, threads, deps, ask };
 }
 
 describe("Asistente · eventos", () => {
@@ -64,6 +64,26 @@ describe("Asistente · eventos", () => {
   test("the limit counts characters, not UTF-16 units (HU-12 R-09)", async () => {
     const { ask } = world([says("Sí")]);
     assert.equal((await ask("😀".repeat(500))).at(-1)?.type, "done");
+  });
+
+  test("a failure of the provider is logged without what was asked, which its message may repeat (B-14)", async () => {
+    const failure = Object.assign(new Error(`400 Invalid request: contents[0].text="${QUESTION}"`), { name: "BadRequestError", status: 400 });
+    const { ask } = world([failure]);
+    assert.deepEqual(await ask(), [UNAVAILABLE]);
+    assert.deepEqual(logged.mock.calls, [["El asistente falló:", "BadRequestError 400"]]);
+  });
+
+  test("what fails before the question is sent keeps its message: it says what to configure", async () => {
+    const { ask, deps } = world([]);
+    deps.model = async () => Promise.reject(new Error("ASSISTANT_MODEL debe tener la forma proveedor:modelo"));
+    assert.deepEqual(await ask(), [UNAVAILABLE]);
+    assert.deepEqual(logged.mock.calls, [["El asistente falló:", "Error: ASSISTANT_MODEL debe tener la forma proveedor:modelo"]]);
+
+    logged.mockClear();
+    const withFallback = world([Object.assign(new Error("x"), { status: 503 }), Object.assign(new Error("x"), { status: 503 })]);
+    Object.assign(withFallback.deps, { fallback: async () => Promise.reject(new Error("ASSISTANT_FALLBACK_MODEL nombra un proveedor desconocido: x")) });
+    assert.deepEqual((await withFallback.ask()).at(-1), UNAVAILABLE);
+    assert.ok(logged.mock.calls.some((call: unknown[]) => call[1] === "Error: ASSISTANT_FALLBACK_MODEL nombra un proveedor desconocido: x"));
   });
 
   test("Escenario 11: el modelo falla", async () => {

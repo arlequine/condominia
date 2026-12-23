@@ -12,6 +12,7 @@ import { messages } from "./messages.ts";
 import type { Threads } from "./ports.ts";
 import type { Toolbox } from "./toolbox.ts";
 import { turnOffTracing } from "./tracing.ts";
+import { describeFailure } from "./transient-failure.ts";
 import type { AssistantEvent } from "./types.ts";
 import type { WithdrawalDecision } from "./withdraw-article-tool.ts";
 
@@ -72,10 +73,11 @@ async function* run(
       if (resume === null) return yield { type: "error", code: "NOTHING_TO_DECIDE", message: messages.nothingToDecide() };
       start = { resume };
     }
-    const model = await deps.model();
+    const model = await preparing(deps.model);
     // Those of the role it has now, also when it resumes (B-16, B-20).
-    toolbox = await deps.openToolbox();
-    const { fallback, startTimeoutMs, checkpointer } = deps;
+    toolbox = await preparing(deps.openToolbox);
+    const { startTimeoutMs, checkpointer } = deps;
+    const fallback = deps.fallback && (() => preparing(deps.fallback!));
     const loop = streamAgentLoop(
       { ...start, threadId },
       { model, tools: toolbox.tools, site: toolbox.site, checkpointer, ...(fallback && { fallback }), ...(startTimeoutMs !== undefined && { startTimeoutMs }) },
@@ -93,11 +95,26 @@ async function* run(
       return;
     }
   } catch (error) {
-    // The error, not the question: it is not kept anywhere (B-14).
-    console.error("El asistente falló:", error instanceof Error ? `${error.name}: ${error.message}` : error);
+    if (!(error instanceof PreparationFailed)) console.error("El asistente falló:", describeFailure(error));
     yield { type: "error", code: "ASSISTANT_UNAVAILABLE", message: messages.assistantUnavailable() };
   } finally {
     await toolbox?.close();
+  }
+}
+
+/** Already logged. */
+class PreparationFailed extends Error {}
+
+/**
+ * The model and the tools, before they receive the question: how they fail tells what to configure, and can be logged
+ * whole. After that, a message may repeat what was asked, which is not kept anywhere (B-14).
+ */
+async function preparing<T>(prepare: () => Promise<T>): Promise<T> {
+  try {
+    return await prepare();
+  } catch (error) {
+    console.error("El asistente falló:", String(error));
+    throw new PreparationFailed();
   }
 }
 

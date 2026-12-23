@@ -2,8 +2,8 @@
 
 | Campo | Valor |
 |---|---|
-| Versión | 0.2 |
-| Fecha | 2026-12-21 |
+| Versión | 0.3 |
+| Fecha | 2026-12-22 |
 | Historia | Transversal. Resuelve en parte P-04 de [HU-01](hu-01-alta-privada-viviendas.md) |
 | Implementa | HU-02 R-11 (una cuenta desactivada no opera); S-01 de [RNF-05](rnf-05-aislamiento.md) (saber quién hace cada operación) |
 | Estado | Alcance aprobado por el estudiante (2026-12-07). `revisar-spec`: nota B |
@@ -98,6 +98,8 @@ type Authenticate = (email: string, password: string) => Promise<"accepted" | "r
 
 - **Autorización:** la sesión dice quién es la persona; el acceso (L-04) y RNF-05 dicen qué puede hacer.
 - **Credenciales:** la contraseña la comprueba better-auth. En la base solo está su hash, que ninguna consulta en nombre de un usuario puede leer, y nunca se registra. La sesión va en una cookie que el código del navegador no puede leer (`httpOnly`).
+- **Secreto de las sesiones:** la API no responde a nada si `BETTER_AUTH_SECRET` es el valor público de `.dev.vars.example` y la dirección de la aplicación (`BETTER_AUTH_URL`) no es la del propio equipo. El motivo va al registro, no a la respuesta.
+- **Navegador:** solo carga y envía datos a la propia aplicación, y ninguna otra web puede mostrarla en un marco. Lo declaran `public/_headers`, para la web, y `src/api/api.ts`, para la API.
 - **Aislamiento:** L-02. Una persona desactivada solo ve el estado de su propia cuenta.
 - **Abuso:** 30 intentos cada 5 minutos por dirección. Al pasarse se ve el mensaje del escenario 4. Ajustarlo es P-01.
 - **Auditoría:** iniciar sesión no deja registro (P-02).
@@ -114,5 +116,6 @@ type Authenticate = (email: string, password: string) => Promise<"accepted" | "r
 
 | Versión | Fecha | Cambio |
 |---|---|---|
+| 0.3 | 2026-12-22 | §6: el secreto público no sirve en un despliegue, y las cabeceras de seguridad (SEC-03 y WEB-01 a WEB-03 del [reporte de seguridad](../docs/security/reporte.md)). Ninguna regla ni escenario cambia |
 | 0.2 | 2026-12-21 | §6: better-auth en lugar de Supabase ([ADR-0026](../docs/adr/0026-sesion-con-better-auth.md)). Ninguna regla ni escenario cambia |
 | 0.1 | 2026-12-07 | Primera versión |

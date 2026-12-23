@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
-# Hook de git — los E2E pasan antes de subir (S8, ADR-0016).
-# Lo ejecuta git antes de cada push. Compila la web y reinicia la base LOCAL antes y después.
+# Hook de git — sin secretos (S13, ADR-0029) y con los E2E en verde (S8, ADR-0016) antes de subir.
+# Lo ejecuta git antes de cada push. Los E2E compilan la web y reinician la base LOCAL antes y después.
 #
 # Se activa con `pnpm install` (script `prepare` de package.json).
 #
 # Límites conocidos:
-#   - Prueba la carpeta de trabajo, no los commits que suben. La CI prueba lo subido.
+#   - Los E2E prueban la carpeta de trabajo, no los commits que suben. La CI prueba lo subido.
+#   - gitleaks revisa todas las ramas locales: una llave en otra rama también bloquea.
 #   - `git push --no-verify` se lo salta, pero no la CI.
 
 set -uo pipefail
@@ -21,6 +22,13 @@ done
 cd "$(git rev-parse --show-toplevel)" || exit 1
 # Con GIT_DIR y demás, lo que se ejecute trabajaría sobre este repo sin saberlo.
 unset "${!GIT_@}"
+
+# Primero: tarda segundos, y en un repositorio público una llave subida ya es de todos.
+if ! tools/security/scan.sh >&2; then
+  echo "Push bloqueado: mira arriba qué encontró. Repítelo con: pnpm run security" >&2
+  echo "Si es una llave real que ya se subió alguna vez, anúlala antes que nada." >&2
+  exit 1
+fi
 
 if ! pnpm --silent run test:e2e >&2; then
   echo "Push bloqueado: los E2E no pasan. Repítelos con: pnpm run test:e2e" >&2
