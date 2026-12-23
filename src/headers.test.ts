@@ -14,7 +14,8 @@ const directives = new Map(policy.split("; ").map((directive) => [directive.spli
 describe("the headers of the web", () => {
   test("the scripts written in index.html are the only ones allowed, by their hash", () => {
     const html = readFileSync(join(ROOT, "index.html"), "utf8");
-    const written = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((match) => match[1] ?? "");
+    // However the tag is written. The one of the application has nothing inside: it comes from here.
+    const written = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script\b[^>]*>/gi)].map((match) => match[1] ?? "").filter((script) => script !== "");
     const hashes = written.map((script) => `'sha256-${createHash("sha256").update(script).digest("base64")}'`);
     assert.deepEqual(directives.get("script-src"), ["'self'", ...hashes]);
   });
