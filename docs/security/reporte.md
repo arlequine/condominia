@@ -2,11 +2,36 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | En curso (Sesión 13) |
+| Estado | Primera revisión completa (Sesión 13) |
 | Alcance | El producto y su asistente, en local: todavía no hay despliegue (S14) |
 | Última revisión | 2026-12-22 |
 
 **Severidad:** *alta*, puede causar daño hoy y no se deshace; *media*, necesita otro fallo o un despliegue; *baja*, reduce el daño si algo más falla.
+
+## Resumen
+
+**No hay secretos expuestos** en el historial de git ni en lo que recibe el navegador. Ningún hallazgo impide seguir en local con datos ficticios. **Para abrirlo a residentes hay que resolver antes PRV-01 a PRV-04 y publicar el aviso de privacidad (AST-05).**
+
+| Estado | Hallazgos |
+|---|---|
+| Corregidos (9) | SEC-01, SEC-03, SEC-05, SEC-06, WEB-01, WEB-02, WEB-03, AST-01, AST-02 |
+| Corregidos en parte (2) | SEC-02: no publicar `dist/` entero (S14). SEC-04: confirmar que la llave de xAI está anulada |
+| Abiertos (11) | Los de la tabla siguiente |
+| Falso positivo o no aplica (2) | CQ-01, ACC-02 |
+
+Aparte, Dependabot abrió 9 alertas: 3 corregidas, 1 corregida en la rama de la S13 y 5 de herramientas de desarrollo con el riesgo aceptado (§3).
+
+**Lo abierto, por orden:**
+
+| Cuándo | Qué |
+|---|---|
+| Antes de enviar datos reales | PRV-01 (Gemini gratuito), PRV-02 (Voyage entrena con los datos) |
+| Con el despliegue (S14) | PRV-03 (borrados automáticos), WEB-04 (caché de `/assets/`) |
+| Decisión de producto o legal | PRV-04 (plazo de la bitácora), PRV-05 (quién atiende las solicitudes), AST-05 (revisar el aviso) |
+| Decisión del estudiante | AGT-01 (instalar el *sandbox* de Claude Code) |
+| Cuando haya hueco | AST-03 (conversaciones sin límite), AST-04 (más formatos de datos personales), ACC-01 (límite por cuenta) |
+
+**Qué no se revisó:** la web desplegada, porque no existe; las pantallas internas con ZAP; un escaneo activo, y los límites de gasto de las cuentas de los proveedores.
 
 ## 1. Secretos
 
