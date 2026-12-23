@@ -14,8 +14,8 @@
 
 | Estado | Hallazgos |
 |---|---|
-| Corregidos (9) | SEC-01, SEC-03, SEC-05, SEC-06, WEB-01, WEB-02, WEB-03, AST-01, AST-02 |
-| Corregidos en parte (2) | SEC-02: no publicar `dist/` entero (S14). SEC-04: confirmar que la llave de xAI está anulada |
+| Corregidos (10) | SEC-01, SEC-03, SEC-04, SEC-05, SEC-06, WEB-01, WEB-02, WEB-03, AST-01, AST-02 |
+| Corregidos en parte (1) | SEC-02: no publicar `dist/` entero (S14) |
 | Abiertos (11) | Los de la tabla siguiente |
 | Falso positivo o no aplica (2) | CQ-01, ACC-02 |
 
@@ -71,7 +71,7 @@ La búsqueda por valor completa a gitleaks, que solo mira git y reconoce las lla
 | SEC-01 | Alta | El repo es público y gitleaks corría al abrir el PR, cuando la rama ya se subió: una llave estaría expuesta antes del aviso. El escaneo de secretos de GitHub y su bloqueo al subir estaban desactivados | Los dos, activados en GitHub. `pre-push` ejecuta `tools/security/scan.sh` antes de los E2E, con su prueba en `tools/guardrails/test-pre-push.sh`. El bloqueo de GitHub no se probó con una llave real | Corregido (2026-12-22) |
 | SEC-02 | Media | Había copias de las llaves reales fuera de `.dev.vars`: `dist/condominia/.dev.vars`, que escribe cada `vp build`, y `.stryker-tmp/`, de ejecuciones interrumpidas de Stryker. Git las ignora, pero saldrían en un zip o en un artefacto de la CI | `.stryker-tmp/`, borrada, y Stryker ya no copia `.dev.vars`, `.env*` ni `dist` (`ignorePatterns`). Falta: no publicar nunca `dist/` entero como artefacto (S14) | Corregido en parte (2026-12-22) |
 | SEC-03 | Media | Un despliegue con el `BETTER_AUTH_SECRET` público de `.dev.vars.example` arrancaba sin avisar | La API responde 503 a todo si recibe ese valor y `BETTER_AUTH_URL` no es la del propio equipo ([acceso §6](../../specs/acceso.md)). No cubre un despliegue que declare `localhost` como dirección | Corregido (2026-12-22) |
-| SEC-04 | Baja | Había llaves guardadas que no se usan: `XAI_API_KEY` y `SUPABASE_PUBLISHABLE_KEY` | Quitadas de `.dev.vars`. Falta confirmar que la de xAI está anulada en su consola | Corregido en parte (2026-12-22) |
+| SEC-04 | Baja | Había llaves guardadas que no se usan: `XAI_API_KEY` y `SUPABASE_PUBLISHABLE_KEY` | Quitadas de `.dev.vars`. La de xAI está anulada en su consola, confirmado por el estudiante | Corregido (2026-12-22) |
 | SEC-05 | Baja | `.dev.vars` tenía permisos 644. Los de la carpeta personal (750) ya impedían que lo leyeran otros usuarios | `chmod 600 .dev.vars`. La copia de `dist/` se crea con 644 en cada build y solo la protege la carpeta personal | Corregido (2026-12-22) |
 | SEC-06 | Media | Ninguna regla de Claude Code le impedía leer `.dev.vars`. Una instrucción maliciosa en un archivo podía pedírselo | Regla `Read(.dev.vars)` y hook `proteger-secretos.sh`: [§5.1](#51-claude-code-y-las-llaves). No equivale a aislar el proceso | Corregido (2026-12-22) |
 
