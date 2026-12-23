@@ -1,4 +1,5 @@
 // What the model receives to answer a question about the rules (spec HU-12, R-12 and R-13).
+import { withoutInvisible } from "./clean-text.ts";
 import type { RuleMatch } from "./types.ts";
 
 const SYSTEM = `Eres el asistente de una privada residencial y respondes preguntas sobre sus reglamentos.
@@ -27,9 +28,9 @@ export function formatMatches(matches: RuleMatch[], { withIds = false } = {}): s
 
 const ENTITIES: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" };
 
-/** Without these characters, no text can close its part and pass for another (R-12). */
+/** Without these characters, no text can close its part and pass for another (R-12), nor carry what a person cannot see. */
 export function escapeMarkup(text: string): string {
-  return text.replace(/[&<>]/g, (character) => ENTITIES[character]!);
+  return withoutInvisible(text).replace(/[&<>]/g, (character) => ENTITIES[character]!);
 }
 
 /** Also inside an attribute, which a quote would close. */

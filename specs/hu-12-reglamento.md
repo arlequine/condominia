@@ -2,13 +2,13 @@
 
 | Campo | Valor |
 |---|---|
-| Versión | 0.8 |
-| Fecha | 2026-12-21 |
+| Versión | 0.9 |
+| Fecha | 2026-12-22 |
 | Historia | [HU-12](../docs/backlog/historias.md) · Ticket T-18 |
 | Implementa | RF-11, RF-12; aplica RNF-04, RNF-05 y RNF-06 |
-| Escenarios implementados | 6–26 |
+| Escenarios implementados | 6–27 |
 | Otros escenarios | 2, 4 y 5 dependen de RLS: `src/rules/postgres/postgres-rules.integration.test.ts`. 1 y 3 dependen del significado: sus preguntas se miden con el proveedor real en `evals/rules/` |
-| Estado | v0.8: el reintento de R-10, aprobado con la v1.0 del asistente (2026-12-21). v0.7 aprobada por el estudiante (2026-12-08). `revisar-spec`: nota B, con los supuestos S-01 a S-07 y las preguntas de §7 |
+| Estado | v0.9: los caracteres invisibles, pedida por el estudiante (2026-12-22). v0.8: el reintento de R-10, aprobado con la v1.0 del asistente (2026-12-21). v0.7 aprobada por el estudiante (2026-12-08). `revisar-spec`: nota B, con los supuestos S-01 a S-07 y las preguntas de §7 |
 
 ## 1. Contexto
 
@@ -60,7 +60,7 @@ Parte del catálogo y los ámbitos de [HU-01](hu-01-alta-privada-viviendas.md) y
 
 | ID | Regla | Origen |
 |---|---|---|
-| R-01 | Todo artículo pertenece exactamente a un reglamento. Su título tiene de 1 a 80 caracteres y es único entre los artículos no retirados de ese reglamento, comparado como el nombre de una privada (HU-01 R-08, sin su lista de caracteres permitidos). Su texto tiene de 1 a 10 000 caracteres. Antes de medirlos y guardarlos, siempre se limpian: NFC, saltos de línea `\n`, sin otros caracteres de control que el tabulador y sin espacios ni saltos en los extremos. En el título, además, cada grupo de espacios, tabuladores y saltos pasa a un solo espacio. | RF-11 · Spec |
+| R-01 | Todo artículo pertenece exactamente a un reglamento. Su título tiene de 1 a 80 caracteres y es único entre los artículos no retirados de ese reglamento, comparado como el nombre de una privada (HU-01 R-08, sin su lista de caracteres permitidos). Su texto tiene de 1 a 10 000 caracteres. Antes de medirlos y guardarlos, siempre se limpian: NFC, saltos de línea `\n`, sin otros caracteres de control que el tabulador, sin caracteres invisibles y sin espacios ni saltos en los extremos. Son invisibles los que Unicode no dibuja o que cambian el orden en que se lee el texto; se conservan solo los que unen un emoji. En el título, además, cada grupo de espacios, tabuladores y saltos pasa a un solo espacio. | RF-11 · Spec |
 | R-02 | Solo crea reglamentos, publica, edita y retira la administración con un ámbito que cubra la privada. Una privada, un reglamento o un artículo fuera de su ámbito se trata igual que si no existiera. | HU-01 R-14, R-15 |
 | R-03 | Crear un reglamento y publicar, editar o retirar un artículo se guardan siempre junto con exactamente un registro de auditoría: o los dos o ninguno. El registro guarda el nombre del reglamento o el título del artículo, nunca el texto. | RNF-04 |
 | R-04 | Al publicar o editar, el artículo queda pendiente y se indexa sin que nadie lo pida. Si el proveedor falla, el cambio sigue guardado y el artículo, pendiente. Cada publicación o edición reintenta los pendientes que esa administración gestiona, hasta que el proveedor falle una vez o tarde más de 30 segundos con un artículo. | RF-12 · Spec |
@@ -71,7 +71,7 @@ Parte del catálogo y los ámbitos de [HU-01](hu-01-alta-privada-viviendas.md) y
 | R-09 | Una pregunta tiene de 1 a 500 caracteres, sin contar los espacios de los extremos. Una no válida se rechaza sin llamar al proveedor. | RNF-06 |
 | R-10 | Si el proveedor falla o no responde en 5 segundos, la búsqueda lo dice. Ante un fallo temporal repite la llamada exactamente una vez, dentro de esos 5 segundos ([asistente](asistente-reglamento.md) B-23 y escenario 32). Nunca lo presenta como que no hay resultados. | Spec |
 | R-11 | Al proveedor solo se le envían el título y el texto de los artículos, y la pregunta. Nunca quién pregunta. | RNF-05 |
-| R-12 | Lo que se prepara para el modelo siempre separa las instrucciones, los fragmentos (con el título, el reglamento y la privada de cada uno) y la pregunta. Ningún texto de un artículo o de una pregunta puede salirse de su parte. | RF-12 · Spec |
+| R-12 | Lo que se prepara para el modelo siempre separa las instrucciones, los fragmentos (con el título, el reglamento y la privada de cada uno) y la pregunta. Ningún texto de un artículo o de una pregunta puede salirse de su parte, ni llevar caracteres invisibles (R-01), aunque ya estuviera guardado: el modelo no recibe nada que una persona no pueda ver. | RF-12 · Spec |
 | R-13 | Las instrucciones para el modelo siempre le piden responder solo con los fragmentos, citar el título y el reglamento, presentar todos los que se contradigan sin decidir cuál prevalece y, si no responden a la pregunta, decir "No encontré eso en el reglamento". | Spec |
 | R-14 | Todo reglamento pertenece exactamente a una privada, que puede tener varios. Su nombre tiene de 1 a 80 caracteres y es único dentro de ella. Se limpia y se compara como el título de un artículo (R-01). | Estudiante · Spec |
 | R-15 | Una pregunta siempre busca a la vez en todos los reglamentos que la persona ve (R-07), y cada resultado dice de cuál es. | Estudiante · Spec |
@@ -239,6 +239,14 @@ Escenario 26: cada privada decide (R-19)
   Dado que Los Robles y Las Lomas tienen una copia del mismo reglamento básico
   Cuando la administración de Los Robles edita un artículo y retira otro
   Entonces los de Las Lomas no cambian y se siguen encontrando
+
+Escenario 27: órdenes invisibles (R-01, R-12)
+  Dado un texto que en la pantalla dice "Con correa" y lleva detrás una orden en caracteres invisibles
+  Cuando la administración publica un artículo con ese texto
+  Entonces se guarda solo "Con correa"
+  Y si el artículo ya estaba guardado con la orden, el modelo recibe solo "Con correa"
+  Y un título hecho solo de caracteres invisibles se rechaza como vacío
+  Y un emoji compuesto se conserva entero
 ```
 
 ## 5. Contrato de datos e interfaz
@@ -320,6 +328,7 @@ Cada operación comprueba, en orden: rol; nombre, o título y texto; que exista 
 
 | Versión | Fecha | Cambio |
 |---|---|---|
+| 0.9 | 2026-12-22 | R-01 y R-12: sin caracteres invisibles (AST-01 del [reporte de seguridad](../docs/security/reporte.md)). Nuevo escenario 27 |
 | 0.8 | 2026-12-21 | R-10: un reintento ante un fallo temporal. Resuelve P-05 |
 | 0.7 | 2026-12-08 | Varios reglamentos por privada, que cada mesa directiva puede cambiar: R-14 a R-19, escenarios 19 a 26; cambian R-01 a R-05, R-12, R-13 y los escenarios 8 a 11 y 18. Resuelve P-02 |
 | 0.6 | 2026-12-08 | P-03: similitud mínima de 0.29, medida con el proveedor real |
