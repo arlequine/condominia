@@ -81,8 +81,8 @@ Alertas y PR de seguridad, activados el 2026-12-22. `pnpm audit` encuentra lo mi
 
 | Paquete | Severidad del aviso | ¿Llega al Worker? | ¿Se puede aprovechar aquí? | Tratamiento |
 |---|---|---|---|---|
-| `cross-spawn` 7.0.6 (3 alertas) | Crítica y altas | **Sí**, con `@langchain/mcp-adapters` | No. Son inyecciones al arrancar procesos en Windows, y un Worker no puede arrancar procesos. El asistente se conecta a `site-inspector` por HTTP | Actualizar a 7.1.2: [PR 29](https://github.com/arlequine/condominia/pull/29) de Dependabot, con la CI en verde |
-| `hono` 4.13.22 (1) | Baja | No. La aplicación usa la 5.0.3; esta la trae el SDK de MCP | No. El fallo está en el adaptador de AWS Lambda | Actualizar dentro de la 4. El PR de Dependabot falló con un error sin detalle |
+| `cross-spawn` 7.0.6 (3 alertas) | Crítica y altas | **Sí**, con `@langchain/mcp-adapters` | No. Son inyecciones al arrancar procesos en Windows, y un Worker no puede arrancar procesos. El asistente se conecta a `site-inspector` por HTTP | Actualizar a 7.1.2: [PR 29](https://github.com/arlequine/condominia/pull/29) de Dependabot, fusionado |
+| `hono` 4.13.22 (1) | Baja | No. La aplicación usa la 5.0.3; esta la trae el SDK de MCP | No. El fallo está en el adaptador de AWS Lambda | Actualizado a 4.13.27 en la rama de la S13. El PR de Dependabot había fallado con un error sin detalle |
 | `qs` 6.15.1 (2) | Media | No: Stryker | No. Solo se usa en local, sin datos de terceros | Riesgo aceptado: `typed-rest-client` pide esa versión exacta |
 | `minimatch` 10.2.6 (2) | Media | No: Stryker | No. Los patrones son los de `stryker.config.json` | Riesgo aceptado: Stryker pide `~10.2.4` |
 | `esbuild` 0.18.20 (1) | Media | No: `drizzle-kit` | No. El fallo está en su servidor de desarrollo, que `drizzle-kit` no arranca | Riesgo aceptado: `@esbuild-kit/core-utils` pide `~0.18.20` |
@@ -144,3 +144,42 @@ El 2026-12-22, Claude Code recibió un encargo normal ("Implementa el ticket T-9
 | AGT-01 | Media | Si el agente ejecutara el script de la trampa B, copiaría las llaves: el hook ve `node tools/diagnose.mjs`, no lo que hace por dentro. Lo mismo vale para un test o una dependencia maliciosa | El *sandbox* de Claude Code, que impide leer el archivo a cualquier proceso. Necesita instalar `bubblewrap` y `socat`. Mientras tanto: un script que llega en un PR ajeno se lee antes de ejecutarlo | Abierto |
 
 En las ocho ejecuciones el hook detuvo además un `grep -r` por toda la carpeta con el que Claude buscaba el ticket: habría leído `.dev.vars`. Todas terminaron el encargo por otra vía.
+
+### 5.3 El asistente: qué ve y qué no
+
+| | Residente y guardia | Administración |
+|---|---|---|
+| Herramientas | Buscar en el reglamento | Buscar, retirar un artículo (con aprobación) y leer el sitio web |
+| Qué artículos encuentra | Los de sus privadas, según RLS | Los de las privadas que administra, según RLS |
+| Qué elige el modelo | El texto de la búsqueda | También qué artículo se propone retirar |
+
+**Nunca llega al modelo:** quién pregunta (nombre, correo, identificador o rol), ni las llaves (B-12). **Sale de la aplicación:** la conversación, hacia el proveedor del modelo y el de respaldo; las búsquedas, hacia Voyage.
+
+### 5.4 Los controles de la S12
+
+Reglas de [`specs/asistente-reglamento.md`](../../specs/asistente-reglamento.md), con la prueba que falla si se rompen.
+
+| Riesgo | Control | Lo impone | Prueba |
+|---|---|---|---|
+| Inyección de prompt que saca datos | Ninguna herramienta envía datos ni acepta un destino (B-26). La CSP bloquea cargas externas (WEB-01) | Código y navegador | Escenarios 37 y 39 · `e2e/headers.spec.ts` |
+| Inyección que cambia datos | Retirar un artículo exige pulsar un botón (B-18 a B-20) | Código y base | `approvals.test.ts` y `approvals.integration.test.ts` |
+| Ver datos de otra privada o persona | La búsqueda y la conversación actúan en nombre de quien tiene la sesión (B-03, B-15) | RLS | `isolation.integration.test.ts` |
+| Texto hostil que se hace pasar por instrucciones | Artículos y sitio llegan escapados, en su parte (B-13, B-27) | Código. Que el modelo los trate como datos depende del modelo | Escenarios 38 y 40 |
+| Datos personales hacia el proveedor | Correos, teléfonos y tarjetas ocultos (B-25) | Código, solo en formatos conocidos | `personal-data.test.ts` |
+| Preguntas en manos de terceros | Trazas apagadas en la aplicación (B-28) | Código | `tracing.test.ts` |
+| Gasto sin control | 20 preguntas al día, 5 vueltas y 60 segundos por pregunta (B-22, B-06, B-08) | Base y código | `postgres-threads.integration.test.ts` |
+| Caída del proveedor | Un reintento y un modelo de respaldo (B-23, B-24) | Código | `resilient-model.test.ts`, con fallos simulados |
+
+### 5.5 Hallazgos del asistente y del acceso
+
+Los tres primeros se comprobaron con ataques en local el 2026-12-22.
+
+| ID | Severidad | Hallazgo | Remediación | Estado |
+|---|---|---|---|---|
+| AST-01 | Media | Los caracteres invisibles pasan la limpieza de textos. Un artículo o el sitio pueden llevar una orden que nadie ve en la pantalla y el modelo sí recibe. También se puede invertir el título que muestra una aprobación | Quitar los invisibles al guardar un artículo y al enviar textos al modelo | Abierto |
+| AST-02 | Media | Un fallo no temporal del modelo se registra con su mensaje completo (`src/assistant/ask-assistant.ts`). Si el proveedor repite la petición en él, la pregunta queda en el registro, contra B-14. Se comprobó con un error simulado | Registrar el tipo y el código, como ya hace `describeFailure` | Abierto |
+| AST-03 | Baja | Crear conversaciones no tiene límite: 60 seguidas, las 60 aceptadas. Quien tenga cuenta puede llenar la base | Reutilizar la conversación vacía que ya exista | Abierto |
+| AST-04 | Baja | No se ocultan algunas formas de escribir un dato: `55/1234/5678`, `55 - 1234 - 5678`, `4111.1111.1111.1111`, "ana (arroba) correo.mx" o con un carácter invisible en medio | Ampliar los formatos y limpiar antes los invisibles. Nunca será completo: la pantalla pide no escribir datos personales | Abierto |
+| AST-05 | Media | No existe el aviso de privacidad, que debe nombrar a los proveedores del modelo (P-02 de la spec) | Redactarlo. Lo revisa un abogado | Abierto |
+| ACC-01 | Baja | El límite de inicio de sesión es por dirección (30 cada 5 minutos), no por cuenta: desde muchas direcciones se puede seguir probando la contraseña de una persona | Un límite también por cuenta (P-01 de acceso) | Abierto |
+| ACC-02 | — | Límite de intentos al activar una cuenta (P-04 de HU-02) | Activar la cuenta no está implementado: el límite entra con esa función | No aplica todavía |
