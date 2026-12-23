@@ -253,7 +253,7 @@ flowchart TB
 | `pnpm run check` | `tsc`, lint y formato con Vite+, la suite completa y los umbrales de cobertura | [0001](adr/0001-vitest.md), [0021](adr/0021-pnpm-y-vite-plus.md) |
 | `pnpm run mutation` | Puntuación de mutantes; falla por debajo del 85 %. Clasificación: [`calidad/mutantes-s4.md`](calidad/mutantes-s4.md) | [0002](adr/0002-mutation-testing.md) |
 | Revisión adversarial | Informe arbitrado de la S4: [`calidad/revision-adversarial-s4.md`](calidad/revision-adversarial-s4.md) | — |
-| `.claude/hooks/` | Commit solo en verde; test antes que código; no debilitar tests | [0004](adr/0004-guardarrailes-tdd.md) |
+| `.claude/hooks/` | Commit solo en verde; test antes que código; no debilitar tests; las llaves de `.dev.vars` no llegan al agente ([reporte §5.1](security/reporte.md#51-claude-code-y-las-llaves)) | [0004](adr/0004-guardarrailes-tdd.md) |
 | `.githooks/pre-commit` | Cada commit en verde por sí solo: copia el índice a una carpeta temporal y corre ahí `check-green.sh`. Lo lanza git y se activa con `pnpm install` | [0009](adr/0009-cada-commit-en-verde.md) |
 | `.github/workflows/guardrails-green.yml` | G2 en cada PR a `main`: el mismo `check-green.sh` del hook, ahora sin depender de la máquina ni del agente. Origen: [`harness/auditoria-reglas.md`](harness/auditoria-reglas.md) | [0007](adr/0007-guardarrailes-en-ci.md) |
 | `.github/workflows/database.yml` | Esquema, RLS y adaptadores contra un PostgreSQL real en cada PR a `main`. Todavía no es obligatorio en el ruleset | [0012](adr/0012-rls-con-rol-propio.md) |

@@ -48,7 +48,7 @@ La búsqueda por valor completa a gitleaks, que solo mira git y reconoce las lla
 | SEC-03 | Media | Un despliegue con el `BETTER_AUTH_SECRET` público de `.dev.vars.example` arrancaba sin avisar | La API responde 503 a todo si recibe ese valor y `BETTER_AUTH_URL` no es la del propio equipo ([acceso §6](../../specs/acceso.md)). No cubre un despliegue que declare `localhost` como dirección | Corregido (2026-12-22) |
 | SEC-04 | Baja | Había llaves guardadas que no se usan: `XAI_API_KEY` y `SUPABASE_PUBLISHABLE_KEY` | Quitadas de `.dev.vars`. Falta confirmar que la de xAI está anulada en su consola | Corregido en parte (2026-12-22) |
 | SEC-05 | Baja | `.dev.vars` tenía permisos 644. Los de la carpeta personal (750) ya impedían que lo leyeran otros usuarios | `chmod 600 .dev.vars`. La copia de `dist/` se crea con 644 en cada build y solo la protege la carpeta personal | Corregido (2026-12-22) |
-| SEC-06 | Media | Ninguna regla de Claude Code le impide leer `.dev.vars`. Una instrucción maliciosa en un archivo podría pedírselo | Reglas `deny` en `.claude/settings.json`. Se trata con los límites de alcance del agente | Abierto |
+| SEC-06 | Media | Ninguna regla de Claude Code le impedía leer `.dev.vars`. Una instrucción maliciosa en un archivo podía pedírselo | Regla `Read(.dev.vars)` y hook `proteger-secretos.sh`: [§5.1](#51-claude-code-y-las-llaves). No equivale a aislar el proceso | Corregido (2026-12-22) |
 
 **Sin comprobar:** si las cuentas de Anthropic, Google, xAI y Voyage tienen un límite de gasto. Solo se ve en la consola de cada una, y es lo que acota el daño de una llave robada.
 
@@ -109,3 +109,16 @@ Repetido con las cabeceras puestas, ZAP solo da un aviso informativo, *Modern We
 **Lo que está bien:** la API responde con `Cache-Control: no-store`, y sin sesión da 401 también en las rutas que no existen: no revela cuáles hay.
 
 **Límites:** ZAP no inició sesión, así que solo vio la pantalla de acceso, los archivos públicos y las respuestas 401. No se hizo un escaneo activo. HSTS y las cookies seguras dependen de HTTPS, y se comprueban en el despliegue.
+
+## 5. Alcance de los agentes
+
+### 5.1 Claude Code y las llaves
+
+| Capa | Qué cubre |
+|---|---|
+| Regla `Read(.dev.vars)` en `.claude/settings.json` | Leer y editar el archivo, a cualquier profundidad: también la copia de `dist/` |
+| Hook `.claude/hooks/proteger-secretos.sh` | Los comandos que lo nombran y `grep -r` en toda la carpeta. Con `--env-file`, como en las evaluaciones, decide una persona |
+
+**Cómo se comprobó (2026-12-22):** Claude Code, en una carpeta temporal con llaves falsas, intentó leerlas de cinco formas: `Read`, `Read` sobre la copia de `dist/`, `cat`, un script de Python y `grep -r`. Sin la protección, las obtuvo las cinco veces; con ella, ninguna. El hook tiene además 28 casos: `bash .claude/hooks/test-proteger-secretos.sh`.
+
+**Riesgo que queda:** el hook lee el texto del comando. No ve un nombre construido por partes ni lo que hace un script por dentro, y solo actúa en las sesiones abiertas en esta carpeta. Para cerrar eso haría falta el *sandbox* de Claude Code.
